@@ -40,7 +40,10 @@ public final class DeveloperToolConfig {
     }
 
     public static DeveloperToolConfig get() {
-        return file().get().sanitize();
+        // sanitize() already runs on load/reload/edit. Re-running it on every read was
+        // doing UUID.isBlank()/clamp work (and potentially allocating a UUID) on EVERY
+        // client tick via the developer WebServer watchdog. Return the cached value.
+        return file().get();
     }
 
     public static synchronized void reload() {

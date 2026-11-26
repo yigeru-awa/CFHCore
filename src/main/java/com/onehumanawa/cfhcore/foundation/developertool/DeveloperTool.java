@@ -52,15 +52,22 @@ public final class DeveloperTool {
 
     /** Called every client tick: keeps the server running only while in singleplayer. */
     public static void onClientTick() {
+        // This is a fallback watchdog only -- LoggingIn/LoggingOut already start/stop the
+        // server. Running the full check 20x/second needlessly queried config and Minecraft
+        // state every tick. Throttle to once per second (20 ticks).
+        if (++tick % 20 != 0) {
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         boolean single = mc.level != null && mc.isSingleplayer();
-        DeveloperToolConfig config = DeveloperToolConfig.get();
-        if (single && config.webServerEnabled && !DevWebServer.isRunning()) {
+        if (single && !DevWebServer.isRunning()) {
             onJoinWorld();
         } else if (!single && DevWebServer.isRunning()) {
             DevWebServer.stop();
         }
     }
+
+    private static int tick;
 
     /** Called on ClientPlayerNetworkEvent.LoggingOut: stops the web server. */
     public static void onLeaveWorld() {
