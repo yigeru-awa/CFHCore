@@ -85,6 +85,8 @@ public final class InfoHud {
       InfoHudConfig.save();
    }
 
+    private static int tickCounter;
+
    private static void tick() {
       Minecraft mc = Minecraft.getInstance();
 
@@ -103,8 +105,9 @@ public final class InfoHud {
          }
 
          LatencyProbe.want(cfg.latency && !mc.options.hideGui && wanted(mc, cfg));
-         LatencyProbe.tick();
-         HudReadings.tick(mc, cfg);
+          if (++tickCounter % 5 == 0) {
+             LatencyProbe.tick();
+          }
       } else {
          LatencyProbe.want(false);
       }

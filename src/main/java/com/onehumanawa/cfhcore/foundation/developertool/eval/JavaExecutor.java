@@ -7,6 +7,7 @@ import java.util.List;
 import jdk.jshell.JShell;
 import jdk.jshell.Snippet;
 import jdk.jshell.SnippetEvent;
+import com.onehumanawa.cfhcore.foundation.developertool.eval.DevHelpers;
 
 /**
  * Executes arbitrary Java snippets through the JDK's built-in JShell, using the
@@ -24,14 +25,8 @@ public final class JavaExecutor {
 
     private JavaExecutor() {
         PrintStream sink = new PrintStream(new ByteArrayOutputStream());
-        // JShell's local execution engine captures the current thread's context
-        // class loader when built. It must be the game/mod loader so snippets can
-        // see Minecraft, NeoForge and other mod classes at runtime.
         Thread thread = Thread.currentThread();
         ClassLoader oldLoader = thread.getContextClassLoader();
-        // The class loader that defined JavaExecutor is the mod loader, which can
-        // see Minecraft/NeoForge/other mods. Force it as the context loader so the
-        // local execution engine captures it for snippet compilation + execution.
         thread.setContextClassLoader(JavaExecutor.class.getClassLoader());
         try {
             this.shell = JShell.builder()
@@ -65,9 +60,6 @@ public final class JavaExecutor {
                 System.setOut(capture);
                 System.setErr(capture);
                 thread.setContextClassLoader(JavaExecutor.class.getClassLoader());
-                // Do NOT inject imports: JShell's compile-time classpath cannot see
-                // Minecraft classes, so `import net.minecraft...` would REJECT every
-                // snippet. Plain code + reflection (or DevHelpers) work reliably.
                 List<SnippetEvent> events = this.shell.eval(code);
                 boolean rejected = false;
                 for (SnippetEvent event : events) {

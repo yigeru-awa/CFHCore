@@ -1,0 +1,17 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.onehumanawa.cfhcore.foundation.optimization",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MixinBeltBlockEntity",
+    "MixinKineticBlockEntity",
+    "MixinKineticNetwork",
+    "MixinTorquePropagator"
+  ],
+  "client": [],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

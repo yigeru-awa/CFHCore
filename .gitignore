@@ -22,3 +22,8 @@ run
 src/generated/
 libs
 .temp
+
+# 性能分析临时产物（模组 jar 副本、反编译源码、反编译器）
+mods_backup/
+mods_extracted/
+vineflower.jar

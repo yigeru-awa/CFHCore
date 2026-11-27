@@ -34,6 +34,7 @@ public final class ProfileClient {
 	private static long toldAt;
 	private static String wornSignature = "";
 	private static final long TELL_EVERY_MS = 1000L;
+	private static ProfileStore.Account cachedAccount;
 
 	public static synchronized void init() {
 		if (!initialised) {
@@ -82,8 +83,12 @@ public final class ProfileClient {
 	}
 
 	public static ProfileStore.Account account() {
+		if (cachedAccount != null) {
+			return cachedAccount;
+		}
 		User user = Minecraft.getInstance().getUser();
-		return ProfileStore.account(user.getProfileId(), user.getName());
+		cachedAccount = ProfileStore.account(user.getProfileId(), user.getName());
+		return cachedAccount;
 	}
 
 	public static void changed() {
@@ -97,7 +102,8 @@ public final class ProfileClient {
 
 	private static void tick() {
 		Minecraft mc = Minecraft.getInstance();
-		ProfileStore.Look worn = account().worn();
+		ProfileStore.Account acc = cachedAccount != null ? cachedAccount : account();
+		ProfileStore.Look worn = acc.worn();
 		String signature = worn == null ? "" : worn.signature() + SkinComposer.sourceKey(worn);
 		if (!signature.equals(wornSignature)) {
 			dirty = true;

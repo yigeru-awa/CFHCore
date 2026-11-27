@@ -51,6 +51,8 @@ config = "${mod_id}.profile.mixins.json"
 config = "${mod_id}.shops.mixins.json"
 [[mixins]]
 config = "${mod_id}.veinminer.mixins.json"
+[[mixins]]
+config = "${mod_id}.optimization.mixins.json"
 [[accessTransformers]]
 file = "META-INF/accesstransformer.cfg"
 [[dependencies."${mod_id}"]]

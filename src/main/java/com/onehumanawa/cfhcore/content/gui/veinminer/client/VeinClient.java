@@ -27,6 +27,7 @@ public final class VeinClient {
 	private static long shapeChangedMs;
 	private static int saveIn = -1;
 	private static boolean initialised;
+	private static VeinClientConfig cachedConfig;
 
 	public static synchronized void init() {
 		if (!initialised) {
@@ -37,17 +38,18 @@ public final class VeinClient {
 			CFHGuiEvents.CLIENT_LEFT_SERVER.register(VeinClient::onLeave);
 			CFHGuiEvents.HUD_RENDER.register(VeinHud::render);
 			OutlineRenderer.init();
+			cachedConfig = VeinClientConfig.get();
 			String shape = CFHGuiVeinminer.devProperty("forceShape");
 			if (!shape.isEmpty()) {
-				VeinClientConfig.get().shape = VeinShape.parse(shape, VeinShape.SHAPELESS).id();
+				cachedConfig.shape = VeinShape.parse(shape, VeinShape.SHAPELESS).id();
 			}
 
 			String style = CFHGuiVeinminer.devProperty("forceStyle");
 			if (!style.isEmpty()) {
-				VeinClientConfig.get().previewStyle = style;
+				cachedConfig.previewStyle = style;
 			}
 
-			VeinClientConfig.get().sanitize();
+			cachedConfig.sanitize();
 		}
 	}
 
@@ -84,7 +86,11 @@ public final class VeinClient {
 	private static void tick() {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
-		VeinClientConfig cfg = VeinClientConfig.get();
+		VeinClientConfig cfg = cachedConfig;
+		if (cfg == null) {
+			cfg = VeinClientConfig.get();
+			cachedConfig = cfg;
+		}
 		boolean pressed = false;
 
 		while (VeinKeys.ACTIVATE.consumeClick()) {
@@ -124,7 +130,7 @@ public final class VeinClient {
 		if (!ClientRules.serverHasMod()) {
 			lastSent = null;
 		} else {
-			VeinClientConfig cfg = VeinClientConfig.get();
+			VeinClientConfig cfg = cachedConfig != null ? cachedConfig : VeinClientConfig.get();
 			VeinNet.State now = active
 				? new VeinNet.State(true, shape().ordinal(), cfg.diagonals, cfg.treeDiagonals, player.getDirection().get3DDataValue(), VeinPlanner.lookingUp(player))
 				: new VeinNet.State(false, 0, false, false, 0, false);

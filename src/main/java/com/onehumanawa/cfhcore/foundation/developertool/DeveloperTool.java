@@ -50,29 +50,20 @@ public final class DeveloperTool {
         }
     }
 
-    /** Called every client tick: keeps the server running only while in singleplayer. */
-    public static void onClientTick() {
-        // This is a fallback watchdog only -- LoggingIn/LoggingOut already start/stop the
-        // server. Running the full check 20x/second needlessly queried config and Minecraft
-        // state every tick. Throttle to once per second (20 ticks).
-        if (++tick % 20 != 0) {
-            return;
-        }
-        Minecraft mc = Minecraft.getInstance();
-        boolean single = mc.level != null && mc.isSingleplayer();
-        if (single && !DevWebServer.isRunning()) {
-            onJoinWorld();
-        } else if (!single && DevWebServer.isRunning()) {
-            DevWebServer.stop();
-        }
-    }
-
-    private static int tick;
-
     /** Called on ClientPlayerNetworkEvent.LoggingOut: stops the web server. */
     public static void onLeaveWorld() {
         DevWebServer.stop();
         DevConsoleLog.clear();
+    }
+
+    /** Starts the WebServer regardless of whether the player is in a world. */
+    public static void onStartup() {
+        init();
+        DeveloperToolConfig config = DeveloperToolConfig.get();
+        if (config.webServerEnabled && !DevWebServer.isRunning()) {
+            DevWebServer.start();
+            CFHGui.LOGGER.info("[DevTool] WebServer auto-started on startup (port {})", config.webPort);
+        }
     }
 
     /** Writes DeveloperTool.md into config/cfhgui/ on first launch if missing. */

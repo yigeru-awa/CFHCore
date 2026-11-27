@@ -38,6 +38,7 @@ public final class CFHGuiNeoForgeClient {
       NeoForgeStartup.init(modBus);
       CFHGuiClient.init();
       DeveloperTool.init();
+       DeveloperTool.onStartup();
       modBus.addListener(RegisterKeyMappingsEvent.class, (e) -> {
          Objects.requireNonNull(e);
          CFHGuiKeys.install(e::register);
@@ -79,7 +80,6 @@ public final class CFHGuiNeoForgeClient {
       container.registerExtensionPoint(IConfigScreenFactory.class, (IConfigScreenFactory)(mod, parent) -> new CoreSettingsScreen(parent));
       NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, (e) -> {
          CFHGuiEvents.CLIENT_TICK_END.invoke(Runnable::run);
-         DeveloperTool.onClientTick();
       });
       NeoForge.EVENT_BUS.addListener(RenderGuiEvent.Post.class, (e) -> CFHGuiClient.onHudRendered(e.getGuiGraphics(), e.getPartialTick().getGameTimeDeltaPartialTick(false)));
       NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingIn.class, (e) -> {
