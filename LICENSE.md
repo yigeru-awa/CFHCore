@@ -110,6 +110,10 @@ This project is a Minecraft mod and depends on Minecraft (Mojang Studios) and Ne
 
 This project may reference APIs or optional compatibility logic of other mods. The copyrights and licenses of such components belong to their respective authors, and they are invoked solely through their public interfaces.
 
+### 3.5 Xaero World Map Simplified Chinese supplemental translations (MIT)
+
+The Xaero World Map language supplement uses and adapts translations from [XWM-Chinese](https://github.com/YangYuS8/XWM-Chinese/tree/9306540db1319accedf62b76670069c471650f8b), copyright (c) 2024 Dongsen Yang. The upstream translations and their adaptations remain MIT-licensed, with the original notice retained in [XWM-Chinese.txt](src/main/resources/META-INF/licenses/XWM-Chinese.txt) and included in the mod JAR.
+
 ## 4. Disclaimer
 
 This software is provided "as is," without warranty of any kind, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose, and noninfringement. In no event shall the authors or copyright holders be liable for any claim, damages, or other liability, whether in an action of contract, tort, or otherwise, arising from, out of, or in connection with the software or the use or other dealings in the software.

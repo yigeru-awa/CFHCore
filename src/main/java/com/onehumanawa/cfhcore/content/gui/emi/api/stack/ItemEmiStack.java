@@ -96,25 +96,20 @@ public class ItemEmiStack extends EmiStack implements StackBatcher.Batchable {
 
 	@Override
 	public void render(GuiGraphics draw, int x, int y, float delta, int flags) {
-		EmiDrawContext context = EmiDrawContext.wrap(draw);
 		ItemStack stack = this.getItemStack();
-		if ((flags & 1) != 0) {
+		if ((flags & RENDER_ICON) != 0) {
 			Lighting.setupFor3DItems();
 			draw.renderFakeItem(stack, x, y);
 			draw.renderItemDecorations(client.font, stack, x, y, "");
 		}
 
-		if ((flags & 2) != 0) {
-			String count = "";
-			if (this.amount != 1L) {
-				count = count + this.amount;
-			}
-
-			EmiRenderHelper.renderAmount(context, x, y, EmiPort.literal(count));
+		if ((flags & RENDER_AMOUNT) != 0) {
+			String count = this.amount == 1L ? "" : Long.toString(this.amount);
+			EmiRenderHelper.renderAmount(EmiDrawContext.wrap(draw), x, y, EmiPort.literal(count));
 		}
 
-		if ((flags & 8) != 0) {
-			EmiRender.renderRemainderIcon(this, context.raw(), x, y);
+		if ((flags & RENDER_REMAINDER) != 0) {
+			EmiRender.renderRemainderIcon(this, draw, x, y);
 		}
 	}
 

@@ -43,6 +43,11 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs << '-Xmaxerrs' << '1000'
 }
+def optimizationTest = sourceSets.create('optimizationTest') {
+    compileClasspath += sourceSets.main.output
+    runtimeClasspath += sourceSets.main.output
+}
+
 neoForge {
     version = project.neo_version
     runs {
@@ -73,8 +78,21 @@ neoForge {
             sourceSet(sourceSets.main)
         }
     }
+    addModdingDependenciesTo(optimizationTest)
 }
 sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+def optimizationRegression = tasks.register('optimizationRegression', JavaExec) {
+    group = 'verification'
+    description = 'Checks recipe matching, acoustic directions and terrain smoothing against the original algorithms.'
+    dependsOn tasks.named(optimizationTest.classesTaskName)
+    // Standalone verification: no Minecraft client or server launch.
+    classpath = optimizationTest.output + optimizationTest.compileClasspath
+    mainClass = 'com.onehumanawa.cfhcore.foundation.optimization.OptimizationRegression'
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}
+tasks.named('check') { dependsOn optimizationRegression }
+
 dependencies {
     // Create
     implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }

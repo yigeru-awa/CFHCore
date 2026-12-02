@@ -1,0 +1,14 @@
+{
+  "argument.flywheel_backend.id.unknown": "未知的渲染后端 '%s'",
+  "command.flywheel.backend.get": "Flywheel 当前使用的渲染后端为 '%s'",
+  "command.flywheel.backend.set": "Flywheel 渲染后端已切换为 '%s'",
+  "command.flywheel.backend.set.unavailable": "指定的渲染后端 '%s' 不可用",
+  "command.flywheel.limit_updates.get.off": "当前未启用更新限制",
+  "command.flywheel.limit_updates.get.on": "当前已启用更新限制",
+  "command.flywheel.limit_updates.set.off": "已关闭更新限制",
+  "command.flywheel.limit_updates.set.on": "已开启更新限制",
+  "command.flywheel.use_light_directions.get.off": "当前不使用光照方向",
+  "command.flywheel.use_light_directions.get.on": "当前使用光照方向",
+  "command.flywheel.use_light_directions.set.off": "已关闭光照方向",
+  "command.flywheel.use_light_directions.set.on": "已开启光照方向"
+}

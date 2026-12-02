@@ -9,7 +9,6 @@ import com.onehumanawa.cfhcore.content.gui.veinminer.config.VeinClientConfig;
 import com.onehumanawa.cfhcore.content.gui.veinminer.net.VeinNet;
 import com.onehumanawa.cfhcore.content.gui.veinminer.vein.VeinPlanner;
 import com.onehumanawa.cfhcore.content.gui.veinminer.vein.VeinRules;
-import java.util.Objects;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.BlockHitResult;
@@ -129,16 +128,23 @@ public final class VeinClient {
 	private static void send(LocalPlayer player) {
 		if (!ClientRules.serverHasMod()) {
 			lastSent = null;
-		} else {
-			VeinClientConfig cfg = cachedConfig != null ? cachedConfig : VeinClientConfig.get();
-			VeinNet.State now = active
-				? new VeinNet.State(true, shape().ordinal(), cfg.diagonals, cfg.treeDiagonals, player.getDirection().get3DDataValue(), VeinPlanner.lookingUp(player))
-				: new VeinNet.State(false, 0, false, false, 0, false);
-			if (!Objects.equals(now, lastSent)) {
-				lastSent = now;
-				CFHGuiNetwork.get().sendToServer(now);
-			}
+			return;
 		}
+		VeinClientConfig cfg = cachedConfig != null ? cachedConfig : VeinClientConfig.get();
+		boolean enabled = active;
+		int shape = enabled ? shape().ordinal() : 0;
+		boolean diagonals = enabled && cfg.diagonals;
+		boolean treeDiagonals = enabled && cfg.treeDiagonals;
+		int facing = enabled ? player.getDirection().get3DDataValue() : 0;
+		boolean lookingUp = enabled && VeinPlanner.lookingUp(player);
+		VeinNet.State last = lastSent;
+		if (last != null && last.active() == enabled && last.shape() == shape && last.diagonals() == diagonals
+			&& last.treeDiagonals() == treeDiagonals && last.facing() == facing && last.lookingUp() == lookingUp) {
+			return;
+		}
+		VeinNet.State now = new VeinNet.State(enabled, shape, diagonals, treeDiagonals, facing, lookingUp);
+		lastSent = now;
+		CFHGuiNetwork.get().sendToServer(now);
 	}
 
 	private static void onLeave() {

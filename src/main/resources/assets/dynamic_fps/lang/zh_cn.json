@@ -1,0 +1,16 @@
+{
+  "config.dynamic_fps.feature.misc": "杂项",
+  "config.dynamic_fps.feature.volume_transition": "音量过渡",
+  "config.dynamic_fps.feature.idle": "空闲模式",
+  "config.dynamic_fps.feature.battery": "电池功能",
+  "config.dynamic_fps.ignore_initial_click": "忽略首次点击",
+  "config.dynamic_fps.ignore_initial_click_tooltip": "点击未聚焦的游戏窗口时，忽略这次点击，以免误操作。",
+  "config.dynamic_fps.ignore_initial_click_disabled": "禁用",
+  "config.dynamic_fps.ignore_initial_click_in_world": "仅在世界中",
+  "config.dynamic_fps.ignore_initial_click_constant": "始终",
+  "config.dynamic_fps.battery_critical_level": "低电量阈值",
+  "config.dynamic_fps.battery_critical_level_tooltip": "设置触发电池低电量状态的电量阈值。",
+  "config.dynamic_fps.battery_indicator_debug": "在调试界面（F3）打开时显示",
+  "config.dynamic_fps.battery_indicator_debug_tooltip": "打开调试界面时，是否显示电池指示器。",
+  "toast.dynamic_fps.http_error": "库下载失败"
+}

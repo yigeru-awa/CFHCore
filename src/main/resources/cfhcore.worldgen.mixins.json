@@ -12,6 +12,7 @@
     "MixinSurfaceSystem",
     "MixinStructure",
     "MixinMinecraftServer",
+    "MixinWorldDimensions",
     "MixinRegistrySetBuilder$EmptyTagLookup",
     "MixinSpawnFinder",
     "MixinClimateSampler",

@@ -1,0 +1,11 @@
+{
+  "atmosphere.command.local_providers.created": "已创建 ID 为 %s 的局部天气提供器",
+  "atmosphere.command.local_providers.duplicate": "无法创建局部天气提供器：ID %s 已存在",
+  "atmosphere.command.local_providers.list.entry": "%s",
+  "atmosphere.command.local_providers.list.header": "共有 %s 个局部天气提供器",
+  "atmosphere.command.local_providers.removed": "已移除 ID 为 %s 的局部天气提供器",
+  "atmosphere.command.local_providers.unknown": "不存在 ID 为 %s 的局部天气提供器",
+  "atmosphere.command.weather_condition.unknown": "未知天气条件“%s”",
+  "atmosphere.debug.render.disabled": "已关闭 Atmosphere 调试渲染",
+  "atmosphere.debug.render.enabled": "已开启 Atmosphere 调试渲染"
+}

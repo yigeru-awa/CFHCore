@@ -107,7 +107,10 @@ public final class CFHGuiToasts {
       List<Toast> snapshot;
       synchronized(TOASTS) {
          TOASTS.removeIf((txx) -> txx.closing && txx.slide.get() <= 0.01F);
-         snapshot = new ArrayList(TOASTS);
+         if (TOASTS.isEmpty()) {
+            return;
+         }
+         snapshot = new ArrayList<>(TOASTS);
       }
 
       if (!snapshot.isEmpty()) {
