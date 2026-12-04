@@ -77,8 +77,7 @@ src/generated/resources/       # runData output — git-ignored, never hand-edit
 
 | Namespace | Used for |
 |---|---|
-| `cfhcore` | game content: blocks, items, worldgen data, worldgen structures |
-| `cfhgui` | GUI assets ported from the Slate series (textures, fonts, shaders, scenes) |
+| `cfhcore` | blocks, items, worldgen data and structures, and project-owned GUI assets |
 
 ---
 
@@ -157,24 +156,11 @@ src/generated/resources/       # runData output — git-ignored, never hand-edit
 
 ---
 
-## 8. Ported third-party code (Slate series)
+## 8. Ported third-party code
 
-The Slate modules (`slate-core`, `slate-config`, `slate-menu`, `slate-hud`, and the
-remaining `slate-*` modules) are MIT-licensed and are vendored as source, not as jar
-dependencies. `LICENSE.md` already records the third-party attribution — keep it
-accurate when adding a module.
+Keep third-party attribution in `LICENSE.md` accurate when adding or removing a port.
 
-### 8.1 Package mapping
-
-| Upstream package | CFHCore package |
-|---|---|
-| `dev.fallingcloud.slate.core` | `com.onehumanawa.cfhcore.content.gui.core` |
-| `dev.fallingcloud.slate.config` | `com.onehumanawa.cfhcore.content.gui.config` |
-| `dev.fallingcloud.slate.menu` | `com.onehumanawa.cfhcore.content.gui.menu` |
-| `dev.fallingcloud.slate.hud` | `com.onehumanawa.cfhcore.content.gui.menu.client.infohud` |
-| `dev.fallingcloud.slate.<module>` | `com.onehumanawa.cfhcore.content.gui.<module>` |
-
-### 8.2 Porting rules
+### 8.1 Porting rules
 
 - Keep upstream structure, class names, method names and behavior. The port must stay
   diffable against the decompiled upstream source.
@@ -273,7 +259,7 @@ chore/<short-kebab-description>
   prefixed with `-`.
 - One logical change per commit. No `WIP`, no "fix stuff", no "asdf", no Chinese.
 - Ported modules use a dedicated scope, e.g.
-  `feat(gui): port slate-teams module from upstream MIT sources`.
+  `feat(worldgen): port terrain filters from upstream sources`.
 - Reference issues as `(#123)` at the end of the subject or body.
 
 ### 13.3 Never commit

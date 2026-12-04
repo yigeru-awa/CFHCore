@@ -2,7 +2,7 @@
 
 Copyright (c) 2026 OneHumanAwa
 
-The contents of this repository are licensed separately for "code" and "art assets," and include MIT-licensed content originating from third parties (the Slate series of mods). The following terms shall prevail over any other statements in the repository; where an individual file carries its own license header, the statement in that file shall control.
+The contents of this repository are licensed separately for "code" and "art assets," and include MIT-licensed content originating from third parties. The following terms shall prevail over any other statements in the repository; where an individual file carries its own license header, the statement in that file shall control.
 
 | Content                | Scope                                                                                                                                                      | License                             |
 |------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------|
@@ -46,37 +46,7 @@ Without the prior written permission of the copyright holder, you may not copy, 
 
 ## 3. Third-Party Components and Acknowledgements
 
-### 3.1 Slate Series Mods (MIT)
-
-The menu and interface systems of this project (the Overhaul main menu, settings screens, theme and layout frameworks, etc.) are partly adapted from the **Slate series of mods** by **falling_colud**, used under the **MIT** License. As required by the MIT License, the following original copyright and license notice is retained with this project:
-
-```
-MIT License
-
-Copyright (c) 2026 falling_colud
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-Pursuant to the MIT License, code and assets originating from the Slate series of mods are **not subject to Sections 1 and 2 of this document** and may be freely used, modified, and redistributed under the terms of the MIT License; the above copyright and license notice must be retained upon redistribution.
-
-### 3.2 Burner Block's model & textures: Create Diesel Generators (MIT)
+### 3.1 Burner Block's model & textures: Create Diesel Generators (MIT)
 
 ```
 MIT License
@@ -102,15 +72,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 3.3 Minecraft and NeoForge
+### 3.2 Minecraft and NeoForge
 
 This project is a Minecraft mod and depends on Minecraft (Mojang Studios) and NeoForge for operation. The relevant code, assets, and trademarks belong to their respective owners and are governed by their respective end-user license agreements (EULA) and license terms, and are not within the scope of the licenses granted in this document.
 
-### 3.4 Other Mods
+### 3.3 Other Mods
 
 This project may reference APIs or optional compatibility logic of other mods. The copyrights and licenses of such components belong to their respective authors, and they are invoked solely through their public interfaces.
 
-### 3.5 Xaero World Map Simplified Chinese supplemental translations (MIT)
+### 3.4 Xaero World Map Simplified Chinese supplemental translations (MIT)
 
 The Xaero World Map language supplement uses and adapts translations from [XWM-Chinese](https://github.com/YangYuS8/XWM-Chinese/tree/9306540db1319accedf62b76670069c471650f8b), copyright (c) 2024 Dongsen Yang. The upstream translations and their adaptations remain MIT-licensed, with the original notice retained in [XWM-Chinese.txt](src/main/resources/META-INF/licenses/XWM-Chinese.txt) and included in the mod JAR.
 

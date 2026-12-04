@@ -1,36 +1,134 @@
-# CFHCore 整合包性能优化记录
+# CFHCore Modpack Performance Notes
 
-环境：Minecraft 1.21.1，Java 21，开发用 NeoForge 21.1.250，测试实例 NeoForge 21.1.268。以下是已核对目标版本 JAR 后实施的改动，不是基于模组体积或 Mixin 数量做的性能排名。
+Environment: Minecraft 1.21.1, Java 21, NeoForge 21.1.250 for development and NeoForge
+21.1.268 for the test instance. These changes were made against verified versions.
+Mod sizes and Mixin counts are not treated as measures of performance.
 
-## 世界注册、启动与帧时间（2026-12-02）
+## Create and Add-on Hot Paths (2026-12-04)
 
-- 在 `WorldDimensions.bake` 写入最终 `LEVEL_STEM` 注册表前，只过滤 `minecraft:the_nether`、`minecraft:the_end`。新建世界、读取已有存档和数据包都使用该关口；不改主世界、自定义维度或 `DIMENSION_TYPE`。单主世界保持原版稳定状态，自定义维度仍执行原版的稳定性检查。维度目录不删除；已有世界下次保存可能改写 `level.dat` 的生效维度清单，完整存档备份才是可靠的回滚点。
-- 将内嵌 EMI 的全局兼容 Mixin 目标缩到 JAR 中实际存在的 364 个类。剔除 37 个不存在的类，包含故意不打包的独立 EMI 入口；保留全部有效目标，不改外置 EMI、JEI 或它们的桥接。旧日志中有 3,663 条与这些缺失类匹配的告警，其中冷启动 1,517 条、继续加载世界至登录前 851 条、登录至首次慢速告警 111 条、随后 1,184 条。这是旧日志的计数，不是新版本启动耗时。
-- 地形平滑按调用预计算常规半径的圆形采样点和权重，在同一地形块和各轮迭代中复用，避免每列重新扫描外接方形并重算权重。保留扫描和浮点累加顺序、原地更新、侵蚀掩码及非常规半径的原路径；126 组网格与旧算法差分一致。此项减少的是地形平滑计算，不是整段入世界时间的实测收益。
-- HUD 没有 Toast 时不再复制队列；内嵌 EMI 只在绘制物品数量时创建上下文包装；连锁采集只在状态变化时分配发包数据。界面功能、物品检查、包发送条件及图形设定不变。
+CFHCore ships the patches without modifying third-party JARs, game settings, graphics
+quality, or saves. The target Create release is 6.0.10 (development artifact 6.0.10-280).
+Add-on patches are gated to their own tested versions.
 
-**旧日志基线**：进程启动到首屏 65.105 秒，进入世界约 9.174 秒，出生点准备 872 毫秒。登录段的 JEI 1.205 秒和外置 EMI 3.660 秒相互重叠，不可相加；服务端随后报告累计积压 59 tick（2,957 毫秒），不是某个 tick 的执行时间，也不能据此归因给维度或配方索引。
+- **Stress networks:** Read entry values in the original `HashMap` iteration order
+  instead of looking them up again. Still validate block entity identity live, remove
+  stale members, and call the original speed methods. Custom maps and network subclasses
+  retain the original algorithm. Keep synchronization and `setChanged()` calls. After
+  removal, use an iterator rather than a stream to mark the same next member dirty.
+- **Machine block entities:** Basin recipe lookup avoids temporary arrays for empty or
+  single-value nodes and reuses FastUtil entries on multi-branch nodes. Candidate order,
+  simulation, save data, redstone, and synchronization are unchanged. Stellar's existing
+  behavior scheduler is untouched.
+- **Fluid networks:** Use a deque instead of removing the first element of an array list
+  during pressure propagation and network resets after pipe edits. Keep breadth-first
+  order, duplicate entries, pump notifications, and loaded-chunk checks. Steady-state
+  flow and capability simulation and execution are unchanged.
+- **Package networks:** Lazily build an identity index at 16 links to find the first use
+  of a link. Small lists and custom subclasses keep the linear search. Grouping, request
+  order, random draws, dispatch, and inventory refresh are unchanged. Separately, index
+  and merge large chain conveyor routing tables in batches, preserving route ordering,
+  timeouts, and list identity.
+- **Create rendering:** Generate unique moving-contraption light section keys in the
+  original order without repeated checks in `LongArraySet.add`. Section coverage and
+  render distance are unchanged.
+- **Stellar 1.1.1fix:** Reuse the caller's exclusive matrix snapshot in the dynamic
+  machine VBO queue, saving one copy per enqueue on that path. No shadows or instances
+  are skipped. Configurations that do not use this path do not benefit.
+- **Add-ons:** Slice & Dice 4.3.4 matches cutting recipes in one pass without copying the
+  candidates. Design n' Decor 2.2b uses binary search for combined inventory dispatch.
+  Create Cyber Goggles 8.8.5 and 8.8.12 use a rolling sum, preserving the 60-sample window
+  and the original smoothing formula.
 
-**本轮验证**：NeoForge 21.1.250 无界面入口加载构建产物，验证普通/超平坦预设、数据包提供的下界和末地、自定义维度及重复注册；实例 21.1.268 的目标类字节码相同。离线核验打包目标，保留上一轮 2,286 条汉化。测试实例的 101 个存档文件逐个校验备份后，原子替换 CFHCore JAR；实装包与构建、无界面验证用的包 SHA-256 相同。未启动客户端，没有进原世界写入存档；新版启动时间、首批 tick 耗时及帧时间没有实测。
+**Verification:** The build passed. `optimizationRegression` runs three fixed cases for
+routing, light sections, and inventory boundaries. An isolated NeoForge entry point
+checked five more cases for stress, machine candidates, fluid queues, package links, and
+goggle throughput. Earlier bytecode checks covered the Create lighting and Stellar
+matrix injection points and were not rerun. No client or save was opened, and no in-game
+FPS or MSPT was measured. CFHCore 1.0.8 was atomically installed in the test instance.
+The built and installed JARs shared SHA-256
+`8F462D6DCEEDD94E96460C86768D32121A1EE697BB9144B6B7102FF4B80872B2`.
+The instance backup directory retained the previous JAR.
 
-## 上轮第三方模组补丁
+## Dimension Registration, Startup, and Frame Time (2026-12-02)
 
-- **农夫乐事 1.3.4（服务端）**：烹饪锅匹配最多六个配料时，用基本类型位图跟踪候选关系、队列和分配结果，减少位集合和链表分配。保留返回值、配料判断顺序、配方顺序与库存行为；超出范围交回 NeoForge 的通用匹配器。
-- **Sound Physics Remastered 1.5.2（客户端）**：固定初始声线方向的三角函数改成只读查表。保留原浮点中间舍入、声线数量、世界射线追踪、反射次数和混响；不通过降低音质提速。
-- **机械动力 6.0.10（双端）**：修复上一版动力网络补丁的 Mixin 继承关系。已存在的非空网络少一次查找；空值和首次创建保持原顺序。
-- **撤回三个不等价的旧覆盖**：恢复传送带 tick 内 Design & Decor 和 Stellar Create Optimization 所需的注入点；恢复动力方块实体的 `setChanged()` 及动力网络逐成员同步。
-- **版本保护**：只对核对过的模组版本启用补丁。此前未经要求更改的五处配置已还原；本轮不靠更改配置或关功能提速。
+- Filter only `minecraft:the_nether` and `minecraft:the_end` when
+  `WorldDimensions.bake` populates the final `LEVEL_STEM` registry. New worlds, existing
+  saves, and data packs share this path. The Overworld, custom dimensions, and
+  `DIMENSION_TYPE` are untouched. Overworld-only registration remains stable; custom
+  dimensions retain vanilla lifecycle checks. Dimension directories are not deleted.
+  Saving may update the active dimension list in `level.dat`, so a full save backup is
+  the reliable rollback point.
+- Limit the bundled EMI global compatibility Mixin to the 364 classes present in the
+  JAR. Remove 37 absent targets, including the intentionally omitted standalone entry
+  point. External EMI, JEI, and their bridge are unchanged. The old logs contain 3,663
+  matching missing-class warnings: 1,517 before the first screen, 851 during world
+  loading before login, 111 between login and the first slow-server warning, and 1,184
+  later. These are old log counts, not new startup timings.
+- Precompute terrain smoothing's circular offsets and weights for ordinary radii and
+  reuse them across columns and passes. Preserve scan and floating-point addition order,
+  in-place updates, erosion masks, and the fallback for unusual radii. All 126 comparison
+  grids matched the old algorithm. This measures equivalence, not world-entry time.
+- Stop copying the toast queue when empty. Allocate the bundled EMI context wrapper only
+  for quantity rendering. Allocate a vein mining packet only when the tracked state
+  changes. UI behavior, item checks, packet conditions, and graphics settings remain the
+  same.
 
-## 验证边界
+**Historical log baseline:** Cold startup to the first screen was 65.105 s, world entry
+was about 9.174 s, and spawn preparation was 872 ms. The 1.205 s JEI stage overlapped the
+3.660 s external EMI stage and cannot be added to it. The server later reported a
+cumulative backlog of 59 ticks (2,957 ms), not the duration of one tick. This does not
+attribute the backlog to dimensions or recipe indexing.
 
-`optimizationRegression` 对比 NeoForge 原匹配器，验证了 106,067 个输入矩阵的返回值和配料判断调用顺序；对 8–64 条声线的三角函数结果做逐位比较。该任务随 Gradle `check` 执行，不需要启动 Minecraft。
+**Verification:** A headless NeoForge 21.1.250 check loaded the built JAR and verified
+normal and superflat presets, data packs providing both vanilla dimensions, custom
+entries, and repeated registration. The target class was byte-identical in 21.1.268.
+Archive checks retained the previous 2,286 translations. All 101 save files were
+individually verified on backup before atomic JAR replacement; the installed JAR had
+ the same SHA-256 as the artifact used in the headless check. No client or original
+world was opened. New startup, early-tick, and frame times were not measured.
 
-已核对用户禁止启动客户端之前留存的隔离启动日志：三个优化 Mixin 均进入目标类，无该组 Mixin 的应用失败。禁止后只做离线校验，不运行 `runClient`，也不换方式启动客户端。没有进存档做功能回归，没有得出 MSPT 或帧时间收益。
+## Earlier Third-Party Patches
 
-后续仅在相同世界、负载和采样窗口下比较性能：优先用独立服务端对比典型传送带、机械网络与批量烹饪负载的中位数和 P95 MSPT；客户端帧时间由用户自行采集时再作同条件对比。其他模组尚无样本，不根据静态类名或每帧注入频率断言瓶颈。
+- **Farmer's Delight 1.3.4 (server):** For up to six Cooking Pot ingredients, use primitive
+  masks and queues. Keep matching results, predicate order, recipe order, and inventory
+  semantics. Larger inputs use the original NeoForge matcher.
+- **Sound Physics Remastered 1.5.2 (client):** Use read-only tables for the initial ray
+  angles. Keep the original intermediate rounding, ray count, world ray tracing,
+  reflection count, and reverb. Sound quality settings are unchanged.
+- **Create 6.0.10 (both sides):** Fix the inheritance of the earlier kinetic network
+  Mixin. Avoid one lookup for an existing non-null network while preserving null and
+  first-creation semantics.
+- Withdraw three non-equivalent overwrites. Restore Belt tick hook sites required by
+  Design n' Decor and Stellar, kinetic block entity `setChanged()`, and per-member
+  network synchronization.
+- Enable patches only for verified mod versions. Five earlier settings changes were
+  reverted. No feature or quality setting was disabled for this round.
 
-## 简体中文补充
+## Verification Limits
 
-以测试实例的模组 JAR（含内嵌依赖）为准，在 CFHCore 产物中加入 21 个命名空间的 2,286 条语言资源。不修改原模组 JAR；已有内置简中的键不在同命名空间重复定义。Xaero 世界地图与小地图共用的少数全局键保持相同译文。源文本为空的键不填充，按键缩写和纯格式模板按需保留。实例已选简体中文，不需要启用额外资源包。
+An earlier standalone regression compared NeoForge recipe matching results and predicate
+call order and confirmed bit-for-bit output for 8-64 acoustic rays. Those cases are not
+part of the current `optimizationRegression` task.
 
-离线校验已比对目标键集、UTF-8 JSON、占位符、样式码与换行，并逐字节比对最终 JAR 中的语言文件。此校验不代替游戏内排版检查。
+An isolated startup log from before the client launch restriction showed the three
+optimization Mixins applying without errors. Subsequent checks were offline; the client
+was not started by `runClient` or any other method. No gameplay regression was run on the
+save, and no MSPT or frame-time gains were measured.
+
+Compare performance only with the same world, load, and sampling window. Prioritize
+server median and P95 MSPT for representative conveyors, kinetic networks, and batch
+cooking. Use comparable user-captured frame times for the client. Other mods have no
+samples yet; class names and injection frequency are not proof of a bottleneck.
+
+## Simplified Chinese Translation Overlays
+
+The CFHCore JAR adds 2,286 keys across 21 namespaces, based on the installed mod JARs and
+their nested dependencies. It does not modify those JARs or duplicate bundled Simplified
+Chinese keys in the same namespace. Shared Xaero World Map and Minimap keys use the same
+translations. Empty source entries were not filled; key abbreviations and formatting
+patterns were retained where appropriate. The instance already used Simplified Chinese;
+no external resource pack was required.
+
+Offline checks compared the target key set, UTF-8 JSON, placeholders, style codes, and
+line breaks, and checked the JAR resources byte for byte. They do not replace in-game
+layout checks.

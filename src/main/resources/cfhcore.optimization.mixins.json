@@ -6,10 +6,20 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "MixinTorquePropagator",
-    "CookingPotRecipeMixin"
+    "CookingPotRecipeMixin",
+    "ChainConveyorRoutingMixin",
+    "KineticNetworkUpdateMixin",
+    "MachineRecipeTrieMixin",
+    "FluidPropagationMixin",
+    "LogisticsRequestMixin",
+    "SlicerRecipeMixin",
+    "DyedContainerInventoryMixin"
   ],
   "client": [
-    "SoundPhysicsRayMixin"
+    "SoundPhysicsRayMixin",
+    "ContraptionVisualMixin",
+    "StellarKineticVboMixin",
+    "GogglesBeltThroughputMixin"
   ],
   "injectors": {
     "defaultRequire": 1

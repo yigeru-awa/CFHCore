@@ -23,7 +23,8 @@ src/generated/
 libs
 .temp
 
-# 性能分析临时产物（模组 jar 副本、反编译源码、反编译器）
+# Performance analysis artifacts (mod JAR copies, decompiled sources, and decompiler)
 mods_backup/
 mods_extracted/
 vineflower.jar
+logs

@@ -6,8 +6,29 @@ plugins {
 }
 version = mod_version
 group = mod_group_id
+
+// Optional Maven-layout mirror for the exact Create slim dependency (not checked in).
+// A POM on its own does not count: Gradle resolves artifacts from the repository that supplied metadata.
+def createModule = "create-${minecraft_version}"
+def createCoordinates = "com/simibubi/create/${createModule}/${create_version}"
+def createFileName = "${createModule}-${create_version}"
+def localModMaven = layout.projectDirectory.dir('libs/maven')
+def hasLocalCreate = localModMaven.file("${createCoordinates}/${createFileName}.pom").asFile.isFile() &&
+        localModMaven.file("${createCoordinates}/${createFileName}-slim.jar").asFile.isFile()
+
 repositories {
     clear()
+    if (hasLocalCreate) {
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = 'CFHLocalCreate'
+                    url = localModMaven
+                }
+            }
+            filter { includeVersion('com.simibubi.create', createModule, create_version) }
+        }
+    }
     mavenLocal()
     mavenCentral()
     maven {
@@ -24,15 +45,9 @@ repositories {
     }
     maven { url = "https://maven.createmod.net" }
     maven { url = "https://maven.ithundxr.dev/snapshots" }
-    exclusiveContent {
-        forRepository {
-            maven {
-                url "https://cursemaven.com"
-            }
-        }
-        filter {
-            includeGroup "curse.maven"
-        }
+    maven {
+        url = "https://api.modrinth.com/maven"
+        content { includeVersion('maven.modrinth', 'slice-and-dice', 'D6mQaFRW') }
     }
 }
 base {
@@ -44,7 +59,8 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs << '-Xmaxerrs' << '1000'
 }
 def optimizationTest = sourceSets.create('optimizationTest') {
-    compileClasspath += sourceSets.main.output
+    // The standalone oracle needs the same untransformed Create artifact as main compilation.
+    compileClasspath += sourceSets.main.output + configurations.compileClasspath
     runtimeClasspath += sourceSets.main.output
 }
 
@@ -84,44 +100,35 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 def optimizationRegression = tasks.register('optimizationRegression', JavaExec) {
     group = 'verification'
-    description = 'Checks recipe matching, acoustic directions and terrain smoothing against the original algorithms.'
+    description = 'Checks Create routing, light sections, and combined inventory dispatch against their original algorithms.'
     dependsOn tasks.named(optimizationTest.classesTaskName)
     // Standalone verification: no Minecraft client or server launch.
     classpath = optimizationTest.output + optimizationTest.compileClasspath
-    mainClass = 'com.onehumanawa.cfhcore.foundation.optimization.OptimizationRegression'
+    mainClass = 'com.onehumanawa.cfhcore.foundation.optimization.CreateHotPathRegression'
     javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    def regressionDir = layout.buildDirectory.dir('optimization-regression')
+    doFirst {
+        def directory = regressionDir.get().asFile
+        directory.mkdirs()
+        workingDir directory
+    }
 }
 tasks.named('check') { dependsOn optimizationRegression }
 
 dependencies {
     // Create
-    implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
+    implementation("com.simibubi.create:${createModule}:${create_version}:slim") { transitive = false }
     implementation("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}")
     compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")
     runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
     implementation("com.tterrag.registrate:Registrate:${registrate_version}")
-
-    // Modern UI
-    implementation("curse.maven:modern-ui-352491:8206075")
-
-    // XAero Compat (compileOnly)
-    compileOnly fileTree(dir: "libs/xaero", include: ["*.jar"])
+    // Optional target types for the version-gated slicer mixin.
+    compileOnly('maven.modrinth:slice-and-dice:D6mQaFRW') { transitive = false }
 
     // Sodium
     compileOnly files("libs/sodium-neoforge-0.8.13.jar")
-
-    // EMI (vendored fork) - compileOnly so it is never bundled; the fork is
-    // shaded into the CFHCore jar at runtime.
-    compileOnly files("libs/emi/emi-1.1.24+1.21.1+neoforge.jar")
 }
 
-// The vendored EMI fork carries its own @Mod("emi") entrypoint
-// (EmiNeoForge). CFHCore ships as mod id "cfhcore" only, so that
-// class must not be packaged — NeoForge would treat it as a separate
-// mod "emi" that isn't declared in mods.toml and crash at startup.
-jar {
-    exclude("com/onehumanawa/cfhcore/content/gui/emi/platform/neoforge/EmiNeoForge.class")
-}
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
     var replaceProperties = [minecraft_version      : minecraft_version,
                              minecraft_version_range: minecraft_version_range,
