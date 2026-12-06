@@ -84,6 +84,16 @@ This project may reference APIs or optional compatibility logic of other mods. T
 
 The Xaero World Map language supplement uses and adapts translations from [XWM-Chinese](https://github.com/YangYuS8/XWM-Chinese/tree/9306540db1319accedf62b76670069c471650f8b), copyright (c) 2024 Dongsen Yang. The upstream translations and their adaptations remain MIT-licensed, with the original notice retained in [XWM-Chinese.txt](src/main/resources/META-INF/licenses/XWM-Chinese.txt) and included in the mod JAR.
 
+### 3.5 CFH Orbit UI and CFH Orbit Han typefaces (SIL OFL 1.1)
+
+- [CFH Orbit UI](src/main/resources/assets/cfhcore/font/orbit_ui.ttf) is a renamed static subset of [Inter](https://github.com/rsms/inter), version `4.001;git-66647c0bb`. Copyright 2020 The Inter Project Authors. The instance uses optical size 14 and weight 450. It includes the source's printable Latin, Greek, Cyrillic and symbol glyphs, excluding the regular space to keep Minecraft's native space advance. See [Inter-OFL.txt](src/main/resources/META-INF/licenses/Inter-OFL.txt).
+- [CFH Orbit Han](src/main/resources/assets/cfhcore/font/orbit_han.ttf) is a renamed static subset of [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC), version `2.004-H2`. Copyright 2014-2021 Adobe, with Reserved Font Name 'Source'. The instance uses weight 500 and retains common Chinese characters (GB 2312 level 1), Chinese punctuation and selected additional characters used by Minecraft and the modpack. See [NotoSansSC-OFL.txt](src/main/resources/META-INF/licenses/NotoSansSC-OFL.txt).
+
+Both modified fonts remain under the SIL Open Font License 1.1 and ship with their full original notices in the mod JAR. Original variable-font inputs were obtained from the [Google Fonts collection](https://github.com/google/fonts/tree/main/ofl) and identified by SHA-256:
+
+- `ofl/inter/Inter[opsz,wght].ttf`: `29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031`
+- `ofl/notosanssc/NotoSansSC[wght].ttf`: `a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da`
+
 ## 4. Disclaimer
 
 This software is provided "as is," without warranty of any kind, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose, and noninfringement. In no event shall the authors or copyright holders be liable for any claim, damages, or other liability, whether in an action of contract, tort, or otherwise, arising from, out of, or in connection with the software or the use or other dealings in the software.

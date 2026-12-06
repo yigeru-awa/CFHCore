@@ -22,7 +22,9 @@ import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
+import com.onehumanawa.cfhcore.content.recipeworkbench.client.RecipeWorkbenchClient;
 import com.onehumanawa.cfhcore.foundation.ctm.CTMClient;
+import com.onehumanawa.cfhcore.net.RecipeWorkbenchNetwork;
 import com.onehumanawa.cfhcore.content.worldgen.biome.modifier.BiomeModifiers;
 import com.onehumanawa.cfhcore.content.worldgen.biome.modifier.AddModifier;
 import com.onehumanawa.cfhcore.content.worldgen.biome.modifier.ReplaceModifier;
@@ -74,7 +76,9 @@ public class CFHCore {
 		RegistryUtilImpl.register(modEventBus);
 		CFHAllContentRegistries.register(modEventBus);
 
+		RecipeWorkbenchNetwork.register(modEventBus);
 		if (FMLEnvironment.dist == Dist.CLIENT) {
+			RecipeWorkbenchNetwork.setReceiver(new RecipeWorkbenchClient());
 			CTMClient.init(modEventBus);
 		}
 	}

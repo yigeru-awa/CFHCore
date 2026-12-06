@@ -47,7 +47,11 @@ repositories {
     maven { url = "https://maven.ithundxr.dev/snapshots" }
     maven {
         url = "https://api.modrinth.com/maven"
-        content { includeVersion('maven.modrinth', 'slice-and-dice', 'D6mQaFRW') }
+        content {
+            includeVersion('maven.modrinth', 'slice-and-dice', 'D6mQaFRW')
+            includeVersion('maven.modrinth', 'jei', 'iRwkKaRn')
+            includeVersion('maven.modrinth', 'emi', '5sIPA1To')
+        }
     }
 }
 base {
@@ -113,7 +117,29 @@ def optimizationRegression = tasks.register('optimizationRegression', JavaExec) 
         workingDir directory
     }
 }
-tasks.named('check') { dependsOn optimizationRegression }
+def workbenchRegression = tasks.register('workbenchRegression', JavaExec) {
+	group = 'verification'
+	description = 'Checks recipe field editing and bounded atomic persistence without launching Minecraft.'
+	dependsOn tasks.named(optimizationTest.classesTaskName)
+	classpath = optimizationTest.output + optimizationTest.compileClasspath
+	mainClass = 'com.onehumanawa.cfhcore.content.recipeworkbench.client.editor.WorkbenchRegression'
+	javaLauncher = javaToolchains.launcherFor(java.toolchain)
+	def regressionDir = layout.buildDirectory.dir('workbench-regression')
+	doFirst {
+		def directory = regressionDir.get().asFile
+		directory.mkdirs()
+		workingDir directory
+	}
+}
+def commandControlsRegression = tasks.register('commandControlsRegression', JavaExec) {
+	group = 'verification'
+	description = 'Checks procedural control states and native badge clearance without launching Minecraft.'
+	dependsOn tasks.named(optimizationTest.classesTaskName)
+	classpath = optimizationTest.output + optimizationTest.compileClasspath
+	mainClass = 'com.onehumanawa.cfhcore.content.interfaceui.client.CommandControlsRegression'
+	javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}
+tasks.named('check') { dependsOn optimizationRegression, workbenchRegression, commandControlsRegression }
 
 dependencies {
     // Create
@@ -124,6 +150,19 @@ dependencies {
     implementation("com.tterrag.registrate:Registrate:${registrate_version}")
     // Optional target types for the version-gated slicer mixin.
     compileOnly('maven.modrinth:slice-and-dice:D6mQaFRW') { transitive = false }
+
+	// Viewer plugins are discovered by the installed viewer, never bundled or required at runtime.
+	def viewerArtifacts = [
+		'libs/jei-1.21.1-neoforge-19.76.1.480.jar': 'maven.modrinth:jei:iRwkKaRn',
+		'libs/emi/emi-1.1.24+1.21.1+neoforge.jar': 'maven.modrinth:emi:5sIPA1To'
+	]
+	viewerArtifacts.each { local, coordinate ->
+		if (file(local).isFile()) {
+			compileOnly files(local)
+		} else {
+			compileOnly(coordinate) { transitive = false }
+		}
+	}
 
     // Sodium
     compileOnly files("libs/sodium-neoforge-0.8.13.jar")

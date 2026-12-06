@@ -1,0 +1,20 @@
+{
+	"providers": [
+		{
+			"type": "ttf",
+			"file": "cfhcore:orbit_ui.ttf",
+			"size": 9.25,
+			"oversample": 4.0,
+			"shift": [0.0, 0.0],
+			"filter": { "uniform": false }
+		},
+		{
+			"type": "ttf",
+			"file": "cfhcore:orbit_han.ttf",
+			"size": 8.75,
+			"oversample": 4.0,
+			"shift": [0.0, 0.5],
+			"filter": { "uniform": false, "jp": false }
+		}
+	]
+}

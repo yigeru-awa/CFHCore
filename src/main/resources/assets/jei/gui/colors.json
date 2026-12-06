@@ -1,0 +1,16 @@
+{
+	"recipeTextWidgetText": "0xFFEDF8F3",
+	"recipeScrollBoxText": "0xFFEDF8F3",
+	"anvilExperienceCostText": "0xFF72F5DC",
+	"anvilExperienceCostErrorText": "0xFFFF9E8E",
+	"grindstoneExperienceRewardText": "0xFF72F5DC",
+	"recipeBrewingStepsText": "0xFFADC5BF",
+	"recipeCompostingChanceText": "0xFFADC5BF",
+	"recipeCookingExperienceText": "0xFFADC5BF",
+	"recipeCookingTimeText": "0xFFADC5BF",
+	"recipeFuelSmeltCountText": "0xFFADC5BF",
+	"tagInformationText": "0xFFEDF8F3",
+	"tagInformationIdentifierText": "0xFFADC5BF",
+	"searchFieldErrorText": "0xFFFF9E8E",
+	"pageNavigationBackground": "0x96152124"
+}

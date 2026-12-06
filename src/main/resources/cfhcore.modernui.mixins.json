@@ -1,0 +1,10 @@
+{
+	"required": false,
+	"minVersion": "0.8",
+	"package": "com.onehumanawa.cfhcore.compat.modernui.client.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": ["ModernTooltipMixin"],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}
