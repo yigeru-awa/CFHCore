@@ -94,6 +94,10 @@ Both modified fonts remain under the SIL Open Font License 1.1 and ship with the
 - `ofl/inter/Inter[opsz,wght].ttf`: `29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031`
 - `ofl/notosanssc/NotoSansSC[wght].ttf`: `a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da`
 
+### 3.6 Galactic survey sky texture
+
+The [galactic survey texture](src/main/resources/assets/cfhcore/textures/sky/galactic_survey.png) composites and grades the galactic-coordinate Milky Way and bright-star layers from [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851/), visualized by Ernie Wright. Credit: NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: [ESA/Gaia/DPAC](https://gea.esac.esa.int/archive/documentation/GDR2/Miscellaneous/sec_credit_and_citation_instructions/). See [NASA's media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) and the [packaged attribution](src/main/resources/META-INF/licenses/DeepStarMaps2020.txt). No endorsement is implied.
+
 ## 4. Disclaimer
 
 This software is provided "as is," without warranty of any kind, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose, and noninfringement. In no event shall the authors or copyright holders be liable for any claim, damages, or other liability, whether in an action of contract, tort, or otherwise, arising from, out of, or in connection with the software or the use or other dealings in the software.
