@@ -10,7 +10,33 @@ final class EmiRecipeArtwork {
 	private EmiRecipeArtwork() {
 	}
 
-	static boolean draw(GuiGraphics graphics, String path, int x, int y, int z, int w, int h, float u0, float v0, float u1, float v1) {
+	static boolean patch(GuiGraphics graphics, int x, int y, int w, int h, int u, int v, int border, int center) {
+		OrbitalGeometry g;
+		if (border == 4 && center == 1 && v == 0 && (u == 0 || u == 9 || u == 18 || u == 27)) {
+			g = new OrbitalGeometry(graphics, 0);
+			switch (u) {
+				case 0 -> RecipeChrome.window(g, x, y, w, h);
+				case 9, 18 -> RecipeChrome.tab(g, x, y, w, h, u == 9);
+				case 27 -> RecipeChrome.recipe(g, x, y, w, h);
+			}
+		} else if (u == 0 && v == 16 && border == 3 && center == 6 && h == 12) {
+			g = new OrbitalGeometry(graphics, 0);
+			RecipeChrome.rail(g, x, y, w, h);
+		} else if (border == 5 && center == 1 && v == 0 && (u == 36 || u == 47 || u == 58)) {
+			g = new OrbitalGeometry(graphics, 0);
+			RecipeChrome.dock(g, x, y, w, h);
+		} else if (u == 0 && v == 32 && border == 8 && center == 1) {
+			g = new OrbitalGeometry(graphics, 0);
+			RecipeChrome.window(g, x, y, w, h);
+		} else {
+			return false;
+		}
+		g.finish();
+		return true;
+	}
+
+	static boolean draw(GuiGraphics graphics, String path, int x, int y, int z, int w, int h,
+			float u0, float v0, float u1, float v1) {
 		if (!path.equals(WIDGETS) && !path.equals(BUTTONS)) {
 			return false;
 		}
@@ -20,17 +46,19 @@ final class EmiRecipeArtwork {
 			return false;
 		}
 		if (path.equals(BUTTONS)) {
-			return w == 12 && h == 12 && control(graphics, x, y, z, u, v);
+			return w == h && control(graphics, x, y, z, w, u, v);
+		}
+		if (w == 16 && h == 16 && (v == 146 || v == 162) && (u == 0 || u == 16 || u == 32)) {
+			RecipeGlyph icon = u == 0 ? RecipeGlyph.SEARCH : u == 16 ? RecipeGlyph.GRID : RecipeGlyph.STAR;
+			icon.button(graphics, x, y, z, w, true, v == 162, u == 32);
+			return true;
 		}
 		if ((u == 0 && w == 18 && h == 18 || u == 18 && w == 26 && h == 26) && (v == 0 || v == h)) {
 			OrbitalGeometry g = new OrbitalGeometry(graphics, z);
-			boolean output = u == 18;
-			int edge = v != 0 ? DSPStyle.AMBER : output ? DSPStyle.SIGNAL_SOFT : DSPStyle.LINE;
-			g.rect(x + .5F, y + .5F, w - 1F, h - 1F, DSPStyle.INSET);
-			g.frame(x + .5F, y + .5F, w - 1F, h - 1F, edge);
-			if (v != 0 || output) {
-				g.rect(x + (w - 6F) / 2F, y + h - 2.4F, 6, .8F, edge);
-			}
+			RecipeChrome.Slot kind = u == 18
+				? (v == 0 ? RecipeChrome.Slot.OUTPUT : RecipeChrome.Slot.CHANCE_OUTPUT)
+				: (v == 0 ? RecipeChrome.Slot.INPUT : RecipeChrome.Slot.CHANCE);
+			RecipeChrome.slot(g, x, y, w, h, kind);
 			g.finish();
 			return true;
 		}
@@ -42,13 +70,15 @@ final class EmiRecipeArtwork {
 			return true;
 		}
 		if (u == 44 && h == 17 && (v == 0 && w == 24 || v == 17 && w <= 24)) {
-			flow(graphics, x, y, z, w, v == 17);
+			OrbitalGeometry g = new OrbitalGeometry(graphics, z);
+			RecipeChrome.flow(g, x, y + 8.5F, 24, w, v == 17 ? DSPStyle.SIGNAL : DSPStyle.LINE);
+			g.finish();
 			return true;
 		}
 		if (v == 0 && h == 13 && (u == 82 && w == 13 || u == 95 && w == 16)) {
 			OrbitalGeometry g = new OrbitalGeometry(graphics, z);
 			if (u == 82) {
-				plus(g, x + 6.5F, y + 6.5F, DSPStyle.SIGNAL_SOFT);
+				RecipeGlyph.ADD.draw(g, x + 6.5F, y + 6.5F, 3, DSPStyle.SIGNAL_SOFT);
 			} else {
 				g.line(x + 3, y + 3, x + 12, y + 9, 1.15F, DSPStyle.MUTED);
 				g.line(x + 3, y + 9, x + 12, y + 3, 1.15F, DSPStyle.SIGNAL_SOFT);
@@ -61,81 +91,49 @@ final class EmiRecipeArtwork {
 		return false;
 	}
 
-	private static boolean control(GuiGraphics graphics, int x, int y, int z, int u, int v) {
-		if (v < 0 || v % 12 != 0 || switch (u) {
-			case 0, 12, 24 -> v > 24;
-			case 36 -> v != 0 && v != 12 && v != 36 && v != 48;
-			case 48 -> v != 0 && v != 12 && v != 36 && v != 48 && v != 60 && v != 72;
-			default -> true;
-		}) {
+	private static boolean control(GuiGraphics graphics, int x, int y, int z, int size, int u, int v) {
+		RecipeGlyph icon = buttonIcon(size, u, v);
+		if (icon == null) {
 			return false;
 		}
-		boolean active = v != 24;
-		boolean selected = v >= 36;
-		boolean hovered = v == 12 || v == 48 || v == 72;
-		int accent = !active ? DSPStyle.MUTED : v >= 60 ? DSPStyle.BAR : selected || hovered ? DSPStyle.WASH : DSPStyle.TEXT;
-		OrbitalGeometry g = new OrbitalGeometry(graphics, z);
-		g.rect(x + .3F, y + .3F, 11.4F, 11.4F, selected ? DSPStyle.CONTROL_DOWN : DSPButton.glass(active, false, hovered ? 1 : 0));
-		if (selected || hovered) {
-			g.rect(x + 2, y + 10.7F, 8, .75F, selected ? DSPStyle.BAR : DSPStyle.SIGNAL_SOFT);
+		boolean active = v != size * 2;
+		boolean selected = size == 12 && v >= 36;
+		boolean hovered = v == size || selected && (v == 48 || v == 72);
+		// A divided heart identifies recipes preferred for only some of their outputs.
+		if (size == 12 && u == 48 && v >= 60) {
+			OrbitalGeometry g = new OrbitalGeometry(graphics, z);
+			RecipeChrome.button(g, x, y, size, size, true, hovered, true);
+			icon.draw(g, x + 6, y + 6, 3.1F, DSPStyle.AMBER);
+			g.rect(x + 5.5F, y + 5.2F, 1, 3, DSPStyle.AMBER);
+			g.finish();
+		} else {
+			icon.button(graphics, x, y, z, size, active, hovered, selected);
 		}
-		float cx = x + 6F;
-		float cy = y + 6F;
-		switch (u) {
-			case 0, 12 -> {
-				int direction = u == 0 ? -1 : 1;
-				g.line(cx - direction * 1.8F, cy - 2.6F, cx + direction * 1.6F, cy, 1.2F, accent);
-				g.line(cx - direction * 1.8F, cy + 2.6F, cx + direction * 1.6F, cy, 1.2F, accent);
-			}
-			case 24 -> plus(g, cx, cy, accent);
-			case 36 -> {
-				g.rect(cx - .4F, cy - 3F, .8F, 4.8F, accent);
-				g.rect(cx - 3F, cy + .3F, 6F, .8F, accent);
-				g.rect(cx - 3F, cy + .3F, .9F, 2.4F, accent);
-				g.rect(cx + 2.1F, cy + .3F, .9F, 2.4F, accent);
-				g.rect(cx - 1.2F, cy - 3.8F, 2.4F, 1.5F, accent);
-			}
-			case 48 -> {
-				g.line(cx, cy - 1.5F, cx - 2.5F, cy - 2.6F, 1.25F, accent);
-				g.line(cx, cy - 1.5F, cx + 2.5F, cy - 2.6F, 1.25F, accent);
-				g.line(cx - 2.5F, cy - 2.6F, cx - 3.1F, cy - .4F, 1.25F, accent);
-				g.line(cx + 2.5F, cy - 2.6F, cx + 3.1F, cy - .4F, 1.25F, accent);
-				g.line(cx - 3.1F, cy - .4F, cx, cy + 2.7F, 1.25F, accent);
-				g.line(cx + 3.1F, cy - .4F, cx, cy + 2.7F, 1.25F, accent);
-			}
-			default -> { }
-		}
-		g.finish();
 		return true;
 	}
 
-	private static void plus(OrbitalGeometry g, float x, float y, int color) {
-		g.rect(x - 2.6F, y - .55F, 5.2F, 1.1F, color);
-		g.rect(x - .55F, y - 2.6F, 1.1F, 5.2F, color);
-	}
-
-	/** EMI's animated blit supplies the already-clipped width. Apply it to the signal without changing time. */
-	private static void flow(GuiGraphics graphics, int x, int y, int z, int width, boolean progress) {
-		OrbitalGeometry g = new OrbitalGeometry(graphics, z);
-		float cy = y + 8.5F;
-		if (!progress) {
-			for (int i = 0; i < 3; i++) {
-				g.rect(x + 1.5F + 5F * i, cy - .75F, 4F, 1.5F, DSPStyle.LINE);
-			}
-			g.line(x + 16F, cy - 3.9F, x + 22F, cy, 1.5F, DSPStyle.SIGNAL_SOFT);
-			g.line(x + 16F, cy + 3.9F, x + 22F, cy, 1.5F, DSPStyle.SIGNAL_SOFT);
-		} else {
-			for (int i = 0; i < 3; i++) {
-				float start = 1.5F + 5F * i;
-				g.rect(x + start, cy - .75F, Math.min(4F, width - start), 1.5F, DSPStyle.SIGNAL);
-			}
-			float limit = Math.min(22F, width - .7F);
-			if (limit > 16F) {
-				float spread = (22F - limit) * .65F;
-				g.line(x + 16F, cy - 3.9F, x + limit, cy - spread, 1.5F, DSPStyle.SIGNAL);
-				g.line(x + 16F, cy + 3.9F, x + limit, cy + spread, 1.5F, DSPStyle.SIGNAL);
-			}
+	/** Whitelist complete crops. The same atlas holds tree controls and unrelated config icons. */
+	static RecipeGlyph buttonIcon(int size, int u, int v) {
+		if (v < 0 || size < 1 || v % size != 0) {
+			return null;
 		}
-		g.finish();
+		if (size == 16 && v <= 32) {
+			return u == 224 ? RecipeGlyph.PREVIOUS : u == 240 ? RecipeGlyph.NEXT : null;
+		}
+		if (size == 20 && v <= 20) {
+			return u == 184 ? RecipeGlyph.TREE : u == 204 ? RecipeGlyph.SETTINGS : null;
+		}
+		if (size != 12) {
+			return null;
+		}
+		return switch (u) {
+			case 0 -> v <= 24 ? RecipeGlyph.PREVIOUS : null;
+			case 12 -> v <= 24 ? RecipeGlyph.NEXT : null;
+			case 24 -> v <= 24 ? RecipeGlyph.ADD : null;
+			case 36 -> v <= 48 && v != 24 ? RecipeGlyph.TREE : null;
+			case 48 -> v <= 72 && v != 24 ? RecipeGlyph.HEART : null;
+			case 60 -> v <= 12 ? RecipeGlyph.CAMERA : null;
+			default -> null;
+		};
 	}
 }

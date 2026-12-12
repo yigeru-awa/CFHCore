@@ -124,17 +124,11 @@ public final class CookingRecipeArtwork {
 	}
 
 	private static void card(OrbitalGeometry g, int x, int y, int w, int h) {
-		g.gradient(x, y, w, h, 0xB3354C5A, 0xBC18232D);
+		g.gradient(x, y, w, h, 0x80315A77, 0x40081726);
 	}
 
 	public static void slot(OrbitalGeometry g, int x, int y, int size, boolean chance) {
-		g.rect(x + .35F, y + .35F, size - .7F, size - .7F, DSPStyle.INSET);
-		g.frame(x + .35F, y + .35F, size - .7F, size - .7F, DSPStyle.LINE_SOFT);
-		if (chance) {
-			// Two gold marks distinguish a possible output without covering the item count.
-			g.rect(x + 1, y + 1, 3, 1, DSPStyle.BAR);
-			g.rect(x + 5, y + 1, 2, 1, DSPStyle.BAR);
-		}
+		RecipeChrome.slot(g, x, y, size, size, chance ? RecipeChrome.Slot.CHANCE : RecipeChrome.Slot.INPUT);
 	}
 
 	private static void flow(OrbitalGeometry g, int x, int y, int visible, int color) {

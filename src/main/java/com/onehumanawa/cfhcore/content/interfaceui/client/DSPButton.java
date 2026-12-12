@@ -35,27 +35,38 @@ public final class DSPButton {
 			return;
 		}
 		float cy = y + h * .5F;
-		int ink = button.active ? DSPStyle.TEXT : 0x9CADBAC0;
+		int ink = button.active ? DSPStyle.TEXT : 0xBE8A9EAF;
 		int inset = 4;
 		float scale = 1F;
 		boolean left = false;
 		OrbitalGeometry mesh = OrbitalGeometry.widget(g, 0);
 		if (skin == Skin.TITLE || skin == Skin.TITLE_BADGE) {
-			float unit = h / 50F;
 			float wash = motion.wash();
-			if (wash > .001F) {
-				mesh.rect(x, y, wash * w, h, DSPStyle.fade(DSPStyle.WASH, wash * fade * (highContrast ? .22F : .08F)));
-			}
 			float bar = motion.bar();
-			if (bar > .001F) {
-				float line = Math.max(.8F, 3F * unit);
-				float barHeight = motion.barHeight() * unit;
-				mesh.rect(x + motion.barX() * unit - line, cy - barHeight / 2, line, barHeight, DSPStyle.fade(DSPStyle.BAR, bar * fade));
+			float cut = h * .22F;
+			float stroke = Math.max(.65F, h * .026F);
+			float backing = highContrast ? 1F : g.guiWidth() < g.guiHeight() ? .82F + .15F * wash : .41F + .51F * wash;
+			mesh.instrument(x, y, w, h, cut, stroke, DSPStyle.fade(DSPStyle.SIGNAL, fade * (.085F + wash * .61F)),
+				DSPStyle.fade(0xFF17334A, fade * backing), DSPStyle.fade(0xFF071526, fade * backing));
+			if (bar > .001F || focus) {
+				int light = DSPStyle.fade(DSPStyle.BAR, fade * (focus ? 1F : bar));
+				mesh.rect(x, y + cut, stroke * 2, h - cut, light);
+				mesh.line(x + stroke, y + cut, x + cut, y + stroke, stroke * 1.6F, light);
+				mesh.rect(x, y + h - stroke, w * .65F * bar, stroke, light);
+				if (focus || highContrast) {
+					mesh.frame(x, y, w, h, light);
+				}
 			}
-			inset = Math.max(4, Math.round(20 * unit));
-			scale = Math.max(.94F, 24F * unit / mc.font.lineHeight) * motion.type() / .6F;
+			int iconColor = !button.active ? ink : over ? DSPStyle.BAR : DSPStyle.SIGNAL;
+			TitleGlyph.draw(mesh, button.getMessage(), x + h * .68F, cy, h, DSPStyle.fade(iconColor, fade));
+			inset = Math.round(h * (1.30F + bar * .13F));
+			scale = Math.max(.95F, h * .43F / mc.font.lineHeight) * motion.type() / .6F;
 			left = true;
 		} else if (skin == Skin.TAB || skin == Skin.SELECTED_TAB || skin == Skin.UTILITY) {
+			if (skin == Skin.SELECTED_TAB) {
+				mesh.gradient(x, y, w, h, 0x008DEBFF, DSPStyle.fade(0x328DEBFF, fade));
+				ink = DSPStyle.SIGNAL;
+			}
 			mesh.rect(x, y, w, h, DSPStyle.fade(DSPStyle.WASH, motion.wash() * fade * .12F));
 			if (focus) {
 				mesh.frame(x + 1, y + 1, w - 2, h - 2, DSPStyle.fade(DSPStyle.BAR, fade));
@@ -64,18 +75,10 @@ public final class DSPButton {
 				ink = DSPStyle.MUTED;
 			}
 		} else {
-			boolean escape = skin == Skin.ESCAPE;
-			int fill = escape ? (button.active ? 0xDCD0D9DC : 0x5459686C) : glass(button.active, down, motion.wash());
-			mesh.rect(x, y, w, h, DSPStyle.fade(fill, fade));
-			if (escape) {
-				mesh.rect(x, y, w, h, DSPStyle.fade(down ? 0x55F3A600 : 0xB0FFFFFF, fade * motion.wash()));
-			}
-			mesh.rect(x, y, w, .65F, DSPStyle.fade(0x60D9F4FF, fade));
+			int fill = glass(button.active, down, motion.wash());
+			CommandControls.plate(mesh, x, y, w, h, fill, button.active, over, fade);
 			if (focus || highContrast && over) {
 				mesh.frame(x, y, w, h, DSPStyle.fade(DSPStyle.BAR, fade));
-			}
-			if (escape && button.active) {
-				ink = 0xFF323232;
 			}
 		}
 		mesh.finish();
@@ -113,7 +116,9 @@ public final class DSPButton {
 		float cy = y + h - 3F;
 		float offset = (float) (Math.clamp(value, 0D, 1D) * (w - 8));
 		OrbitalGeometry mesh = OrbitalGeometry.widget(g, 0);
-		mesh.rect(x, y, w, h, DSPStyle.fade(DSPStyle.WELL, fade));
+		mesh.instrument(x, y, w, h, 2.5F, .65F, DSPStyle.fade(DSPStyle.LINE_SOFT, fade),
+			DSPStyle.fade(DSPStyle.PANEL, fade), DSPStyle.fade(DSPStyle.INSET, fade));
+		mesh.gradient(x + 4, y + 1, offset, h - 4, 0x008DEBFF, DSPStyle.fade(0x298DEBFF, fade));
 		mesh.rect(x + 4, cy, w - 8, 1, DSPStyle.fade(DSPStyle.LINE, fade));
 		mesh.rect(x + 4, cy, offset, 1, DSPStyle.fade(DSPStyle.WASH, fade));
 		mesh.rect(x + offset + 2, cy - 1, 4, 3, DSPStyle.fade(over ? DSPStyle.BAR : DSPStyle.TEXT, fade));

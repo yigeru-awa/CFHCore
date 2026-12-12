@@ -75,17 +75,30 @@ public final class CommandControls {
 
 	private static void paint(GuiGraphics graphics, int x, int y, int z, int w, int h, State state,
 			boolean bareIcon, boolean keyFocus, float fade) {
-		int fill = DSPStyle.fade(backing(bareIcon, state), fade);
+		int fill = backing(bareIcon, state);
 		if (w < 1 || h < 1 || ((fill >>> 24) == 0 && !keyFocus)) return;
 		OrbitalGeometry g = new OrbitalGeometry(graphics, z);
-		g.rect(x, y, w, h, fill);
-		if (!bareIcon) {
-			g.rect(x, y, w, .65F, DSPStyle.fade(state == State.DISABLED ? 0x1961D8FF : 0x39A7E9FF, fade));
+		if (bareIcon) {
+			g.rect(x, y, w, h, DSPStyle.fade(fill, fade));
+		} else {
+			plate(g, x, y, w, h, fill, state != State.DISABLED, state != State.IDLE && state != State.DISABLED, fade);
 		}
 		if (keyFocus) {
 			g.frame(x, y, w, h, DSPStyle.fade(DSPStyle.BAR, fade));
 		}
 		g.finish();
+	}
+
+	/** One chamfered face for native, pause and settings controls, including small icon-only buttons. */
+	static void plate(OrbitalGeometry g, int x, int y, int w, int h, int fill, boolean active, boolean over, float fade) {
+		float cut = Math.min(6F, Math.min(w, h) * .19F);
+		int rim = !active ? DSPStyle.LINE_SOFT : over ? DSPStyle.SIGNAL : DSPStyle.LINE;
+		int base = active ? 0xD309182A : DSPStyle.WELL;
+		g.instrument(x, y, w, h, cut, .7F, DSPStyle.fade(rim, fade),
+			DSPStyle.fade(fill, fade), DSPStyle.fade(base, fade));
+		if (active && over && w > 24) {
+			g.rect(x, y + h - 1, Math.min(20, w * .25F), 1F, DSPStyle.fade(DSPStyle.BAR, fade));
+		}
 	}
 
 	/** Replace only the two general-purpose stock utility glyphs, never item or mod artwork. */

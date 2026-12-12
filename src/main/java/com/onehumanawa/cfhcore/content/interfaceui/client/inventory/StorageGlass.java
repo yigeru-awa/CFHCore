@@ -5,20 +5,18 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.inventory.Slot;
 
+import com.onehumanawa.cfhcore.content.interfaceui.client.DSPStyle;
 import com.onehumanawa.cfhcore.content.interfaceui.client.OrbitalGeometry;
 
 /** Layer order and tints from the Player Inventory and Storage Window panels, adapted to native slot pitch. */
 public final class StorageGlass {
 	private static final int SHADOW = 0x50000000;
-	private static final int TINT = 0xCE002C37;
-	private static final int RIM = 0x4BA7E9FF;
-	private static final int GLASS = 0x2561D8FF;
-	private static final int MARK = 0x2261D8FF;
-	private static final int BEVEL = 0x890E1A24;
-	private static final int CELL = 0x10A7E9FF;
+	private static final int RIM = DSPStyle.LINE_SOFT;
+	private static final int BEVEL = 0xB0060E1B;
+	private static final int CELL = 0x1675CBFF;
 	private static final int HEADER = 16;
 	private static final int PITCH = 18;
-	public static final int CURSOR = 0x56A7E9FF;
+	public static final int CURSOR = 0x5E8DEBFF;
 
 	private StorageGlass() {
 	}
@@ -34,14 +32,14 @@ public final class StorageGlass {
 
 	static void window(OrbitalGeometry g, int x, int y, int w, int h) {
 		g.rect(x + 1, y + 2, w, h, SHADOW);
-		g.rect(x, y, w, h, TINT);
-		g.gradient(x + 1, y + 1, w - 2, h - 2, GLASS, 0x0261D8FF);
-		g.frame(x, y, w, h, RIM);
+		g.instrument(x, y, w, h, 4F, .8F, DSPStyle.LINE, 0xEA18354C, 0xED091421);
+		g.rect(x + 6, y, Math.min(22, w / 3F), 1, DSPStyle.SIGNAL);
 	}
 
 	static void marks(OrbitalGeometry g, int right, int y) {
 		for (int i = 0; i < 4; i++) {
-			g.rect(right - (4 - i) * 6, y, 4, 1.4F, MARK);
+			float x = right - (4 - i) * 5;
+			g.line(x, y + 2, x + 2, y - 2, 1.6F, i == 3 ? DSPStyle.BAR : DSPStyle.SIGNAL_SOFT);
 		}
 	}
 

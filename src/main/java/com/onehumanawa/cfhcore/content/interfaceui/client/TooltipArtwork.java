@@ -14,10 +14,8 @@ public final class TooltipArtwork {
 		float height = h + 2 * padding;
 		OrbitalGeometry g = OrbitalGeometry.widget(graphics, z);
 		g.rect(x + 1, y + height, width, 1, 0x40000000);
-		g.gradient(x, y, width, height, 0xF0364A57, 0xF51C2832);
-		g.rect(x, y, width, .65F, DSPStyle.LINE);
-		g.rect(x, y + 1, .95F, height - 2, DSPStyle.CONTROL_OVER);
-		g.rect(x, y + 1, .95F, Math.min(4F, height - 2), DSPStyle.BAR);
+		g.instrument(x, y, width, height, 2.5F, .7F, DSPStyle.LINE, 0xFA132C41, 0xFA070F1E);
+		g.rect(x + 3, y, Math.min(12F, width - 6), 1F, DSPStyle.BAR);
 		g.finish();
 	}
 }

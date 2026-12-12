@@ -11,7 +11,7 @@ public final class DSPMainMenuButton {
 		float dt = previousMillis < 0 ? 0 : Math.clamp((now - previousMillis) * .001F, 0F, .25F);
 		previousMillis = now;
 		float target = over ? 1F : 0F;
-		float typeTarget = over ? (pressed ? .65F : .7F) : .6F;
+		float typeTarget = over && !pressed ? .63F : .6F;
 		bar = reducedMotion ? target : approach(bar, target, 15F, dt);
 		wash = reducedMotion ? target : approach(wash, target, 10F, dt);
 		type = reducedMotion ? typeTarget : approach(type, typeTarget, 30F, dt);
@@ -27,14 +27,6 @@ public final class DSPMainMenuButton {
 
 	float bar() {
 		return bar;
-	}
-
-	float barX() {
-		return -20F + 17F * bar;
-	}
-
-	float barHeight() {
-		return 30F + 16F * bar;
 	}
 
 	float wash() {

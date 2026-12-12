@@ -6,7 +6,8 @@
 	"client": [
 		"OrbitalGuiGraphicsMixin",
 		"PackContainerLabelMixin",
-		"CreateMixingPreviewMixin",
+		"CreateMixingLabelsMixin",
+		"JeiRecipeHeaderMixin",
 		"SodiumControlsMixin",
 		"IrisControlsMixin",
 		"PonderButtonMixin",

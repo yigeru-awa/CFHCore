@@ -1,7 +1,5 @@
 package com.onehumanawa.cfhcore.content.interfaceui.client;
 
-import java.util.Set;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -11,15 +9,6 @@ import net.minecraft.world.inventory.Slot;
 /** Exact compatibility rules for the GUI assets shipped by the installed pack, not an atlas-wide recolor. */
 public final class PackArtwork {
 	private static final String GUI = "textures/gui/";
-	private static final Set<String> VIEWER_PANELS = Set.of("gui_background_v2", "single_recipe_background_v2",
-		"ingredient_list_background_v2", "bookmark_list_background_v2", "recipe_preview_background_v2",
-		"interactive_ingredient_tooltip_background", "completion_overlay_background");
-	private static final Set<String> VIEWER_WELLS = Set.of("slot", "output_slot", "ingredient_list_slot_background_v2",
-		"bookmark_list_slot_background_v2", "recipe_catalyst_slot_background_v2", "search_background_v2",
-		"scrollbar_background_v2");
-	private static final Set<String> VIEWER_CONTROLS = Set.of("button_enabled_v2", "button_highlight_v2", "button_disabled_v2",
-		"button_pressed_v2", "button_pressed_highlight_v2", "scrollbar_marker_v2", "tab_selected", "tab_unselected",
-		"catalyst_tab_v2", "recipe_options_tab_v2");
 
 	private PackArtwork() {
 	}
@@ -40,17 +29,7 @@ public final class PackArtwork {
 		if (VanillaRecipeArtwork.jeiSprite(graphics, sprite, x, y, z, w, h, w, h, 0, 0)) {
 			return true;
 		}
-		if (VIEWER_PANELS.contains(sprite)) {
-			plate(graphics, x, y, z, w, h, false, false);
-		} else if (VIEWER_WELLS.contains(sprite)) {
-			plate(graphics, x, y, z, w, h, true, sprite.equals("output_slot"));
-		} else if (VIEWER_CONTROLS.contains(sprite)) {
-			CommandControls.surface(graphics, x, y, z, w, h, !sprite.contains("disabled"),
-				sprite.contains("highlight") || sprite.equals("tab_selected") || sprite.contains("pressed"), 1);
-		} else {
-			return false;
-		}
-		return true;
+		return JeiRecipeArtwork.draw(graphics, sprite, x, y, z, w, h);
 	}
 
 	public static boolean croppedSprite(GuiGraphics graphics, ResourceLocation id, int x, int y, int z, int w, int h,
@@ -66,7 +45,8 @@ public final class PackArtwork {
 		}
 		String path = id.getPath();
 		return switch (id.getNamespace()) {
-			case "create" -> SchematicArtwork.draw(graphics, path, x, y, z, w, h, u0, v0, u1, v1)
+			case "create" -> CreateRecipeArtwork.draw(graphics, path, x, y, z, w, h, u0, v0, u1, v1)
+				|| SchematicArtwork.draw(graphics, path, x, y, z, w, h, u0, v0, u1, v1)
 				|| create(graphics, path, x, y, z, w, h, u0, v0);
 			case "emi" -> EmiRecipeArtwork.draw(graphics, path, x, y, z, w, h, u0, v0, u1, v1);
 			case "minecraft" -> VanillaRecipeArtwork.vanillaCrop(graphics, path, x, y, z, w, h, u0, v0, u1, v1);
@@ -85,11 +65,6 @@ public final class PackArtwork {
 				CommandControls.surface(graphics, x, y, z, w, h, offset != 90, offset == 18 || offset == 36 || offset == 72, 1);
 				return true;
 			}
-		}
-		if (path.equals(GUI + "jei/widgets.png") && w == 18 && h == 18
-				&& (u == 0F && v == 0F || v == 156 / 256F && (u == 0F || u == 20 / 256F))) {
-			plate(graphics, x, y, z, w, h, true, v != 0F);
-			return true;
 		}
 		Machine machine = machine(path, u, v, w, h);
 		if (machine != null) {
@@ -199,23 +174,7 @@ public final class PackArtwork {
 		if (!texture.getNamespace().equals("emi") || !texture.getPath().equals(GUI + "background.png") || w <= 0 || h <= 0) {
 			return false;
 		}
-		if (border == 4 && center == 1 && v == 0 && (u == 0 || u == 9 || u == 18 || u == 27)) {
-			plate(graphics, x, y, 0, w, h, u == 27, u == 9);
-			return true;
-		}
-		if (u == 0 && v == 16 && border == 3 && center == 6 && h == 12) {
-			// Category and page labels are drawn separately with their native white/hover colors.
-			OrbitalGeometry g = new OrbitalGeometry(graphics, 0);
-			g.rect(x, y, w, h, DSPStyle.WELL);
-			g.rect(x, y + h - .65F, w, .65F, DSPStyle.LINE_SOFT);
-			g.finish();
-			return true;
-		}
-		if (border == 5 && center == 1 && v == 0 && (u == 36 || u == 47 || u == 58)) {
-			plate(graphics, x, y, 0, w, h, true, u == 58);
-			return true;
-		}
-		return false;
+		return EmiRecipeArtwork.patch(graphics, x, y, w, h, u, v, border, center);
 	}
 
 	public static void plate(GuiGraphics graphics, int x, int y, int z, int w, int h, boolean inset, boolean focus) {

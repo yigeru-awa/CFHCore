@@ -20,8 +20,7 @@ public final class OrbitalStyle {
 
 	public static void panel(GuiGraphics graphics, int x, int y, int w, int h) {
 		OrbitalGeometry geometry = OrbitalGeometry.widget(graphics, 0);
-		geometry.rect(x, y, w, h, PANEL);
-		geometry.frame(x, y, w, h, LINE);
+		geometry.instrument(x, y, w, h, 4F, .8F, LINE, PANEL, INSET);
 		if (w >= 70 && h >= 22) {
 			geometry.rect(x + 12, y, Math.min(28, w / 4F), 1, SIGNAL_SOFT);
 		}

@@ -23,7 +23,7 @@ import net.minecraft.world.level.storage.LevelSummary;
 
 import com.onehumanawa.cfhcore.content.interfaceui.client.DSPCanvasScaler.Box;
 
-/** The title controller binds Minecraft's actions to the scene's transparent, left-anchored menu column. */
+/** Keeps the logo, action labels and native hit targets on the same responsive grid. */
 public final class DSPMainMenu {
 	private final Map<AbstractWidget, DSPButton.Skin> skins = new IdentityHashMap<>();
 	private Layout layout;
@@ -76,18 +76,19 @@ public final class DSPMainMenu {
 			}
 			int h = c.height();
 			int w = c.width();
-			int left = Math.max(10, Math.round(w * .125F) - c.px(64));
-			int logoX = Math.min(w / 7, Math.max(8, c.px(100)));
-			int logoY = Math.max(5, c.px(60));
-			int logoWidth = Math.min(Math.max(83, c.px(570)), Math.min(w * 45 / 100, h * 7 / 10));
-			int afterLogo = logoY + Math.round(logoWidth * .31F) + 4;
-			int pitch = Math.max(13, Math.min(Math.max(17, c.px(60)), (h - afterLogo - 28) / rows));
-			int rowHeight = Math.min(pitch - 1, Math.max(14, c.px(50)));
-			int top = Math.max(afterLogo, Math.min(Math.round(h * .25F) + c.px(40), h - 28 - pitch * rows));
-			int width = Math.min(w - left - 8, Math.max(106, c.px(250)));
-			if (top + (rows - 1) * pitch + rowHeight > h - 18) {
+			int left = Math.max(10, Math.round(w * .074F));
+			int logoY = Math.max(5, Math.round(h * .057F));
+			int logoWidth = Math.min(Math.max(83, c.px(530)), Math.min(w * 42 / 100, h / 2));
+			int width = Math.min(w - left - 8, Math.max(116, Math.round(logoWidth * .91F)));
+			int logoX = left + (width - logoWidth) / 2;
+			int afterLogo = logoY + Math.round(logoWidth * .31F);
+			int margin = Math.min(44, h / 6);
+			int top = Math.max(afterLogo + 3, Math.min(Math.round(h * .30F), h - margin - 15 * rows));
+			int pitch = Math.min(Math.max(16, c.px(72)), (h - margin - top) / rows);
+			if (pitch < 13) {
 				return null;
 			}
+			int rowHeight = Math.min(pitch - 1, Math.max(14, c.px(57)));
 			return new Layout(left, top, width, rowHeight, pitch, logoX, logoY, logoWidth, w - 50, Math.max(4, c.px(35)));
 		}
 

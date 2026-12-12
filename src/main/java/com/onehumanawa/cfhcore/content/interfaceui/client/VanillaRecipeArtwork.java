@@ -30,7 +30,7 @@ final class VanillaRecipeArtwork {
 				well(g, x + 98, y + 18, true);
 				g.line(x + 37, y + 13, x + 52, y + 26, .8F, DSPStyle.LINE);
 				g.line(x + 37, y + 33, x + 52, y + 26, .8F, DSPStyle.LINE);
-				flow(g, x + 53, y + 18, 41, 16, 41, DSPStyle.SIGNAL);
+				RecipeChrome.flow(g, x + 53, y + 26, 41, 41, DSPStyle.SIGNAL);
 			}
 			case 2 -> {
 				panel(g, x, y, w, h);
@@ -108,7 +108,7 @@ final class VanillaRecipeArtwork {
 			case 3 -> bubbles(g, x, y - v, w, 28, v);
 			case 4 -> heat(g, x, y, w);
 			case 5, 6 -> flame(g, x, y - v, v, part == 6);
-			case 7, 8 -> flow(g, x, y, 22, 16, w, part == 8 ? DSPStyle.SIGNAL : DSPStyle.LINE);
+			case 7, 8 -> RecipeChrome.flow(g, x, y + 8, 22, w, part == 8 ? DSPStyle.SIGNAL : DSPStyle.LINE);
 			default -> throw new IllegalStateException("Unknown JEI recipe artwork part");
 		}
 		g.finish();
@@ -131,23 +131,11 @@ final class VanillaRecipeArtwork {
 	}
 
 	private static void panel(OrbitalGeometry g, int x, int y, int w, int h) {
-		g.gradient(x, y, w, h, 0x9F35535F, 0xB0192934);
-		g.frame(x, y, w, h, DSPStyle.LINE_SOFT);
+		g.gradient(x, y, w, h, 0x80315A77, 0x40081726);
 	}
 
 	private static void well(OrbitalGeometry g, int x, int y, boolean output) {
-		g.rect(x + .45F, y + .45F, 17.1F, 17.1F, DSPStyle.INSET);
-		g.frame(x + .45F, y + .45F, 17.1F, 17.1F, output ? DSPStyle.SIGNAL_SOFT : DSPStyle.LINE);
-	}
-
-	private static void flow(OrbitalGeometry g, int x, int y, int width, int h, int visible, int ink) {
-		float cy = y + h * .5F;
-		g.rect(x + 1, cy - .55F, visible - 2, 1.1F, ink);
-		if (visible > width - 5) {
-			float dx = Math.min(width - 1F, visible - .65F) - (width - 5F);
-			g.line(x + width - 5, cy - 3.2F, x + width - 5 + dx, cy - 3.2F + dx * .8F, 1F, ink);
-			g.line(x + width - 5, cy + 3.2F, x + width - 5 + dx, cy + 3.2F - dx * .8F, 1F, ink);
-		}
+		RecipeChrome.slot(g, x, y, 18, 18, output ? RecipeChrome.Slot.OUTPUT : RecipeChrome.Slot.INPUT);
 	}
 
 	private static void down(OrbitalGeometry g, int x, int y, int w, int full, int height, int ink) {

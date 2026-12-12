@@ -7,12 +7,10 @@ import net.minecraft.server.level.progress.StoringChunkProgressListener;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 
-/** Shader-backed planetary horizon and native status rail, with a static pre-shader fallback. */
+/** Black-hole backdrop and native status rail for world transitions. */
 public final class WorldTransitionArtwork {
 	public static final int INK = DSPStyle.TEXT;
-	private static final int SKY = 0xFF0E1721;
 	private static final int TRACK = 0x91688698;
-	private static final int LIMB = 0xBDACDDE8;
 	private static final int MAX_CHUNK_DIAMETER = 13;
 	private static final Component GENERATION = Component.translatable("cfhcore.interface.transition.world_generation");
 
@@ -58,45 +56,7 @@ public final class WorldTransitionArtwork {
 		if (width < 1 || height < 1 || OrbitalScene.transition(graphics, width, height, 1F)) {
 			return;
 		}
-		OrbitalGeometry g = OrbitalGeometry.widget(graphics, 0);
-		g.gradient(0, 0, width, height, SKY, 0xFF385166);
-		float thickness = height * .065F;
-		for (int i = 0; i < 90; i++) {
-			float tx = noise(i * 2 + 1);
-			float ty = noise(i * 2 + 2) * .68F;
-			if (ty < horizon(tx) - .012F) {
-				float size = Math.max(.4F, Math.min(1.2F, height / 600F)) * (i % 9 == 0 ? 1.3F : .75F);
-				g.rect(tx * width, ty * height, size, size, i % 9 == 0 ? 0xBCDEEFF2 : 0x6592B4C1);
-			}
-		}
-		// A static limb avoids render-target reads and shader/resource lookups during a reload or spawn preparation.
-		int steps = Mth.clamp(width / 9, 32, 144);
-		float x0 = 0;
-		float y0 = height * horizon(0);
-		for (int i = 1; i <= steps; i++) {
-			float t = i / (float) steps;
-			float x1 = t * width;
-			float y1 = height * horizon(t);
-			g.ribbon(x0, x1, y0 - thickness, y1 - thickness, y0, y1, 0x005897B1, 0x915897B1);
-			g.ribbon(x0, x1, y0, y1, height, height, 0xFF223946, 0xFF111B25);
-			g.ribbon(x0, x1, y0, y1, y0 + thickness * .75F, y1 + thickness * .75F, 0x9E5E99AC, 0x005E99AC);
-			g.ribbon(x0, x1, y0 - .4F, y1 - .4F, y0 + .55F, y1 + .55F, LIMB, 0x72BCE6EB);
-			x0 = x1;
-			y0 = y1;
-		}
-		g.finish();
-	}
-
-	private static float horizon(float t) {
-		float distance = t - .77F;
-		return .35F + distance * distance * .61F;
-	}
-
-	private static float noise(int seed) {
-		int hash = seed * 0x9E3779B9;
-		hash ^= hash >>> 16;
-		hash *= 0x7FEB352D;
-		return (hash >>> 8) / 16777216F;
+		OrbitalScene.staticBackdrop(graphics, width, height, 1F, true);
 	}
 
 	public static void preparing(GuiGraphics graphics, Frame frame, long elapsedMillis, double motion) {

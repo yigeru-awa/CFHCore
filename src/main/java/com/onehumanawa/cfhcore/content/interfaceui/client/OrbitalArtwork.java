@@ -210,24 +210,30 @@ public final class OrbitalArtwork {
 		}
 		OrbitalGeometry g = new OrbitalGeometry(graphics, z);
 		if (id.equals("hotbar")) {
-			g.rect(x, y, w, h, DSPStyle.PANEL);
-			g.frame(x, y, w, h, DSPStyle.LINE);
-			for (int i = 1; i < 9; i++) {
-				g.rect(x + 1 + i * (w - 2) / 9F, y + 3, 0.7F, h - 6, DSPStyle.LINE);
+			g.instrument(x, y, w, h, 3F, .8F, DSPStyle.LINE, DSPStyle.PANEL, 0xF007101D);
+			float pitch = (w - 2) / 9F;
+			for (int i = 0; i < 9; i++) {
+				float left = x + 1 + pitch * i;
+				g.gradient(left + 1, y + 2, pitch - 2, h - 4, 0x1C8DEBFF, 0x038DEBFF);
+				g.rect(left + pitch * .39F, y + h - 2, pitch * .22F, 1, DSPStyle.LINE);
 			}
 		} else if (id.equals("hotbar_selection")) {
-			g.frame(x + 1, y + 1, w - 2, h - 1, DSPStyle.SIGNAL);
-			g.rect(x + 5, y + 1, w - 10, 1.1F, DSPStyle.SIGNAL);
+			g.instrument(x + 1, y + 1, w - 2, h - 2, 3, 1, DSPStyle.SIGNAL, 0x448DEBFF, 0x108DEBFF);
+			g.rect(x + 5, y + 1, w - 10, 1.6F, DSPStyle.BAR);
+			g.rect(x + w / 2F - 3, y + h - 3, 6, 1.6F, DSPStyle.BAR);
 		} else if (id.startsWith("experience_bar_") || id.startsWith("jump_bar_")) {
-			g.rect(x, y + 1, w, Math.max(1, h - 2), id.endsWith("background") ? DSPStyle.VOID
-				: (id.endsWith("cooldown") ? DSPStyle.MUTED : DSPStyle.SIGNAL));
+			boolean empty = id.endsWith("background");
+			int color = empty ? DSPStyle.VOID : id.endsWith("cooldown") ? DSPStyle.MUTED : DSPStyle.SIGNAL;
+			g.rect(x, y + 1, w, Math.max(1, h - 2), color);
+			for (int i = 10; i < w; i += 10) {
+				g.rect(x + i, y + 1, .75F, Math.max(1, h - 2), empty ? DSPStyle.LINE : DSPStyle.INSET);
+			}
 		} else if (id.equals("hotbar_attack_indicator_progress")) {
 			g.rect(x + w / 2F - 1, y, 2, h, DSPStyle.SIGNAL);
 		} else if (id.equals("hotbar_attack_indicator_background")) {
 			g.rect(x + w / 2F - 1, y, 2, h, DSPStyle.VOID);
 		} else {
-			g.rect(x, y, w, h, DSPStyle.PANEL);
-			g.frame(x, y, w, h, DSPStyle.LINE);
+			g.instrument(x, y, w, h, 2F, .8F, DSPStyle.LINE, DSPStyle.PANEL, DSPStyle.INSET);
 		}
 		g.finish();
 		return true;

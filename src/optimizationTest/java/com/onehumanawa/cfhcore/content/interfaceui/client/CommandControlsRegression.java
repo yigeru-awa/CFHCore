@@ -32,18 +32,21 @@ public final class CommandControlsRegression {
 		require(CommandControls.backing(false, State.IDLE) == DSPStyle.CONTROL, "ordinary buttons lost their glass surface");
 		DSPMainMenuButton motion = new DSPMainMenuButton();
 		motion.frame(0, false, false, false);
-		require(motion.barX() == -20 && motion.barHeight() == 30 && motion.wash() == 0, "idle title must be bare text");
+		require(motion.bar() == 0 && motion.wash() == 0 && motion.type() == .6F, "idle action has selection feedback");
 		motion.frame(100, true, false, false);
 		require(motion.bar() > motion.wash() && motion.wash() > .6F && motion.bar() < 1, "selection snapped or channels inverted");
-		require(motion.type() > .69F && motion.type() < .7F, "label did not expand on hover");
+		require(motion.type() > .629F && motion.type() < .63F, "label did not ease toward the hover size");
 		motion.frame(200, true, true, false);
-		require(motion.type() > .65F && motion.type() < .66F, "press did not compress the hovered label");
+		require(motion.type() > .6F && motion.type() < .601F, "press did not compress the hovered label");
 		motion.frame(240, true, false, true);
-		require(motion.barX() == -3 && motion.barHeight() == 46 && motion.type() == .7F, "reduced-motion selection endpoint");
+		require(motion.bar() == 1 && motion.wash() == 1 && motion.type() == .63F, "reduced-motion selection endpoint");
 		motion.frame(250, false, false, true);
 		require(motion.bar() == 0 && motion.wash() == 0 && motion.type() == .6F, "stale highlight after focus left");
-		require(DSPButton.glass(true, false, 0) == 0x777DA6BE && DSPButton.glass(true, false, 1) == 0xB97DA6BE
-			&& DSPButton.glass(true, true, 1) == 0x8B7DA6BE, "window control material opacities drifted");
+		require(DSPButton.glass(true, false, 0) == DSPStyle.CONTROL
+			&& DSPButton.glass(true, false, 1) == DSPStyle.CONTROL_OVER
+			&& DSPButton.glass(true, true, 1) == DSPStyle.CONTROL_DOWN, "button states must match the glass palette");
+		require((DSPStyle.CONTROL >>> 24) < (DSPStyle.CONTROL_DOWN >>> 24)
+			&& (DSPStyle.CONTROL_DOWN >>> 24) < (DSPStyle.CONTROL_OVER >>> 24), "press and hover must stay distinct");
 	}
 
 	private static void layout() {
@@ -56,8 +59,11 @@ public final class CommandControlsRegression {
 		require(CommandControls.role(Component.literal("Unknown"), false, true) == Role.ICON, "icon must not have a text label");
 		DSPCanvasScaler canvas = DSPCanvasScaler.of(960, 540, 1080);
 		DSPMainMenu.Layout wide = DSPMainMenu.Layout.fit(canvas, 8);
-		require(wide != null && wide.logoX() == 50 && wide.logoY() == 30 && wide.left() == 88 && wide.top() == 155
-			&& wide.pitch() == 30 && wide.rowHeight() == 25, "1080p reference masthead or menu column drifted");
+		require(wide != null && wide.logoX() == 59 && wide.logoY() == 31 && wide.left() == 71 && wide.top() == 162
+			&& wide.pitch() == 36 && wide.rowHeight() == 29, "1080p reference masthead or menu column drifted");
+		require(wide.logoX() * 2 + wide.logoWidth() == wide.left() * 2 + wide.width()
+			&& wide.top() - wide.logoY() - Math.round(wide.logoWidth() * .31F) >= 14,
+			"the title must land centered over the action column with room for the console heading");
 		DSPMainMenu.Layout small = DSPMainMenu.Layout.fit(DSPCanvasScaler.of(320, 240, 720), 8);
 		require(small != null && small.row(0).bottom() <= small.row(1).y() && small.row(7).bottom() <= 222,
 			"compact action targets overlap or cover the footer");
@@ -74,6 +80,16 @@ public final class CommandControlsRegression {
 		require(stage != null && stage.labelY() > 90 && stage.barY() < 180 && stage.labelX() + stage.labelWidth() < 320,
 			"loading rail must fit below the horizon at compact GUI scales");
 		String pot = "textures/gui/jei/cooking_pot.png";
+		require(CreateRecipeArtwork.part(0, 21, 18, 14) == CreateRecipeArtwork.Part.DOWN
+			&& CreateRecipeArtwork.part(0, 56, 52, 11) == CreateRecipeArtwork.Part.SHADOW
+			&& CreateRecipeArtwork.part(20, 156, 18, 18) == CreateRecipeArtwork.Part.CHANCE
+			&& CreateRecipeArtwork.part(0, 75, 144, 66) == null && CreateRecipeArtwork.part(0, 21, 17, 14) == null,
+			"Create recipe replacements must leave unrelated or clipped artwork untouched");
+		require(EmiRecipeArtwork.buttonIcon(12, 48, 72) == RecipeGlyph.HEART
+			&& EmiRecipeArtwork.buttonIcon(12, 24, 24) == RecipeGlyph.ADD
+			&& EmiRecipeArtwork.buttonIcon(16, 240, 32) == RecipeGlyph.NEXT
+			&& EmiRecipeArtwork.buttonIcon(12, 48, 24) == null && EmiRecipeArtwork.buttonIcon(16, 24, 0) == null,
+			"EMI viewer controls must match both dimensions and state rows");
 		String board = "textures/gui/jei/cutting_board.png";
 		require(crop(pot, 0, 0, 116, 56) == CookingRecipeArtwork.Slice.POT && crop(pot, 0, 0, 22, 72) == null
 			&& crop(board, 4, 7, 107, 44) == CookingRecipeArtwork.Slice.BOARD_COMPACT

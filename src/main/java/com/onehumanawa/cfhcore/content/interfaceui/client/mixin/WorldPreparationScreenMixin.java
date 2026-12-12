@@ -29,7 +29,7 @@ abstract class WorldPreparationScreenMixin extends Screen {
 		super(title);
 	}
 
-	/** At GenericMessageScreen#init, restyle the native focusable message on the stock screen. */
+	/** At GenericMessageScreen#init, keep the stock message and narration but suppress interactive focus chrome. */
 	@WrapOperation(method = "init", at = @At(value = "NEW", target =
 		"(ILnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/Font;I)Lnet/minecraft/client/gui/components/FocusableTextWidget;"))
 	private FocusableTextWidget cfhcore$preparationText(int width, Component message, Font font, int padding,
@@ -39,7 +39,9 @@ abstract class WorldPreparationScreenMixin extends Screen {
 			return original.call(width, message, font, padding);
 		}
 		cfhcore$preparationStarted = Util.getMillis();
-		return new FocusableTextWidget(width, message, font, false, padding);
+		FocusableTextWidget label = new FocusableTextWidget(width, message, font, false, padding);
+		label.active = false;
+		return label;
 	}
 
 	/** At GenericMessageScreen#repositionElements's setPosition call, keep the same widget and move it to the panel. */

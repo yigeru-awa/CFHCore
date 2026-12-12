@@ -49,6 +49,7 @@ public final class DSPOptionWindow {
 	private Box well;
 	private int tabWidth;
 	private int ruleY;
+	private int controlsRight;
 	private float indicator;
 	private long lastMillis;
 
@@ -175,6 +176,7 @@ public final class DSPOptionWindow {
 		int pitch = Math.max(12, Math.min(Math.max(20, canvas.px(55)), (well.height() - 2 * pad) / Math.max(1, controls.size())));
 		int height = Math.min(pitch - 2, Math.max(16, canvas.px(40)));
 		int width = Math.min(well.width() - 2 * pad, Math.max(Math.min(well.width() - 2 * pad, 168), canvas.px(600)));
+		controlsRight = well.x() + pad + width;
 		for (int i = 0; i < controls.size(); i++) {
 			AbstractWidget w = controls.get(i);
 			int y = well.y() + pad + i * pitch;
@@ -220,13 +222,14 @@ public final class DSPOptionWindow {
 		long now = Util.getMillis();
 		float dt = Math.clamp((now - lastMillis) * .001F, 0F, .25F);
 		lastMillis = now;
-		indicator = client.options.screenEffectScale().get() == 0D ? selected.ordinal()
-			: DSPMainMenuButton.approach(indicator, selected.ordinal(), 18F, dt);
+		boolean reducedMotion = client.options.screenEffectScale().get() == 0D || client.options.highContrast().get();
+		indicator = reducedMotion ? selected.ordinal() : DSPMainMenuButton.approach(indicator, selected.ordinal(), 18F, dt);
 		DSPWindow.well(g, well);
+		DSPWindow.orbit(g, well, controlsRight, indicator);
 		DSPButton.label(g, font, screen.getTitle(), well.x(), (ruleY - tabs.get(selected).getHeight()) / 2F,
 			well.width(), Math.max(1.15F, ruleY / 33F), DSPStyle.TEXT, false);
 		int x = well.x() + Math.round(indicator * tabWidth);
 		g.fill(well.x(), ruleY, well.right(), ruleY + 1, DSPStyle.TAB_RULE);
-		g.fill(x, ruleY, x + tabWidth, ruleY + Math.max(2, ruleY / 34), DSPStyle.TEXT);
+		g.fill(x, ruleY, x + tabWidth, ruleY + Math.max(2, ruleY / 34), DSPStyle.SIGNAL);
 	}
 }

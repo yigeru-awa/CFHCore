@@ -143,8 +143,8 @@ public final class DSPEscapeMenu {
 
 	public void render(GuiGraphics g, Font font, int height) {
 		DSPWindow.escape(g, width, height);
-		OrbitalTitle.logo(g, (width - logoWidth) / 2, logoY, logoWidth, .79F, .9F);
+		OrbitalTitle.logo(g, (width - logoWidth) / 2, logoY, logoWidth, .94F, 1F);
 		DSPButton.label(g, font, Component.translatable(more ? "cfhcore.menu.more" : "cfhcore.menu.paused"), 4, captionY,
-			width - 8, Math.max(.95F, rowHeight / 18F), 0xD0BECDD2, true);
+			width - 8, Math.max(.95F, rowHeight / 18F), DSPStyle.SIGNAL, true);
 	}
 }
