@@ -7,7 +7,11 @@ Read [STANDARDS.md](STANDARDS.md) before planning, editing, or reviewing changes
 - Use tabs and explicit imports in new or edited project-owned code. Preserve the layout of upstream ports; make and mark only the necessary adaptations.
 - Register each new Mixin config in the NeoForge metadata template. Document injector targets and injection points. Keep optional integrations and client-only classes out of unguarded common paths.
 - Keep scratch work in `.temp/`. Do not commit downloaded dependencies, generated resources, or build output.
-- Verify with `mc_gradle build` for Minecraft 1.21.1, NeoForge 21.1.x, and Java 21. Do not invoke the wrapper from a shell or launch a game client for verification, including through `runClient`. Keep regression checks targeted (at most ten unless the user directs otherwise).
+- Use `mc_gradle` for Gradle tasks. If the tool is unavailable, run the same tasks and arguments
+  directly through the repository wrapper from the project root. For verification, use `mc_gradle build`
+  or, in fallback mode, `.\gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux.
+- Target Minecraft 1.21.1, NeoForge 21.1.x, and Java 21. Never launch a game client for verification,
+  including through `runClient`. Keep regression checks targeted (at most ten unless the user directs otherwise).
 - After each successful CFHCore mod update, deploy the newly built production JAR to the local Create Forge of Horizons modpack before reporting completion. Do this automatically without asking for another reminder or confirmation. Skip deployment for documentation-only changes.
   - The approved `mods` directory is `file:///E:/Minecraft/%E6%88%91%E7%9A%84%E4%B8%96%E7%95%8C%E5%90%AF%E5%8A%A8%E5%99%A8/%E6%9C%BA%E6%A2%B0%E5%8A%A8%E5%8A%9B%E4%BC%91%E9%97%B2%E6%9C%8D%E5%8A%A1%E5%99%A8/.minecraft/versions/Create%20Forge%20of%20Horizons/mods`. Decode the file URI and verify the resolved path. If this instance is missing or running, report the blocker; do not choose another instance or stop Minecraft.
   - Directly replace the installed CFHCore JAR without keeping a backup. If the filename changes, install the new JAR and remove only the verified old CFHCore JAR so the instance does not load duplicate copies. Leave all other mods untouched. Check that the installed JAR's SHA-256 matches the build artifact and report the result.

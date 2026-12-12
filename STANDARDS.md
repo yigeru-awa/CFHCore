@@ -220,16 +220,18 @@ Keep third-party attribution in `LICENSE.md` accurate when adding or removing a 
 
 ## 12. Build and verification
 
-- Builds run through the project's Gradle wrapper **via the `mc_gradle` tool**.
-  Never invoke `gradlew`/`gradlew.bat` directly from a shell, and never hand-edit
-  `gradle-wrapper.properties` to chase a download error.
+- Use `mc_gradle` for builds and other Gradle tasks whenever the tool is available.
+  If it is unavailable, invoke the repository's Gradle wrapper directly from the project
+  root with the same tasks and arguments. Use `.\gradlew.bat` on Windows and `./gradlew`
+  on macOS and Linux. Never hand-edit `gradle-wrapper.properties` to chase a download error.
 - Java toolchain: **21** (Minecraft 1.21.1 / NeoForge 21.1.x). The toolchain is
   provisioned by Gradle (foojay); do not install or repoint JDKs by hand.
-- A change is finished only when `mc_gradle build` succeeds. A failed compile is not
-  "almost done" — it is not done.
+- Verification requires a successful `mc_gradle build` or, when the tool is unavailable,
+  a successful `.\gradlew.bat build` or `./gradlew build`.
 - New compiler warnings are not acceptable: fix them or justify them in the commit
   message.
-- `mc_gradle runClient` / `runServer` / `runData` are the only ways to exercise the mod.
+- Use the same task selection rules for `runServer` and `runData`. Never launch a game
+  client for verification, including through `runClient`, with either invocation method.
 
 ---
 
@@ -274,7 +276,7 @@ tracked.
 
 A change is done when all of the following hold:
 
-1. `mc_gradle build` passes with no new warnings.
+1. The `build` task passes with no new warnings using the invocation method in §12.
 2. No Chinese outside `zh_cn.json` (§1).
 3. New user-visible strings exist in both `en_us.json` and `zh_cn.json` with matching
    keys.
