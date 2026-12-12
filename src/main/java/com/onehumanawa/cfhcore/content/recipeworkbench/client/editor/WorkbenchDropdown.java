@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 
 import org.lwjgl.glfw.GLFW;
 
@@ -16,16 +17,18 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
 
 import com.onehumanawa.cfhcore.content.interfaceui.client.OrbitalStyle;
 
 /** Modal drop-down anchored to a native control. The search and rows use native focus/narration. */
 final class WorkbenchDropdown extends Screen {
-	private static final int ROW = 16;
+	private static final int ROW = 20;
 	private final Screen parent;
 	private final int anchorX, anchorY, anchorWidth;
 	private final List<Choice> options;
 	private final Consumer<Choice> onPick;
+	private final List<String> keywords;
 	private int x, y, panelWidth, visibleRows, offset;
 	private List<Choice> filtered = List.of();
 	private final List<Button> rows = new ArrayList<>();
@@ -41,6 +44,8 @@ final class WorkbenchDropdown extends Screen {
 		this.anchorWidth = anchorWidth;
 		this.options = options;
 		this.onPick = onPick;
+		this.keywords = options.stream().map(choice -> (choice.searchKey() + " " + choice.label().getString())
+			.toLowerCase(Locale.ROOT)).toList();
 	}
 
 	@Override
@@ -83,9 +88,15 @@ final class WorkbenchDropdown extends Screen {
 	}
 
 	private void filter(String query) {
-		String needle = query.trim().toLowerCase(Locale.ROOT);
-		filtered = options.stream().filter(choice -> choice.searchKey().toLowerCase(Locale.ROOT).contains(needle)
-			|| choice.label().getString().toLowerCase(Locale.ROOT).contains(needle)).toList();
+		String[] terms = query.trim().toLowerCase(Locale.ROOT).split("\\s+");
+		filtered = IntStream.range(0, options.size()).filter(index -> {
+			for (String term : terms) {
+				if (!keywords.get(index).contains(term)) {
+					return false;
+				}
+			}
+			return true;
+		}).mapToObj(options::get).toList();
 		scroll(0);
 	}
 
@@ -95,7 +106,11 @@ final class WorkbenchDropdown extends Screen {
 			Button row = rows.get(i);
 			row.visible = row.active = offset + i < filtered.size();
 			if (row.visible) {
-				Component label = filtered.get(offset + i).label();
+				Choice choice = filtered.get(offset + i);
+				Component label = choice.label();
+				int pad = choice.icon().isEmpty() ? 0 : 19;
+				row.setX(x + 6 + pad);
+				row.setWidth(panelWidth - 12 - pad);
 				row.setMessage(Component.literal(font.plainSubstrByWidth(label.getString(), row.getWidth() - 10)));
 				row.setTooltip(Tooltip.create(label));
 			} else if (getFocused() == row) {
@@ -109,8 +124,8 @@ final class WorkbenchDropdown extends Screen {
 	private void pick(int index) {
 		if (index < filtered.size()) {
 			Choice choice = filtered.get(index);
-			onPick.accept(choice);
 			onClose();
+			onPick.accept(choice);
 		}
 	}
 
@@ -157,6 +172,16 @@ final class WorkbenchDropdown extends Screen {
 		graphics.fill(0, 0, width, height, 0x9A101720);
 		OrbitalStyle.panel(graphics, x, y, panelWidth, panelHeight());
 		graphics.drawString(font, title, x + 6, y + 6, OrbitalStyle.TEXT, false);
+		for (int i = 0; i < rows.size() && offset + i < filtered.size(); i++) {
+			ItemStack icon = filtered.get(offset + i).icon();
+			if (!icon.isEmpty()) {
+				graphics.renderItem(icon, x + 7, y + 39 + i * ROW);
+			}
+		}
+		if (filtered.isEmpty()) {
+			graphics.drawCenteredString(font, RecipeWorkbenchScreen.text("no_matches"),
+				x + panelWidth / 2, y + 43, OrbitalStyle.MUTED);
+		}
 		String count = filtered.isEmpty() ? "0" : (offset + 1) + "-" + Math.min(offset + visibleRows, filtered.size())
 			+ " / " + filtered.size();
 		graphics.drawCenteredString(font, count, x + panelWidth / 2, y + 42 + visibleRows * ROW, OrbitalStyle.MUTED);
@@ -172,6 +197,9 @@ final class WorkbenchDropdown extends Screen {
 		minecraft.setScreen(parent);
 	}
 
-	record Choice(Component label, String searchKey, int index) {
+	record Choice(Component label, String searchKey, int index, ItemStack icon) {
+		Choice(Component label, String searchKey, int index) {
+			this(label, searchKey, index, ItemStack.EMPTY);
+		}
 	}
 }

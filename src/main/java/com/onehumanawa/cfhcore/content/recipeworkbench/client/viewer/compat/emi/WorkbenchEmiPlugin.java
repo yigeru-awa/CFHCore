@@ -5,7 +5,9 @@ import java.util.List;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.material.Fluid;
 
 import com.onehumanawa.cfhcore.content.recipeworkbench.client.editor.RecipeWorkbenchScreen;
 import com.onehumanawa.cfhcore.content.recipeworkbench.client.viewer.CategoryPreviewScreen;
@@ -85,15 +87,18 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
 
 		@Override
 		public boolean dropStack(RecipeWorkbenchScreen screen, EmiIngredient ingredient, int mouseX, int mouseY) {
-			ItemStack stack = item(ingredient);
-			if (stack.isEmpty()) {
+			EmiStack stack = single(ingredient);
+			if (stack == null) {
 				return false;
 			}
-			List<Rect2i> slots = screen.ghostSlots();
+			boolean fluid = stack.getKey() instanceof Fluid;
+			List<Rect2i> slots = screen.ghostSlots(fluid);
 			for (int index = 0; index < slots.size(); index++) {
 				Rect2i slot = slots.get(index);
 				if (active(slot) && slot.contains(mouseX, mouseY)) {
-					return screen.acceptGhost(index, stack.copy());
+					ResourceLocation id = stack.getKey() instanceof Fluid liquid ? BuiltInRegistries.FLUID.getKey(liquid)
+						: BuiltInRegistries.ITEM.getKey(stack.getItemStack().getItem());
+					return screen.acceptGhost(index, fluid, id);
 				}
 			}
 			return false;
@@ -102,10 +107,11 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
 		@Override
 		public void render(RecipeWorkbenchScreen screen, EmiIngredient ingredient, GuiGraphics graphics, int mouseX,
 				int mouseY, float tickDelta) {
-			if (item(ingredient).isEmpty()) {
+			EmiStack stack = single(ingredient);
+			if (stack == null) {
 				return;
 			}
-			for (Rect2i slot : screen.ghostSlots()) {
+			for (Rect2i slot : screen.ghostSlots(stack.getKey() instanceof Fluid)) {
 				if (active(slot)) {
 					graphics.fill(slot.getX(), slot.getY(), slot.getX() + slot.getWidth(), slot.getY() + slot.getHeight(),
 						slot.contains(mouseX, mouseY) ? GHOST_HOVER : GHOST_HIGHLIGHT);
@@ -117,9 +123,13 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
 			return slot.getWidth() > 0 && slot.getHeight() > 0;
 		}
 
-		private static ItemStack item(EmiIngredient ingredient) {
+		private static EmiStack single(EmiIngredient ingredient) {
 			List<EmiStack> stacks = ingredient.getEmiStacks();
-			return stacks.size() == 1 ? stacks.getFirst().getItemStack() : ItemStack.EMPTY;
+			if (stacks.size() != 1 || stacks.getFirst().isEmpty()) {
+				return null;
+			}
+			EmiStack stack = stacks.getFirst();
+			return stack.getKey() instanceof Fluid || !stack.getItemStack().isEmpty() ? stack : null;
 		}
 	}
 }

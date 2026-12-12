@@ -7,8 +7,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+
+import net.neoforged.neoforge.fluids.FluidStack;
 
 import com.onehumanawa.cfhcore.content.recipeworkbench.client.editor.RecipeWorkbenchScreen;
 import com.onehumanawa.cfhcore.content.recipeworkbench.client.viewer.CategoryPreviewScreen;
@@ -104,16 +107,17 @@ public final class WorkbenchJeiPlugin implements IModPlugin {
 		@Override
 		public <I> List<Target<I>> getTargetsTyped(RecipeWorkbenchScreen screen, ITypedIngredient<I> ingredient,
 				boolean doStart) {
-			if (ingredient.getItemStack().filter(stack -> !stack.isEmpty()).isEmpty()) {
+			boolean fluid = ingredient.getIngredient() instanceof FluidStack stack && !stack.isEmpty();
+			if (!fluid && ingredient.getItemStack().filter(stack -> !stack.isEmpty()).isEmpty()) {
 				return List.of();
 			}
-			List<Rect2i> slots = screen.ghostSlots();
+			List<Rect2i> slots = screen.ghostSlots(fluid);
 			List<Target<I>> targets = new ArrayList<>(slots.size());
 			for (int index = 0; index < slots.size(); index++) {
 				Rect2i slot = slots.get(index);
 				if (slot.getWidth() > 0 && slot.getHeight() > 0) {
 					Rect2i area = new Rect2i(slot.getX(), slot.getY(), slot.getWidth(), slot.getHeight());
-					targets.add(new SlotTarget<>(screen, index, area));
+					targets.add(new SlotTarget<>(screen, index, area, fluid));
 				}
 			}
 			return List.copyOf(targets);
@@ -125,7 +129,7 @@ public final class WorkbenchJeiPlugin implements IModPlugin {
 		}
 	}
 
-	private record SlotTarget<I>(RecipeWorkbenchScreen screen, int index, Rect2i area)
+	private record SlotTarget<I>(RecipeWorkbenchScreen screen, int index, Rect2i area, boolean fluid)
 			implements IGhostIngredientHandler.Target<I> {
 		@Override
 		public Rect2i getArea() {
@@ -134,17 +138,21 @@ public final class WorkbenchJeiPlugin implements IModPlugin {
 
 		@Override
 		public void accept(I ingredient) {
-			if (Minecraft.getInstance().screen != screen || !(ingredient instanceof ItemStack stack) || stack.isEmpty()) {
+			if (Minecraft.getInstance().screen != screen) {
 				return;
 			}
-			List<Rect2i> slots = screen.ghostSlots();
+			List<Rect2i> slots = screen.ghostSlots(fluid);
 			if (index >= slots.size()) {
 				return;
 			}
 			Rect2i slot = slots.get(index);
 			if (slot.getX() == area.getX() && slot.getY() == area.getY()
 					&& slot.getWidth() == area.getWidth() && slot.getHeight() == area.getHeight()) {
-				screen.acceptGhost(index, stack.copy());
+				if (fluid && ingredient instanceof FluidStack stack && !stack.isEmpty()) {
+					screen.acceptGhost(index, true, BuiltInRegistries.FLUID.getKey(stack.getFluid()));
+				} else if (!fluid && ingredient instanceof ItemStack stack && !stack.isEmpty()) {
+					screen.acceptGhost(index, false, BuiltInRegistries.ITEM.getKey(stack.getItem()));
+				}
 			}
 		}
 	}

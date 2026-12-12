@@ -1,7 +1,6 @@
 package com.onehumanawa.cfhcore.content.recipeworkbench.storage;
 
 import java.io.IOException;
-import java.io.StringReader;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -11,10 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonElement;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonToken;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -38,7 +34,6 @@ import com.simibubi.create.foundation.recipe.trie.RecipeTrieFinder;
 
 /** Server-thread writes; each reload owns a fresh manager and its own source/ownership index. */
 public final class RecipeStore {
-	private static final Gson GSON = new Gson();
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final Map<RecipeManager, Map<ResourceLocation, Source>> SOURCES = new WeakHashMap<>();
 
@@ -63,18 +58,6 @@ public final class RecipeStore {
 		}
 	}
 
-	private static JsonElement parse(String text) {
-		try (var reader = new JsonReader(new StringReader(text))) {
-			var tree = GSON.getAdapter(JsonElement.class).read(reader);
-			if (!tree.isJsonObject() || reader.peek() != JsonToken.END_DOCUMENT) {
-				throw new IllegalArgumentException("Expected exactly one recipe object");
-			}
-			return tree;
-		} catch (IOException | RuntimeException failure) {
-			throw new IllegalArgumentException("Invalid recipe JSON", failure);
-		}
-	}
-
 	private static void requireAccess(ServerPlayer player) {
 		if (!player.hasPermissions(2)) throw new IllegalArgumentException("Operator permission required");
 		if (!player.server.isSameThread()) throw new IllegalStateException("Recipe operation outside server thread");
@@ -93,16 +76,17 @@ public final class RecipeStore {
 				|| (previous != null && (source == null || previous != source.holder()))) {
 			throw new IllegalArgumentException("Cannot overwrite original recipe " + id);
 		}
-		var tree = parse(json);
+		var tree = RecipeChecks.parse(json);
 		if (type == null) throw new IllegalArgumentException("Missing recipe type");
 		if (source != null && previous == source.holder() && type.equals(BuiltInRegistries.RECIPE_TYPE.getKey(previous.value().getType()))
-				&& parse(source.json()).equals(tree) && Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)
+				&& RecipeChecks.parse(source.json()).equals(tree) && Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)
 				&& RecipeFiles.read(file).equals(source.json())) {
 			return false;
 		}
 		var ops = new ConditionalOps<>(server.registryAccess().createSerializationContext(JsonOps.INSTANCE),
 			server.getServerResources().managers().getConditionContext());
 		var replacement = decode(id, tree, ops);
+		RecipeChecks.validate(replacement.value());
 		if (!type.equals(BuiltInRegistries.RECIPE_TYPE.getKey(replacement.value().getType()))) {
 			throw new IllegalArgumentException("Recipe type does not match selected type");
 		}
@@ -153,7 +137,7 @@ public final class RecipeStore {
 						var id = ResourceLocation.fromNamespaceAndPath("cfhcore", "workbench/" + name.substring(0, name.length() - 5));
 						if (manager.byKey(id).isPresent() || resources.getResource(resource(id)).isPresent()) continue;
 						String text = RecipeFiles.read(RecipeFiles.ownedPath(id));
-						var holder = decode(id, parse(text), ops);
+						var holder = decode(id, RecipeChecks.parse(text), ops);
 						recipes.add(holder);
 						index.put(id, new Source(holder, text));
 					} catch (RuntimeException | IOException failure) {

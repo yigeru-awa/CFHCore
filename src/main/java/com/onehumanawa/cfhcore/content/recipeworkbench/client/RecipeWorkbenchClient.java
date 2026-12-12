@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 import com.onehumanawa.cfhcore.content.recipeworkbench.client.editor.RecipeWorkbenchScreen;
@@ -36,6 +37,13 @@ public final class RecipeWorkbenchClient implements RecipeWorkbenchNetwork.Clien
 		var book = minecraft.player.getRecipeBook();
 		book.getCollections().forEach(collection -> collection.updateKnownRecipes(book));
 		if (minecraft.screen instanceof RecipeUpdateListener screen) screen.recipesUpdated();
+	}
+
+	@Override
+	public void template(ResourceLocation id, String json, Component error) {
+		if (Minecraft.getInstance().screen instanceof RecipeWorkbenchScreen screen) {
+			screen.template(id, json, error);
+		}
 	}
 
 	@Override

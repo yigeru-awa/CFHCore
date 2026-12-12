@@ -8,6 +8,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 import com.simibubi.create.AllRecipeTypes;
@@ -67,12 +69,62 @@ final class RecipeDefinitions {
 				case "smithing_trim" -> "{\"template\":{\"item\":\"\"},\"base\":{\"item\":\"\"},\"addition\":{\"item\":\"\"}}";
 				default -> "{}";
 			};
-		} else if (BuiltInRegistries.RECIPE_SERIALIZER.get(serializer) instanceof StandardProcessingRecipe.Serializer<?>) {
-			shape = "{\"ingredients\":[{\"item\":\"\"}],\"results\":[{\"id\":\"\"}]}";
+		} else {
+			shape = switch (serializer.toString()) {
+				case "create:sequenced_assembly" -> """
+					{"ingredient":{"item":""},"transitional_item":{"id":""},"sequence":[],"results":[{"id":""}],"loops":1}
+					""";
+				case "create:mechanical_crafting" -> """
+					{"accept_mirrored":false,"key":{},"pattern":["     ","     ","     ","     ","     "],"result":{"id":""}}
+					""";
+				case "create:deploying", "create:item_application" -> """
+					{"ingredients":[{"item":""},{"item":""}],"results":[{"id":""}]}
+					""";
+				case "create:filling" -> """
+					{"ingredients":[{"item":""},{"type":"neoforge:single","amount":250,"fluid":""}],"results":[{"id":""}]}
+					""";
+				case "create:emptying" -> """
+					{"ingredients":[{"item":""}],"results":[{"id":""},{"amount":250,"id":""}]}
+					""";
+				case "farmersdelight:cooking" -> """
+					{"ingredients":[{"item":""}],"result":{"id":""}}
+					""";
+				case "farmersdelight:cutting" -> """
+					{"ingredients":[{"item":""}],"tool":{"tag":"c:tools/knife"},"result":[{"item":{"id":""}}]}
+					""";
+				default -> BuiltInRegistries.RECIPE_SERIALIZER.get(serializer) instanceof StandardProcessingRecipe.Serializer<?>
+					? "{\"ingredients\":[{\"item\":\"\"}],\"results\":[{\"id\":\"\"}]}" : "{}";
+			};
 		}
 		JsonObject result = JsonParser.parseString(shape).getAsJsonObject();
 		result.addProperty("type", serializer.toString());
 		return result;
+	}
+
+	static Component label(ResourceLocation id) {
+		String key = switch (id.getNamespace()) {
+			case "create" -> "create.recipe." + switch (id.getPath()) {
+				case "compacting" -> "packing";
+				case "cutting" -> "sawing";
+				case "splashing" -> "fan_washing";
+				case "haunting" -> "fan_haunting";
+				case "filling" -> "spout_filling";
+				case "emptying" -> "draining";
+				default -> id.getPath();
+			};
+			case "minecraft" -> "cfhcore.workbench.editor.kind." + id.getPath();
+			default -> "";
+		};
+		return Language.getInstance().has(key) ? Component.translatable(key).append("  /  " + id)
+			: Component.literal(id.toString());
+	}
+
+	static ResourceLocation typeFor(ResourceLocation serializer, ResourceLocation fallback) {
+		return switch (serializer.toString()) {
+			case "minecraft:crafting_shaped", "minecraft:crafting_shapeless" -> vanilla("crafting");
+			case "minecraft:smithing_transform", "minecraft:smithing_trim" -> vanilla("smithing");
+			default -> BuiltInRegistries.RECIPE_TYPE.containsKey(serializer) ? serializer : fallback;
+		};
 	}
 
 	private static ResourceLocation vanilla(String path) {
