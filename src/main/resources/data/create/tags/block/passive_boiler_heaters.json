@@ -1,0 +1,8 @@
+{
+	"values": [
+		"cfhcore:burner"
+	],
+	"remove": [
+		"create:blaze_burner"
+	]
+}

@@ -1,44 +1,115 @@
 {
-  "multipart": [
-    {
-      "when": {
-        "axis": "x"
-      },
-      "apply": {
-        "model": "cfhcore:block/burner/block",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "axis": "z"
-      },
-      "apply": {
-        "model": "cfhcore:block/burner/block"
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "blaze": "fading"
-          },
-          {
-            "blaze": "kindled"
-          }
-        ]
-      },
-      "apply": {
-        "model": "cfhcore:block/burner/fire"
-      }
-    },
-    {
-      "when": {
-        "blaze": "seething"
-      },
-      "apply": {
-        "model": "cfhcore:block/burner/fire_soul"
-      }
-    }
-  ]
+	"multipart": [
+		{
+			"when": {
+				"axis": "x",
+				"blaze": "none"
+			},
+			"apply": {
+				"model": "cfhcore:block/burner/block_idle",
+				"y": 90
+			}
+		},
+		{
+			"when": {
+				"axis": "x",
+				"blaze": "smouldering"
+			},
+			"apply": {
+				"model": "cfhcore:block/burner/block_idle",
+				"y": 90
+			}
+		},
+		{
+			"when": {
+				"axis": "x",
+				"blaze": "fading"
+			},
+			"apply": {
+				"model": "cfhcore:block/burner/block_fading",
+				"y": 90
+			}
+		},
+		{
+			"when": {
+				"axis": "x",
+				"blaze": "kindled"
+			},
+			"apply": {
+				"model": "cfhcore:block/burner/block",
+				"y": 90
+			}
+		},
+		{
+			"when": {
+				"axis": "x",
+				"blaze": "seething"
+			},
+			"apply": {
+				"model": "cfhcore:block/burner/block_seething",
+				"y": 90
+			}
+		},
+		{
+			"when": {
+				"axis": "z",
+				"blaze": "none"
+			},
+			"apply": {
+				"model": "cfhcore:block/burner/block_idle"
+			}
+		},
+		{
+			"when": {
+				"axis": "z",
+				"blaze": "smouldering"
+			},
+			"apply": {
+				"model": "cfhcore:block/burner/block_idle"
+			}
+		},
+		{
+			"when": {
+				"axis": "z",
+				"blaze": "fading"
+			},
+			"apply": {
+				"model": "cfhcore:block/burner/block_fading"
+			}
+		},
+		{
+			"when": {
+				"axis": "z",
+				"blaze": "kindled"
+			},
+			"apply": {
+				"model": "cfhcore:block/burner/block"
+			}
+		},
+		{
+			"when": {
+				"axis": "z",
+				"blaze": "seething"
+			},
+			"apply": {
+				"model": "cfhcore:block/burner/block_seething"
+			}
+		},
+		{
+			"when": {
+				"blaze": "fading|kindled"
+			},
+			"apply": {
+				"model": "cfhcore:block/burner/fire"
+			}
+		},
+		{
+			"when": {
+				"blaze": "seething"
+			},
+			"apply": {
+				"model": "cfhcore:block/burner/fire_soul"
+			}
+		}
+	]
 }

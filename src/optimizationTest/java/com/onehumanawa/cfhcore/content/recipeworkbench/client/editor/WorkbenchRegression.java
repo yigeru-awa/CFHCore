@@ -1,6 +1,7 @@
 package com.onehumanawa.cfhcore.content.recipeworkbench.client.editor;
 
 import java.util.List;
+import java.util.Locale;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -8,10 +9,14 @@ import com.google.gson.JsonParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
+import com.onehumanawa.cfhcore.content.burner.BurnerHeat;
 import com.onehumanawa.cfhcore.content.recipeworkbench.client.viewer.ViewerCatalog;
 import com.onehumanawa.cfhcore.content.recipeworkbench.client.viewer.ViewerCategory;
 import com.onehumanawa.cfhcore.content.recipeworkbench.storage.RecipeChecks;
 import com.onehumanawa.cfhcore.content.recipeworkbench.storage.RecipeFilesRegression;
+
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
+import com.simibubi.create.content.processing.recipe.HeatCondition;
 
 /** Runs without a game, a JEI runtime, or an EMI runtime. */
 public final class WorkbenchRegression {
@@ -102,6 +107,24 @@ public final class WorkbenchRegression {
 		var expected = sample.deepCopy();
 		expected.getAsJsonArray("results").get(0).getAsJsonObject().addProperty("id", gold.toString());
 		require(draft.json().equals(expected), "editing the result lost mod metadata");
+		var heat = new BurnerHeat();
+		String requirement = draft.json().get("heat_requirement").getAsString();
+		var required = HeatCondition.valueOf(requirement.toUpperCase(Locale.ROOT));
+		require(!required.testBlazeBurner(heat.level()), "unlit burner satisfies a heated recipe");
+		require(heat.feed(1600, false, false, true) && heat.remaining() == 0, "simulation consumed fuel");
+		require(heat.feed(1600, false, false, false) && required.testBlazeBurner(heat.level()), "coal did not heat");
+		require(!heat.feed(1600, false, false, false), "arm overfilled a hot burner");
+		require(heat.feed(3200, true, false, false) && HeatCondition.SUPERHEATED.testBlazeBurner(heat.level()),
+			"cake did not upgrade ordinary heat");
+		require(!heat.feed(1600, false, true, false) && heat.remaining() == 3200, "coal displaced a cake");
+		for (int tick = 0; tick < 3200; tick++) {
+			heat.tick();
+		}
+		require(heat.remaining() == 5000 && heat.level() == HeatLevel.KINDLED, "missing residual heat");
+		heat.restore(125, false);
+		heat.tick();
+		require(heat.level() == HeatLevel.FADING && required.testBlazeBurner(heat.level()), "embers stopped heating");
+		require(heat.feed(1600, false, false, false) && heat.remaining() == 1724, "refill lost the remaining fuel");
 		require(draft.assign(fields.get(1), "#c:milk"), "cannot change fluid to tag");
 		var fluid = draft.json().getAsJsonArray("ingredients").get(1).getAsJsonObject();
 		require(fluid.get("type").getAsString().equals("neoforge:tag") && !fluid.has("fluid")

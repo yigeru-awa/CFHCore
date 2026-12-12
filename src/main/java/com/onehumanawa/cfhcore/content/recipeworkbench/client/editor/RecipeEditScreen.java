@@ -17,6 +17,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
+import com.onehumanawa.cfhcore.CFHAllBlocks;
 import com.onehumanawa.cfhcore.content.interfaceui.client.OrbitalStyle;
 import com.onehumanawa.cfhcore.content.recipeworkbench.client.editor.RecipeDraft.Field;
 
@@ -256,7 +257,11 @@ final class RecipeEditScreen extends Screen {
 		graphics.drawString(font, title, x + 10, y + 9, OrbitalStyle.SIGNAL, false);
 		int row = y + 31;
 		for (String key : values.keySet()) {
-			graphics.drawString(font, font.plainSubstrByWidth(label(key).getString(), 102), x + 10, row,
+			boolean burner = key.equals("heat_requirement") && !"none".equals(values.get(key));
+			if (burner) {
+				graphics.renderItem(CFHAllBlocks.BURNER.asStack(), x + 94, row - 4);
+			}
+			graphics.drawString(font, font.plainSubstrByWidth(label(key).getString(), burner ? 81 : 102), x + 10, row,
 				OrbitalStyle.TEXT, false);
 			row += 24;
 		}

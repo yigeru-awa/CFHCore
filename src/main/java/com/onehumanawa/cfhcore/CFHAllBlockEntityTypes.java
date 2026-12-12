@@ -24,8 +24,7 @@ public class CFHAllBlockEntityTypes {
 			.register();
 
 	/**
-	 * Registers the item handler capability so hoppers and Create pipes can insert
-	 * solid fuel from any side.
+	 * Hoppers can feed one fuel item or retrieve its container from any side.
 	 */
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BURNER.get(),

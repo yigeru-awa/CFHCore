@@ -22,6 +22,8 @@ config = "${mod_id}.interface.mixins.json"
 [[mixins]]
 config = "${mod_id}.sky.mixins.json"
 [[mixins]]
+config = "${mod_id}.burner.mixins.json"
+[[mixins]]
 config = "${mod_id}.emi.mixins.json"
 [[mixins]]
 config = "${mod_id}.modernui.mixins.json"

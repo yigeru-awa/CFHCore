@@ -1,14 +1,8 @@
 package com.onehumanawa.cfhcore.content.burner;
 
 import java.util.List;
+import java.util.Locale;
 
-import com.onehumanawa.cfhcore.CFHCore;
-import com.simibubi.create.AllItems;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
-import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
-
-import net.createmod.catnip.lang.LangBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -17,42 +11,38 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
-/**
- * Burner block entity, ported from Create Diesel Generators but driven by Create's own
- * blaze burner rules instead of a valve:
- * <ul>
- * <li>each fuel item contributes its vanilla burn time in ticks (1 stick = 100t = 5s,
- *     so 1.5 items = 150t = 7.5s), consumed at a fixed rate of one tick per tick — there
- *     is no burn rate to control</li>
- * <li>while fuel burns the heat level is {@link HeatLevel#KINDLED}, dropping to
- *     {@link HeatLevel#FADING} for the last 12.5% (Create's blaze burner behaviour)</li>
- * <li>fuel already burning/queued is stored in the internal slot and ignites once the
- *     current item burns out; fed fuel is never dropped when the block is removed</li>
- * <li>there is no superheating fuel (blaze cake is rejected); the creative blaze cake
- *     instead cycles the heat level through smouldering / kindled / seething without
- *     consuming fuel</li>
- * </ul>
- */
+import com.onehumanawa.cfhcore.CFHCore;
+
+import com.simibubi.create.AllItems;
+import com.simibubi.create.Create;
+import com.simibubi.create.api.registry.CreateDataMaps;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
+import net.createmod.catnip.lang.LangBuilder;
+
+/** The through shaft remains kinetic. Heat is independent of speed and consumes one tick per game tick. */
 public class BurnerBlockEntity extends KineticBlockEntity {
-
-	/** Same capacity the blaze burner uses for its "nearly out of fuel" check. */
-	public static final int MAX_HEAT_CAPACITY = 10000;
-	/** Display conversion: 1 item = 100 ticks = 5 seconds. */
-	public static final int TICKS_PER_ITEM = 100;
-
-	int tick;
-
-	private FuelType activeFuel = FuelType.NONE;
-	private int remainingBurnTime = 0;
-	private boolean isCreative = false;
-	private final ItemStackHandler fuelInventory = new FuelInventory();
+	// Older packs used tags before Create introduced per-fuel burn times.
+	private static final TagKey<Item> SPECIAL = ItemTags.create(Create.asResource("blaze_burner_fuel/special"));
+	private static final TagKey<Item> REGULAR = ItemTags.create(Create.asResource("blaze_burner_fuel/regular"));
+	private final BurnerHeat heat = new BurnerHeat();
+	private final FuelInventory inventory = new FuelInventory();
+	private boolean creative;
+	private boolean legacyQueue;
 
 	public BurnerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -60,283 +50,213 @@ public class BurnerBlockEntity extends KineticBlockEntity {
 
 	@Override
 	public void tick() {
-		this.tick = this.tick + 1 & 0xffff;
 		super.tick();
-		if (this.level.isClientSide)
+		if (creative || isVirtual()) {
 			return;
-		if (isCreative)
+		}
+		HeatLevel before = heat.level();
+		heat.tick();
+		if (level.isClientSide) {
 			return;
-
-		// Nothing burning: ignite the next queued fuel item (left-click fuel goes here)
-		if (this.activeFuel == FuelType.NONE && this.remainingBurnTime <= 0 && this.consumeFuelItem())
-			this.level.playSound(null, this.worldPosition, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS,
-					1.0F, this.level.getRandom().nextFloat() * 0.4F + 0.8F);
-
-		if (this.remainingBurnTime > 0)
-			this.remainingBurnTime--;
-
-		if (this.activeFuel == FuelType.NORMAL)
-			updateBlockState();
-
-		if (this.remainingBurnTime > 0)
-			return;
-
-		this.activeFuel = FuelType.NONE;
-		updateBlockState();
+		}
+		if (legacyQueue && heat.remaining() == 0) {
+			// Old saves may contain an entire stack. Containers were already returned at insertion.
+			ItemStack queued = inventory.getStackInSlot(0);
+			if (!queued.isEmpty() && feed(queued, false, false)) {
+				inventory.extractItem(0, 1, false);
+			} else {
+				legacyQueue = false;
+			}
+		}
+		if (before != heat.level() || getBlockState().getValue(BurnerBlock.HEAT_LEVEL) != heat.level()) {
+			setHeat(heat.level());
+		}
 	}
 
 	@Override
 	public void lazyTick() {
 		super.lazyTick();
-		// Keep the client's remaining-burn-time reading from going stale
-		if (!this.level.isClientSide && this.remainingBurnTime > 0)
-			sendData();
+		if (!level.isClientSide && heat.remaining() > 0) {
+			setChanged();
+		}
 	}
 
-	/**
-	 * Called when the player right-clicks the block with an item in hand. Exactly one
-	 * item is accepted per click.
-	 *
-	 * @return {@code PASS_TO_DEFAULT_BLOCK_INTERACTION} if the item is not usable fuel
-	 */
-	public ItemInteractionResult tryInsertFuel(Player player, ItemStack stack) {
-		if (stack.isEmpty())
-			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-
-		// Creative blaze cake: cycle smouldering / kindled / seething, fuel-free
-		if (isCreativeFuel(stack)) {
-			if (!this.level.isClientSide) {
-				this.applyCreativeFuel();
-				if (player == null || !player.getAbilities().instabuild)
-					stack.shrink(1);
+	public ItemInteractionResult tryInsertFuel(Player player, InteractionHand hand, ItemStack stack) {
+		if (AllItems.CREATIVE_BLAZE_CAKE.isIn(stack)) {
+			HeatLevel next = getBlockState().getValue(BurnerBlock.HEAT_LEVEL).nextActiveLevel();
+			if (next == HeatLevel.FADING) {
+				next = next.nextActiveLevel();
 			}
-			return ItemInteractionResult.sidedSuccess(this.level.isClientSide);
-		}
-
-		if (isCreative)
-			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-
-		int burnTime = stack.getBurnTime(null);
-		if (burnTime <= 0)
-			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-
-		// Queue exactly one item; it ignites once whatever is queued ahead of it burns out
-		ItemStack single = stack.copyWithCount(1);
-		if (!this.fuelInventory.insertItem(0, single, true).isEmpty())
-			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-		if (!this.level.isClientSide) {
-			this.fuelInventory.insertItem(0, single, false);
-			// Hand back crafting remainders such as the empty bucket of a lava bucket
-			if (stack.hasCraftingRemainingItem()) {
-				ItemStack container = stack.getCraftingRemainingItem();
-				stack.shrink(1);
-				if (player != null && !player.getInventory().add(container))
-					player.drop(container, false);
-			} else if (player == null || !player.getAbilities().instabuild) {
-				stack.shrink(1);
+			if (!level.isClientSide) {
+				creative = true;
+				heat.restore(0, false);
+				setHeat(next);
 			}
-			this.level.playSound(null, this.worldPosition, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.2F,
-					this.level.getRandom().nextFloat() * 0.4F + 0.8F);
-			this.setChanged();
-			sendData();
+			ignite(next);
+		} else {
+			if (!feed(stack, !(player instanceof FakePlayer), false)) {
+				return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			}
+			if (!level.isClientSide && !player.getAbilities().instabuild) {
+				ItemStack container = remainder(stack);
+				stack.shrink(1);
+				if (!container.isEmpty()) {
+					if (stack.isEmpty()) {
+						player.setItemInHand(hand, container);
+					} else if (!player.getInventory().add(container)) {
+						player.drop(container, false);
+					}
+				}
+			}
 		}
-		return ItemInteractionResult.sidedSuccess(this.level.isClientSide);
+		return ItemInteractionResult.sidedSuccess(level.isClientSide);
 	}
 
-	public boolean isCreativeFuel(ItemStack stack) {
-		return AllItems.CREATIVE_BLAZE_CAKE.isIn(stack);
+	static ItemStack remainder(ItemStack stack) {
+		return stack.hasCraftingRemainingItem() ? stack.copyWithCount(1).getCraftingRemainingItem() : ItemStack.EMPTY;
 	}
 
-	/**
-	 * Creative heat level: stop consuming fuel and step to the next of the three states,
-	 * skipping the transient FADING level like the blaze burner does.
-	 */
-	private void applyCreativeFuel() {
-		this.activeFuel = FuelType.NONE;
-		this.remainingBurnTime = 0;
-		this.isCreative = true;
-
-		HeatLevel next = getBlockState().getValue(BurnerBlock.HEAT_LEVEL).nextActiveLevel();
-		if (next == HeatLevel.FADING)
-			next = next.nextActiveLevel();
-		setBlockHeat(next);
-	}
-
-	public ItemStackHandler getFuelInventory() {
-		return fuelInventory;
-	}
-
-	public int getRemainingBurnTicks() {
-		return remainingBurnTime;
-	}
-
-	public boolean isCreative() {
-		return isCreative;
-	}
-
-	/** Total remaining burn time: the active burn plus everything queued in the fuel slot. */
-	public int getTotalRemainingBurnTicks() {
-		int total = remainingBurnTime;
-		ItemStack queued = fuelInventory.getStackInSlot(0);
-		if (!queued.isEmpty())
-			total += queued.getCount() * queued.getBurnTime(null);
-		return total;
-	}
-
-	private void updateBlockState() {
-		setBlockHeat(getHeatLevel());
-	}
-
-	private void setBlockHeat(HeatLevel heat) {
-		BlockState state = getBlockState();
-		if (state.getValue(BurnerBlock.HEAT_LEVEL) == heat)
-			return;
-		this.level.setBlockAndUpdate(this.worldPosition, state.setValue(BurnerBlock.HEAT_LEVEL, heat));
-		this.notifyUpdate();
-	}
-
-	private HeatLevel getHeatLevel() {
-		if (activeFuel == FuelType.NORMAL) {
-			boolean lowPercent = (double) remainingBurnTime / MAX_HEAT_CAPACITY < 0.0125;
-			return lowPercent ? HeatLevel.FADING : HeatLevel.KINDLED;
+	/** Consult Create's data maps first, so pack-defined fuels and cakes have the same priority as in Create. */
+	boolean feed(ItemStack stack, boolean manual, boolean simulate) {
+		if (creative || stack.isEmpty() || level == null) {
+			return false;
 		}
-		return HeatLevel.SMOULDERING;
-	}
-
-	/**
-	 * Takes one item from the fuel slot and converts it into remaining burn time.
-	 * Server-side only.
-	 *
-	 * @return whether an item was actually consumed
-	 */
-	private boolean consumeFuelItem() {
-		ItemStack fuel = this.fuelInventory.getStackInSlot(0);
-		if (fuel.isEmpty())
+		var holder = stack.getItemHolder();
+		var special = holder.getData(CreateDataMaps.SUPERHEATED_BLAZE_BURNER_FUELS);
+		var normal = holder.getData(CreateDataMaps.REGULAR_BLAZE_BURNER_FUELS);
+		boolean hot = special != null;
+		int ticks;
+		if (special != null) {
+			ticks = special.burnTime();
+		} else if (normal != null) {
+			ticks = normal.burnTime();
+		} else if (stack.is(SPECIAL)) {
+			hot = true;
+			ticks = 3200;
+		} else {
+			ticks = stack.getBurnTime(null);
+			if (ticks <= 0 && stack.is(REGULAR)) {
+				ticks = 1600;
+			}
+		}
+		if (!heat.feed(ticks, hot, manual, simulate || level.isClientSide)) {
 			return false;
-		int burnTime = fuel.getBurnTime(null);
-		if (burnTime <= 0)
-			return false;
-		fuel.shrink(1);
-		this.fuelInventory.setStackInSlot(0, fuel);
-		this.activeFuel = FuelType.NORMAL;
-		this.remainingBurnTime = burnTime;
-		this.setChanged();
-		sendData();
+		}
+		if (!simulate) {
+			if (!level.isClientSide) {
+				setHeat(heat.level());
+			}
+			ignite(hot ? HeatLevel.SEETHING : HeatLevel.KINDLED);
+		}
 		return true;
 	}
 
-	@Override
-	public void tickAudio() {
-		super.tickAudio();
-		HeatLevel heatLevel = getBlockState().getValue(BurnerBlock.HEAT_LEVEL);
-		if (heatLevel == HeatLevel.NONE)
-			return;
-		if (this.tick % 20 == 0 && heatLevel.isAtLeast(HeatLevel.FADING))
-			this.level.playLocalSound(this.worldPosition.getX() + 0.5F, this.worldPosition.getY() + 0.5F,
-					this.worldPosition.getZ() + 0.5F, SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS,
-					heatLevel.isAtLeast(HeatLevel.SEETHING) ? 0.4F : 0.25F, 1.0F, true);
-
-		// Spawn fire particles sparingly, like the blaze burner does
-		if (this.level.getRandom().nextInt(4) != 0)
-			return;
-		double x = this.worldPosition.getX() + 0.5 + (this.level.getRandom().nextDouble() - 0.5) * 0.25;
-		double z = this.worldPosition.getZ() + 0.5 + (this.level.getRandom().nextDouble() - 0.5) * 0.25;
-		this.level.addParticle(ParticleTypes.LARGE_SMOKE, x, this.worldPosition.getY() + 0.75, z, 0, 0, 0);
-		if (heatLevel.isAtLeast(HeatLevel.FADING))
-			this.level.addParticle(heatLevel.isAtLeast(HeatLevel.SEETHING) ? ParticleTypes.SOUL_FIRE_FLAME
-					: ParticleTypes.FLAME, x, this.worldPosition.getY() + 0.9, z, 0, 0.03, 0);
+	private void setHeat(HeatLevel next) {
+		BlockState state = getBlockState();
+		if (state.getValue(BurnerBlock.HEAT_LEVEL) != next) {
+			level.setBlockAndUpdate(worldPosition, state.setValue(BurnerBlock.HEAT_LEVEL, next));
+		}
+		notifyUpdate();
 	}
 
-	// Goggle information: current burn state + remaining burn time
+	private void ignite(HeatLevel next) {
+		if (!level.isClientSide) {
+			level.playSound(null, worldPosition, SoundEvents.BLAZE_SHOOT, SoundSource.BLOCKS,
+				0.22F, 0.75F - level.random.nextFloat() * 0.25F);
+			return;
+		}
+		var flame = next == HeatLevel.SEETHING ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME;
+		for (int i = 0; i < 12; i++) {
+			double x = level.random.nextDouble() - 0.5;
+			double z = level.random.nextDouble() - 0.5;
+			level.addParticle(flame, worldPosition.getX() + 0.5 + x, worldPosition.getY() + 0.8,
+				worldPosition.getZ() + 0.5 + z, x * 0.08, 0.03, z * 0.08);
+		}
+	}
+
+	public IItemHandler getFuelInventory() {
+		return inventory;
+	}
+
+	/** Old fuel queues may already have paid out their container at insertion. */
+	ItemStack takeContainer(boolean simulate) {
+		return legacyQueue ? ItemStack.EMPTY : inventory.extractItem(0, Integer.MAX_VALUE, simulate);
+	}
 
 	@Override
-	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-		HeatLevel heatLevel = getBlockState().getValue(BurnerBlock.HEAT_LEVEL);
-		String stateKey = switch (heatLevel) {
-			case SEETHING -> "gui.goggles.burner.state.seething";
-			case KINDLED, FADING -> "gui.goggles.burner.state.kindled";
-			default -> "gui.goggles.burner.state.smouldering";
-		};
-		ChatFormatting stateColor = switch (heatLevel) {
+	public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
+		HeatLevel current = getBlockState().getValue(BurnerBlock.HEAT_LEVEL);
+		ChatFormatting color = switch (current) {
 			case SEETHING -> ChatFormatting.AQUA;
-			case KINDLED, FADING -> ChatFormatting.GOLD;
+			case KINDLED -> ChatFormatting.GOLD;
+			case FADING -> ChatFormatting.RED;
 			default -> ChatFormatting.DARK_GRAY;
 		};
+		String key = current == HeatLevel.NONE ? "smouldering" : current.getSerializedName();
 		new LangBuilder(CFHCore.MOD_ID)
-				.translate("gui.goggles.burner.state")
-				.style(ChatFormatting.GRAY)
-				.text(" ")
-				.translate(stateKey)
-				.style(stateColor)
-				.forGoggles(tooltip);
-
-		if (isCreative) {
-			new LangBuilder(CFHCore.MOD_ID)
-					.translate("gui.goggles.burner.creative")
-					.style(ChatFormatting.LIGHT_PURPLE)
-					.forGoggles(tooltip, 1);
+			.translate("gui.goggles.burner.state").style(ChatFormatting.GRAY).text(" ")
+			.translate("gui.goggles.burner.state." + key).style(color).forGoggles(tooltip);
+		if (creative) {
+			new LangBuilder(CFHCore.MOD_ID).translate("gui.goggles.burner.creative")
+				.style(ChatFormatting.LIGHT_PURPLE).forGoggles(tooltip, 1);
+		} else if (heat.remaining() > 0) {
+			new LangBuilder(CFHCore.MOD_ID).translate("gui.goggles.burner.remaining")
+				.style(ChatFormatting.GRAY).text(String.format(Locale.ROOT, " %.1fs", heat.remaining() / 20.0F))
+				.style(color).forGoggles(tooltip, 1);
 		}
-
-		// Remaining burn time (active burn plus queued fuel)
-		int remaining = getTotalRemainingBurnTicks();
-		new LangBuilder(CFHCore.MOD_ID)
-				.translate("gui.goggles.burner.remaining")
-				.style(ChatFormatting.GRAY)
-				.text(" ")
-				.text(String.format(java.util.Locale.ROOT, "%.1fs", remaining / 20.0F))
-				.style(ChatFormatting.GOLD)
-				.text(String.format(java.util.Locale.ROOT, " (%.1f ", remaining / (float) TICKS_PER_ITEM))
-				.translate("gui.goggles.burner.items")
-				.style(ChatFormatting.DARK_GRAY)
-				.text(")")
-				.style(ChatFormatting.DARK_GRAY)
-				.forGoggles(tooltip);
-
-		// Append kinetic stress stats when the burner has an impact value
-		super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+		super.addToGoggleTooltip(tooltip, sneaking);
 		return true;
 	}
 
 	@Override
 	protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-		if (!isCreative) {
-			tag.putInt("fuelLevel", activeFuel.ordinal());
-			tag.putInt("burnTimeRemaining", remainingBurnTime);
-		} else
-			tag.putBoolean("isCreative", true);
-		tag.put("Fuel", this.fuelInventory.serializeNBT(registries));
 		super.write(tag, registries, clientPacket);
+		tag.putBoolean("isCreative", creative);
+		tag.putInt("fuelLevel", heat.level() == HeatLevel.SEETHING ? 2 : heat.remaining() > 0 ? 1 : 0);
+		tag.putInt("burnTimeRemaining", heat.remaining());
+		tag.putBoolean("FuelRemainder", !legacyQueue);
+		tag.put("Fuel", inventory.serializeNBT(registries));
 	}
 
 	@Override
 	protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-		this.activeFuel = FuelType.values()[tag.getInt("fuelLevel")];
-		this.remainingBurnTime = tag.getInt("burnTimeRemaining");
-		this.isCreative = tag.getBoolean("isCreative");
-		this.fuelInventory.deserializeNBT(registries, tag.getCompound("Fuel"));
 		super.read(tag, registries, clientPacket);
+		creative = tag.getBoolean("isCreative");
+		heat.restore(creative ? 0 : tag.getInt("burnTimeRemaining"), tag.getInt("fuelLevel") == 2);
+		inventory.deserializeNBT(registries, tag.getCompound("Fuel"));
+		legacyQueue = !tag.getBoolean("FuelRemainder") && !inventory.getStackInSlot(0).isEmpty();
 	}
 
-	private enum FuelType {
-		NONE, NORMAL
-	}
+	/** One feed per transfer. Only containers and previously queued stacks are available for extraction. */
+	private final class FuelInventory extends ItemStackHandler {
+		@Override
+		public boolean isItemValid(int slot, ItemStack stack) {
+			return slot == 0 && feed(stack, false, true);
+		}
 
-	/** Single-slot inventory that only accepts fuel. */
-	private class FuelInventory extends ItemStackHandler {
-
-		FuelInventory() {
-			super(1);
+		@Override
+		public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+			validateSlotIndex(slot);
+			if (!getStackInSlot(slot).isEmpty() || !feed(stack, false, simulate)) {
+				return stack;
+			}
+			if (!simulate && !level.isClientSide) {
+				legacyQueue = false;
+				ItemStack container = remainder(stack);
+				if (!container.isEmpty()) {
+					setStackInSlot(slot, container);
+				}
+			}
+			return stack.copyWithCount(stack.getCount() - 1);
 		}
 
 		@Override
 		protected void onContentsChanged(int slot) {
+			if (getStackInSlot(slot).isEmpty()) {
+				legacyQueue = false;
+			}
 			setChanged();
 			sendData();
-		}
-
-		@Override
-		public boolean isItemValid(int slot, ItemStack stack) {
-			return stack.isEmpty() || stack.getBurnTime(null) > 0;
 		}
 	}
 }

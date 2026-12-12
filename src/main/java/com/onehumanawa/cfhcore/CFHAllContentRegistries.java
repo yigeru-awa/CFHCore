@@ -37,7 +37,7 @@ public final class CFHAllContentRegistries {
 	 * the registry classes so their static fields enqueue their entries.
 	 */
 	public static void register(IEventBus modEventBus) {
-		CFHAllBlocks.register();
+		CFHAllBlocks.register(modEventBus);
 		CFHAllBlockEntityTypes.register(modEventBus);
 	}
 

@@ -1,12 +1,21 @@
 package com.onehumanawa.cfhcore;
 
-import com.onehumanawa.cfhcore.content.burner.BurnerBlock;
-
-import com.tterrag.registrate.Registrate;
-import com.tterrag.registrate.util.entry.BlockEntry;
-
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
+
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import com.onehumanawa.cfhcore.content.burner.BurnerArmType;
+import com.onehumanawa.cfhcore.content.burner.BurnerBlock;
+
+import com.simibubi.create.api.boiler.BoilerHeater;
+import com.simibubi.create.api.registry.CreateRegistries;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPointType;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
+import com.tterrag.registrate.Registrate;
+import com.tterrag.registrate.util.entry.BlockEntry;
 
 /**
  * CFHCore's block registry. Assets (blockstate / models) are hand-written, so this class
@@ -22,14 +31,7 @@ public class CFHAllBlocks {
 					.sound(SoundType.METAL)
 					.strength(3.5F)
 					.noOcclusion()
-					// Same light curve as the blaze burner
-					.lightLevel(state -> switch (state.getValue(BurnerBlock.HEAT_LEVEL)) {
-						case NONE -> 0;
-						case SMOULDERING -> 8;
-						default -> 15;
-					}))
-			// BlockState is a hand-written multipart (base model per axis + fire overlay by
-			// heat level), nothing to generate here.
+					.lightLevel(BlazeBurnerBlock::getLight))
 			.blockstate((ctx, prov) -> {})
 			// Default loot table = drop self (src/main/resources/data/cfhcore/loot_table/blocks/burner.json)
 			.item()
@@ -37,7 +39,17 @@ public class CFHAllBlocks {
 			.build()
 			.register();
 
-	public static void register() {}
+	public static void register(IEventBus bus) {
+		DeferredRegister<ArmInteractionPointType> points =
+			DeferredRegister.create(CreateRegistries.ARM_INTERACTION_POINT_TYPE, CFHCore.MOD_ID);
+		points.register("burner", BurnerArmType::new);
+		points.register(bus);
+		bus.addListener(CFHAllBlocks::registerHeat);
+	}
+
+	private static void registerHeat(FMLCommonSetupEvent event) {
+		event.enqueueWork(() -> BoilerHeater.REGISTRY.register(BURNER.get(), BoilerHeater.BLAZE_BURNER));
+	}
 
 	private CFHAllBlocks() {}
 }

@@ -1,0 +1,6 @@
+{
+	"parent": "cfhcore:block/burner/block",
+	"textures": {
+		"shell": "cfhcore:block/burner_seething"
+	}
+}
