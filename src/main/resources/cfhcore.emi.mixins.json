@@ -9,6 +9,7 @@
 		"EmiChromeMixin",
 		"EmiRecipeHeaderMixin",
 		"EmiSidebarMixin",
+		"EmiStackBatcherMixin",
 		"EmiSearchMixin",
 		"JemiTagRecipeMixin",
 		"EmiTagScrollMixin"
