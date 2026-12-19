@@ -50,3 +50,11 @@ registerRegression('strataRegression', 'content.worldgen.surface.rule.RockPocket
 	'Checks rock placement across negative coordinates, seed extremes and chunk seams.')
 registerRegression('irisRegression', 'compat.iris.client.IrisHistoryRegression',
 	'Checks texture handoff and fallback without Iris or a game client.')
+
+def gameplayJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
+def windowJar = tasks.named('earlyWindowJar', Jar).flatMap { it.archiveFile }
+registerRegression('packagingRegression', 'PackagingRegression',
+	'Verifies the shipped mixins, translations, providers and early window separation.').configure {
+	inputs.files(gameplayJar, windowJar)
+	args gameplayJar.get().asFile, windowJar.get().asFile
+}
