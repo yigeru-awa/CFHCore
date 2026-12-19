@@ -110,11 +110,8 @@ public final class CookingRecipeArtwork {
 
 	/** Underlay only: item stacks, fill widths, heat state, labels and the recipe book remain native. */
 	public static void station(OrbitalGeometry g, int x, int y, int w, int h) {
-		g.gradient(x, y, w, h, 0xF33B515F, DSPStyle.WINDOW_BASE);
-		g.rect(x, y, w, 1, DSPStyle.LINE);
-		g.rect(x + 5, y + 4, 1.3F, 8, DSPStyle.BAR);
-		g.rect(x + 5, y + 15, w - 10, 57, DSPStyle.WELL);
-		g.rect(x + 5, y + 74, w - 10, .7F, DSPStyle.LINE_SOFT);
+		Projection.panel(g, x, y, w, h);
+		Projection.field(g, x + 5, y + 15, w - 10, 57, false);
 		flow(g, x + 89, y + 25, 24, DSPStyle.LINE);
 		heat(g, x + 47, y + 55, false);
 		g.rect(x + 131.5F, y + 43, 1, 8, DSPStyle.LINE);
@@ -124,7 +121,7 @@ public final class CookingRecipeArtwork {
 	}
 
 	private static void card(OrbitalGeometry g, int x, int y, int w, int h) {
-		g.gradient(x, y, w, h, 0x80315A77, 0x40081726);
+		g.plate(x, y, w, h, 5, 0x472A6684, 0x2608172A);
 	}
 
 	public static void slot(OrbitalGeometry g, int x, int y, int size, boolean chance) {

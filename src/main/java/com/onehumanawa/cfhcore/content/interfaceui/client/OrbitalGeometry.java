@@ -28,7 +28,7 @@ public final class OrbitalGeometry {
 	private final VertexConsumer vertices;
 	private final BufferBuilder immediate;
 	private final int z;
-	private boolean smoothEdges;
+	private final float pixel;
 
 	public OrbitalGeometry(GuiGraphics graphics, int z) {
 		this(graphics, z, false);
@@ -42,6 +42,7 @@ public final class OrbitalGeometry {
 	private OrbitalGeometry(GuiGraphics graphics, int z, boolean buffered) {
 		this.graphics = graphics;
 		this.z = z;
+		pixel = 1F / (float) Minecraft.getInstance().getWindow().getGuiScale();
 		pose = graphics.pose().last().pose();
 		if (buffered) {
 			immediate = null;
@@ -92,10 +93,9 @@ public final class OrbitalGeometry {
 		if (w <= 0 || h <= 0 || ((edge | top | bottom) >>> 24) == 0) {
 			return;
 		}
-		smoothEdges = true;
 		float half = Math.min(w, h) * .5F;
 		float r = Mth.clamp(radius, 0, half);
-		float feather = Math.min(half * .6F, .8F / (float) Minecraft.getInstance().getWindow().getGuiScale());
+		float feather = Math.min(half * .6F, .8F * pixel);
 		float border = Math.min(half, Math.max(0, stroke));
 		boolean outlined = border > 0;
 		boolean filled = border < half && ((top | bottom) >>> 24) != 0;
@@ -157,7 +157,7 @@ public final class OrbitalGeometry {
 		return far ? start + extent - offset : start + offset;
 	}
 
-	private static int shade(int top, int bottom, float t) {
+	static int shade(int top, int bottom, float t) {
 		if (top == bottom) {
 			return top;
 		}
@@ -168,88 +168,72 @@ public final class OrbitalGeometry {
 		return color;
 	}
 
-	/** An asymmetric instrument panel, with inside stroke and fractional coverage along its six edges. */
-	public void instrument(float x, float y, float w, float h, float cut, float stroke, int edge, int top, int bottom) {
-		if (w <= 0 || h <= 0 || ((edge | top | bottom) >>> 24) == 0) {
+	/** Same winding as gradient, with horizontal falloff for open-ended bands of light. */
+	public void horizontal(float x, float y, float w, float h, int left, int right) {
+		if (w <= 0 || h <= 0 || ((left | right) >>> 24) == 0) {
 			return;
 		}
-		float half = Math.min(w, h) * .5F;
-		float corner = Math.min(half, Math.max(.1F, cut));
-		float feather = Math.min(corner * .75F, .75F / (float) Minecraft.getInstance().getWindow().getGuiScale());
-		float inset = Mth.clamp(stroke, 0, half);
-		boolean outlined = inset > 0;
-		boolean filled = inset < half && ((top | bottom) >>> 24) != 0;
-		int middle = shade(top, bottom, .5F);
-		// A parallel line offset along the diagonal changes its corner coordinate by (sqrt(2) - 1) * inset.
-		float outerCut = corner - .41421356F * feather;
-		float innerCut = Mth.clamp(corner + .41421356F * inset, inset, half);
-		smoothEdges = true;
-		for (int i = 0; i < 6; i++) {
-			int j = (i + 1) % 6;
-			float ax = x + instrumentX(i, w, corner, 0);
-			float ay = y + instrumentY(i, h, corner, 0);
-			float bx = x + instrumentX(j, w, corner, 0);
-			float by = y + instrumentY(j, h, corner, 0);
-			int ca = shade(top, bottom, (ay - y) / h);
-			int cb = shade(top, bottom, (by - y) / h);
-			int ea = outlined ? edge : ca;
-			int eb = outlined ? edge : cb;
-			vertex(x + instrumentX(i, w, outerCut, -feather), y + instrumentY(i, h, outerCut, -feather), ea & 0xFFFFFF);
-			vertex(x + instrumentX(j, w, outerCut, -feather), y + instrumentY(j, h, outerCut, -feather), eb & 0xFFFFFF);
-			vertex(bx, by, eb);
-			vertex(ax, ay, ea);
-			if (outlined) {
-				float ix = x + instrumentX(i, w, innerCut, inset);
-				float iy = y + instrumentY(i, h, innerCut, inset);
-				float jx = x + instrumentX(j, w, innerCut, inset);
-				float jy = y + instrumentY(j, h, innerCut, inset);
-				vertex(ax, ay, edge);
-				vertex(bx, by, edge);
-				vertex(jx, jy, edge);
-				vertex(ix, iy, edge);
-				ax = ix;
-				ay = iy;
-				bx = jx;
-				by = jy;
-				ca = shade(top, bottom, (ay - y) / h);
-				cb = shade(top, bottom, (by - y) / h);
-			}
-			if (filled) {
-				vertex(x + w * .5F, y + h * .5F, middle);
-				vertex(ax, ay, ca);
-				vertex(bx, by, cb);
-				vertex(bx, by, cb);
-			}
+		vertex(x, y, left);
+		vertex(x, y + h, left);
+		vertex(x + w, y + h, right);
+		vertex(x + w, y, right);
+	}
+
+	/** Linear radial falloff. Keep the zero-alpha perimeter at the source hue to avoid dark fringes. */
+	public void glow(float cx, float cy, float rx, float ry, int color) {
+		if (rx <= 0 || ry <= 0 || (color >>> 24) == 0) {
+			return;
+		}
+		int clear = color & 0xFFFFFF;
+		float ax = cx + rx;
+		float ay = cy;
+		int steps = Math.max(rx, ry) > 48 ? 32 : 16;
+		for (int i = 1; i <= steps; i++) {
+			float angle = i * (Mth.TWO_PI / steps);
+			float bx = i == steps ? cx + rx : cx + Mth.cos(angle) * rx;
+			float by = i == steps ? cy : cy - Mth.sin(angle) * ry;
+			vertex(cx, cy, color);
+			vertex(ax, ay, clear);
+			vertex(bx, by, clear);
+			vertex(bx, by, clear);
+			ax = bx;
+			ay = by;
 		}
 	}
 
-	private static float instrumentX(int corner, float width, float diagonal, float inset) {
-		return switch (corner) {
-			case 0 -> diagonal;
-			case 1, 2 -> inset;
-			case 3 -> width - diagonal;
-			default -> width - inset;
-		};
+	/** A luminous filament with transparent ends and at least one physical pixel of coverage. */
+	public void beam(float x, float cy, float width, float weight, int color) {
+		if (width <= 0 || weight <= 0 || (color >>> 24) == 0) {
+			return;
+		}
+		float h = Math.max(pixel, weight);
+		float half = width * .5F;
+		int clear = color & 0xFFFFFF;
+		horizontal(x, cy - h * .5F, half, h, clear, color);
+		horizontal(x + half, cy - h * .5F, half, h, color, clear);
 	}
 
-	private static float instrumentY(int corner, float height, float diagonal, float inset) {
-		return switch (corner) {
-			case 0, 5 -> inset;
-			case 1 -> diagonal;
-			case 2, 3 -> height - inset;
-			default -> height - diagonal;
-		};
+	/** Adjacent slices share the same base color at their seam, fading to transparent at the top. */
+	void shaft(float left, float right, float top, float baseLeft, float baseRight, float bottom, int a, int b) {
+		if (bottom <= top || ((a | b) >>> 24) == 0) {
+			return;
+		}
+		vertex(left, top, a & 0xFFFFFF);
+		vertex(baseLeft, bottom, a);
+		vertex(baseRight, bottom, b);
+		vertex(right, top, b & 0xFFFFFF);
 	}
 
 	public void line(float x1, float y1, float x2, float y2, float weight, int color) {
 		float dx = x2 - x1;
 		float dy = y2 - y1;
 		float length = (float) Math.sqrt(dx * dx + dy * dy);
-		if (length <= 0) {
+		if (length <= 0 || weight <= 0 || (color >>> 24) == 0) {
 			return;
 		}
-		float nx = -dy * weight / (2 * length);
-		float ny = dx * weight / (2 * length);
+		float offset = Math.max(pixel, weight) / (2 * length);
+		float nx = -dy * offset;
+		float ny = dx * offset;
 		vertex(x1 - nx, y1 - ny, color);
 		vertex(x1 + nx, y1 + ny, color);
 		vertex(x2 + nx, y2 + ny, color);

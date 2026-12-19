@@ -106,7 +106,7 @@ public final class WorldEntryArtwork {
 		float radius = marked ? 6.2F : 10F;
 		int accent = highlighted ? MINT : PALE_MINT;
 		int body = highlighted ? 0xFF244740 : INK;
-		mesh.instrument(cx - radius, cy - radius, 2 * radius, 2 * radius, radius * .56F, .8F, accent, body, body);
+		mesh.rounded(cx - radius, cy - radius, 2 * radius, 2 * radius, radius, .8F, accent, body, body);
 		float size = marked ? 3.35F : 5.2F;
 		triangle(graphics, cx - size * .55F, cy - size, cx - size * .55F, cy + size, cx + size * .9F, cy, accent);
 		mesh.finish();

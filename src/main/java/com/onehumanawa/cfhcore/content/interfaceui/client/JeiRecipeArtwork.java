@@ -46,9 +46,9 @@ final class JeiRecipeArtwork {
 				RecipeChrome.slot(g, x, y, w, h, slot);
 			}
 			case "ingredient_list_slot_background_v2", "bookmark_list_slot_background_v2" -> {
-				// Item grids can have hundreds of cells. Avoid a full instrument mesh for each one.
+				// Keep the large ingredient grids on the cheap cell path.
 				g = new OrbitalGeometry(graphics, z);
-				g.gradient(x + .5F, y + .5F, w - 1, h - 1, 0x88305B74, 0x66061423);
+				Projection.cell(g, x + .5F, y + .5F, w - 1, h - 1);
 			}
 			case "tab_selected", "tab_unselected" -> {
 				g = new OrbitalGeometry(graphics, z);
@@ -72,7 +72,7 @@ final class JeiRecipeArtwork {
 			}
 			case "scrollbar_marker_v2" -> {
 				g = new OrbitalGeometry(graphics, z);
-				g.instrument(x, y, w, h, 1.5F, .7F, DSPStyle.SIGNAL, 0xFF438EAF, 0xFF225175);
+				g.plate(x, y, w, h, 3, DSPStyle.SIGNAL, 0xB66492CC);
 			}
 			default -> {
 				return false;

@@ -117,8 +117,7 @@ final class VanillaRecipeArtwork {
 
 	static void flame(OrbitalGeometry g, int x, int y, int cut, boolean active) {
 		if (!active) {
-			g.rect(x, y, 14, 14, DSPStyle.WELL);
-			g.frame(x, y, 14, 14, DSPStyle.LINE_SOFT);
+			Projection.field(g, x, y, 14, 14, false);
 		}
 		int ink = active ? DSPStyle.BAR : DSPStyle.LINE;
 		for (int i = 0; i < 3; i++) {
@@ -131,7 +130,7 @@ final class VanillaRecipeArtwork {
 	}
 
 	private static void panel(OrbitalGeometry g, int x, int y, int w, int h) {
-		g.gradient(x, y, w, h, 0x80315A77, 0x40081726);
+		g.plate(x, y, w, h, 5, 0x472A6684, 0x2608172A);
 	}
 
 	private static void well(OrbitalGeometry g, int x, int y, boolean output) {

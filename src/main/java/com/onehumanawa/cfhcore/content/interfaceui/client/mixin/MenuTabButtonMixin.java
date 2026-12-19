@@ -16,7 +16,6 @@ import net.minecraft.network.chat.Component;
 
 import com.onehumanawa.cfhcore.content.interfaceui.client.DSPButton;
 import com.onehumanawa.cfhcore.content.interfaceui.client.DSPMainMenuButton;
-import com.onehumanawa.cfhcore.content.interfaceui.client.DSPStyle;
 
 @Mixin(TabButton.class)
 abstract class MenuTabButtonMixin extends AbstractWidget {
@@ -33,8 +32,6 @@ abstract class MenuTabButtonMixin extends AbstractWidget {
 		if (Minecraft.getInstance().screen instanceof CreateWorldScreen) {
 			boolean selected = isSelected();
 			DSPButton.draw(g, this, selected ? DSPButton.Skin.SELECTED_TAB : DSPButton.Skin.TAB, cfhcore$motion, alpha, false);
-			g.fill(getX(), getBottom() - (selected ? 2 : 1), getRight(), getBottom(),
-				DSPStyle.fade(selected ? DSPStyle.TEXT : DSPStyle.TAB_RULE, alpha));
 			ci.cancel();
 		}
 	}

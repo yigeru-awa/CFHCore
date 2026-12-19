@@ -15,6 +15,8 @@ import net.minecraft.network.chat.Component;
 
 import com.onehumanawa.cfhcore.content.interfaceui.client.DSPLoadWindow;
 import com.onehumanawa.cfhcore.content.interfaceui.client.DSPStyle;
+import com.onehumanawa.cfhcore.content.interfaceui.client.OrbitalGeometry;
+import com.onehumanawa.cfhcore.content.interfaceui.client.Projection;
 
 @Mixin(AbstractSelectionList.class)
 abstract class AbstractSelectionListMixin extends AbstractWidget {
@@ -60,9 +62,9 @@ abstract class AbstractSelectionListMixin extends AbstractWidget {
 	@Unique
 	private void cfhcore$row(GuiGraphics g, int top, int w, int h, boolean selected) {
 		int left = getX() + (width - w) / 2;
-		g.fill(left, top - 1, left + w, top + h + 1, selected ? DSPStyle.CONTROL : DSPStyle.fade(DSPStyle.WASH, .08F));
-		if (selected) {
-			g.fill(left, top - 1, left + 2, top + h + 1, isFocused() ? DSPStyle.BAR : DSPStyle.WASH);
-		}
+		var mesh = OrbitalGeometry.widget(g, 0);
+		int ink = selected && isFocused() ? DSPStyle.BAR : DSPStyle.WASH;
+		Projection.selection(mesh, left, top - 1, w, h + 2, DSPStyle.fade(ink, selected ? 1F : .42F));
+		mesh.finish();
 	}
 }

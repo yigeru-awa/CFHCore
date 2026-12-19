@@ -79,25 +79,31 @@ public final class CommandControls {
 		if (w < 1 || h < 1 || ((fill >>> 24) == 0 && !keyFocus)) return;
 		OrbitalGeometry g = new OrbitalGeometry(graphics, z);
 		if (bareIcon) {
-			g.rect(x, y, w, h, DSPStyle.fade(fill, fade));
+			g.glow(x + w * .5F, y + h * .5F, w * .7F, h * .7F, DSPStyle.fade(fill, fade));
 		} else {
 			plate(g, x, y, w, h, fill, state != State.DISABLED, state != State.IDLE && state != State.DISABLED, fade);
 		}
 		if (keyFocus) {
-			g.frame(x, y, w, h, DSPStyle.fade(DSPStyle.BAR, fade));
+			Projection.focus(g, x, y, w, h, fade);
 		}
 		g.finish();
 	}
 
-	/** One chamfered face for native, pause and settings controls, including small icon-only buttons. */
+	/** A floating control with a light pool that stays behind its native label. */
 	static void plate(OrbitalGeometry g, int x, int y, int w, int h, int fill, boolean active, boolean over, float fade) {
-		float cut = Math.min(6F, Math.min(w, h) * .19F);
-		int rim = !active ? DSPStyle.LINE_SOFT : over ? DSPStyle.SIGNAL : DSPStyle.LINE;
-		int base = active ? 0xD309182A : DSPStyle.WELL;
-		g.instrument(x, y, w, h, cut, .7F, DSPStyle.fade(rim, fade),
-			DSPStyle.fade(fill, fade), DSPStyle.fade(base, fade));
-		if (active && over && w > 24) {
-			g.rect(x, y + h - 1, Math.min(20, w * .25F), 1F, DSPStyle.fade(DSPStyle.BAR, fade));
+		float r = Math.min(7, Math.min(w, h) * .36F);
+		if (Projection.contrast()) {
+			g.rounded(x, y, w, h, r, 1, DSPStyle.fade(active ? DSPStyle.TEXT : DSPStyle.LINE, fade),
+				DSPStyle.fade(over ? 0xFF20586A : 0xFF0A1F33, fade), DSPStyle.fade(0xFF061323, fade));
+			return;
+		}
+		g.plate(x, y, w, h, r, DSPStyle.fade(fill, fade), DSPStyle.fade(active ? 0xA40C1934 : 0x45070B1C, fade));
+		if (active) {
+			float intensity = fade * (over ? 1 : .38F);
+			g.beam(x + 1, y + h - .7F, w - 2, over ? 1.2F : .75F, DSPStyle.fade(DSPStyle.SIGNAL, intensity));
+			if (over) {
+				g.glow(x + w * .5F, y + h - 1, w * .5F, h * .64F, DSPStyle.fade(0x514FEAFF, fade));
+			}
 		}
 	}
 

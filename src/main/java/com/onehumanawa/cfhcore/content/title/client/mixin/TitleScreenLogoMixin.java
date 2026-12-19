@@ -23,6 +23,7 @@ import net.minecraft.client.gui.components.SplashRenderer;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 
 import com.onehumanawa.cfhcore.content.interfaceui.client.DSPButton;
 import com.onehumanawa.cfhcore.content.interfaceui.client.DSPMainMenu;
@@ -36,6 +37,7 @@ abstract class TitleScreenLogoMixin extends Screen implements DSPRoot {
 	@Shadow private float panoramaFade;
 	@Shadow private boolean fading;
 	@Shadow private long fadeInStart;
+	@Shadow private RealmsNotificationsScreen realmsNotificationsScreen;
 	@Unique private final DSPMainMenu cfhcore$menu = new DSPMainMenu();
 	@Unique private float cfhcore$intro = 1F;
 	@Unique private boolean cfhcore$started;
@@ -44,9 +46,15 @@ abstract class TitleScreenLogoMixin extends Screen implements DSPRoot {
 		super(title);
 	}
 
-	/** After TitleScreen#init creates its controls, bind the main menu to the same callbacks and focus targets. */
+	/** At TitleScreen#init TAIL, detach Realms and its notification surface before assigning menu focus order. */
 	@Inject(method = "init", at = @At("TAIL"))
 	private void cfhcore$mountMenu(CallbackInfo ci) {
+		realmsNotificationsScreen = null;
+		children().stream()
+			.filter(child -> child instanceof AbstractWidget widget
+				&& widget.getMessage().getContents() instanceof TranslatableContents text
+				&& text.getKey().equals("menu.online"))
+			.findFirst().ifPresent(this::removeWidget);
 		cfhcore$menu.mount(this, minecraft, this::addRenderableWidget);
 	}
 
@@ -152,25 +160,5 @@ abstract class TitleScreenLogoMixin extends Screen implements DSPRoot {
 		int left = Math.max(layout.left() + layout.width() + 10, w * 3 / 5);
 		DSPButton.label(g, font, Component.literal(((SplashRendererAccessor) splash).cfhcore$getSplash()), left,
 			layout.toolsY() + 32, w - left - 8, .9F, alpha | 0xBACFD4, true);
-	}
-
-	/** Keep Realms' draw-only status glyphs attached to its relocated title entry. */
-	@WrapOperation(method = "render", at = @At(value = "INVOKE", target =
-		"Lcom/mojang/realmsclient/gui/screens/RealmsNotificationsScreen;render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"))
-	private void cfhcore$notices(RealmsNotificationsScreen notices, GuiGraphics g, int mx, int my, float dt, Operation<Void> original) {
-		DSPMainMenu.Layout layout = cfhcore$menu.layout();
-		if (layout == null || minecraft.isDemo()) {
-			original.call(notices, g, mx, my, dt);
-			return;
-		}
-		int dx = Math.min(width - 2, layout.left() + layout.width() + 65) - (width / 2 + 100);
-		int dy = layout.row(4).y() + (layout.rowHeight() - 12) / 2 - (height / 4 + 82);
-		g.pose().pushPose();
-		try {
-			g.pose().translate(dx, dy, 0);
-			original.call(notices, g, mx - dx, my - dy, dt);
-		} finally {
-			g.pose().popPose();
-		}
 	}
 }

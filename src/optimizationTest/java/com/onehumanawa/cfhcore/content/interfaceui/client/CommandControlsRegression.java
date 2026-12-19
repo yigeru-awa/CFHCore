@@ -58,14 +58,14 @@ public final class CommandControlsRegression {
 		require(CommandControls.role(Component.literal("Unknown"), true, false) == Role.CYCLE, "cycle marker lost");
 		require(CommandControls.role(Component.literal("Unknown"), false, true) == Role.ICON, "icon must not have a text label");
 		DSPCanvasScaler canvas = DSPCanvasScaler.of(960, 540, 1080);
-		DSPMainMenu.Layout wide = DSPMainMenu.Layout.fit(canvas, 8);
+		DSPMainMenu.Layout wide = DSPMainMenu.Layout.fit(canvas, false);
 		require(wide != null && wide.logoX() == 59 && wide.logoY() == 31 && wide.left() == 71 && wide.top() == 162
 			&& wide.pitch() == 36 && wide.rowHeight() == 29, "1080p reference masthead or menu column drifted");
 		require(wide.logoX() * 2 + wide.logoWidth() == wide.left() * 2 + wide.width()
 			&& wide.top() - wide.logoY() - Math.round(wide.logoWidth() * .31F) >= 14,
 			"the title must land centered over the action column with room for the console heading");
-		DSPMainMenu.Layout small = DSPMainMenu.Layout.fit(DSPCanvasScaler.of(320, 240, 720), 8);
-		require(small != null && small.row(0).bottom() <= small.row(1).y() && small.row(7).bottom() <= 222,
+		DSPMainMenu.Layout small = DSPMainMenu.Layout.fit(DSPCanvasScaler.of(320, 240, 720), false);
+		require(small != null && small.row(0).bottom() <= small.row(1).y() && small.row(6).bottom() <= 222,
 			"compact action targets overlap or cover the footer");
 		DSPLoadWindow.Layout split = DSPLoadWindow.Layout.fit(canvas, false);
 		require(split != null && split.details() != null && split.listBox().width() >= 305 + 32
@@ -73,6 +73,21 @@ public final class CommandControlsRegression {
 		DSPLoadWindow.Layout compact = DSPLoadWindow.Layout.fit(DSPCanvasScaler.of(320, 240, 720), true);
 		require(compact != null && compact.details() == null && compact.footerY() + 2 * compact.buttonHeight() + 3 <= 240,
 			"compact load window did not reflow its controls");
+		for (int top : new int[]{52, 63, 65, 66, 90}) {
+			int y = StorageGlass.creativeShortcutY(top);
+			int team = StorageGlass.creativeShortcutX(0, top, 195, true);
+			int quests = StorageGlass.creativeShortcutX(0, top, 195, false);
+			require(y >= 0 && (y + 16 <= top - 50 || team >= 20 && team + StorageGlass.SHORTCUT_WIDTH <= 77
+				&& quests >= 118 && quests + StorageGlass.SHORTCUT_WIDTH <= 175), "Creative paging overlap");
+		}
+		for (int left : new int[]{40, 117}) {
+			int team = StorageGlass.shortcutX(left, true);
+			int quests = StorageGlass.shortcutX(left, false);
+			require(team >= left && team + StorageGlass.SHORTCUT_WIDTH < quests
+				&& quests + StorageGlass.SHORTCUT_WIDTH < left + StorageGlass.TITLE_OFFSET
+				&& StorageGlass.inHeader(left, 50, 176, quests + StorageGlass.SHORTCUT_WIDTH - 1, 49),
+				"Inventory shortcuts must move with the header and clear the title");
+		}
 		require(StorageGlass.inHeader(40, 50, 176, 40, 34) && StorageGlass.inHeader(40, 50, 176, 215.9, 49.9)
 			&& !StorageGlass.inHeader(40, 50, 176, 216, 40) && !StorageGlass.inHeader(40, 50, 176, 48, 33.9)
 			&& !StorageGlass.inHeader(40, 12, 176, 48, 11), "drop protection must match the visible inventory header");

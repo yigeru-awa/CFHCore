@@ -43,10 +43,6 @@ final class TitleGlyph {
 					g.rect(cx - .26F * r, cy - .26F * r, .52F * r, .52F * r, ink);
 				}
 			}
-			case "menu.online" -> {
-				ring(g, x, y, r * .8F, pen, ink, 0, 24);
-				g.line(x - r * 1.25F, y + r * .5F, x + r * 1.25F, y - r * .5F, pen, ink);
-			}
 			case "fml.menu.mods" -> {
 				for (int i = 0; i < 4; i++) {
 					float left = x + ((i & 1) == 0 ? -r : .15F * r);

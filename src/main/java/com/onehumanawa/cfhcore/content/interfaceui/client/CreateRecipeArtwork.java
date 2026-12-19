@@ -107,8 +107,8 @@ public final class CreateRecipeArtwork {
 			case HOT, COLD -> {
 				boolean heated = part == Part.HOT;
 				int edge = heated ? DSPStyle.AMBER : DSPStyle.LINE;
-				g.instrument(x, y, w, h, 3, .65F, edge, 0xEF102338, 0xF706101F);
-				g.rect(x, y + 5, 1.5F, 9, edge);
+				g.plate(x, y, w, h, 5, 0x95163249, 0xAC0C182B);
+				g.beam(x, y + h - 1, w, 1, edge);
 				if (heated) {
 					g.rect(x + 126, y + 3, .8F, 13, DSPStyle.LINE_SOFT);
 				}
@@ -120,10 +120,13 @@ public final class CreateRecipeArtwork {
 
 	private static void platform(OrbitalGeometry g, float x, float y, boolean heated) {
 		int ink = heated ? DSPStyle.AMBER : DSPStyle.SIGNAL;
-		g.plate(x - 22, y - 3, 44, 6, 3, DSPStyle.fade(ink, .05F), DSPStyle.fade(ink, .12F));
+		g.glow(x, y, 25, 5, DSPStyle.fade(ink, .38F));
+		int light = DSPStyle.fade(ink, .16F);
+		g.shaft(x - 19, x, y - 14, x - 13, x, y, ink & 0xFFFFFF, light);
+		g.shaft(x, x + 19, y - 14, x, x + 13, y, light, ink & 0xFFFFFF);
 		arc(g, x, y, 23, 3.7F, 0, Mth.TWO_PI, 40, .65F, DSPStyle.fade(ink, .48F));
 		arc(g, x, y, 16, 2.1F, .25F, Mth.PI - .25F, 18, 1, ink);
-		g.rect(x - 3, y - .55F, 6, 1.1F, ink);
+		g.beam(x - 10, y, 20, 1F, ink);
 	}
 
 	private static void arc(OrbitalGeometry g, float x, float y, float rx, float ry, float start, float end,

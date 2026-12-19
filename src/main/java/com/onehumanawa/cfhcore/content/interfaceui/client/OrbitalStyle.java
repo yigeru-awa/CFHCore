@@ -2,7 +2,7 @@ package com.onehumanawa.cfhcore.content.interfaceui.client;
 
 import net.minecraft.client.gui.GuiGraphics;
 
-/** DSP interface palette, shared by all orbital panels and hard-edged chrome. */
+/** Shared palette and floating surface for editor windows and modal sheets. */
 public final class OrbitalStyle {
 	public static final int VOID = DSPStyle.VOID;
 	public static final int PANEL = DSPStyle.PANEL;
@@ -20,10 +20,7 @@ public final class OrbitalStyle {
 
 	public static void panel(GuiGraphics graphics, int x, int y, int w, int h) {
 		OrbitalGeometry geometry = OrbitalGeometry.widget(graphics, 0);
-		geometry.instrument(x, y, w, h, 4F, .8F, LINE, PANEL, INSET);
-		if (w >= 70 && h >= 22) {
-			geometry.rect(x + 12, y, Math.min(28, w / 4F), 1, SIGNAL_SOFT);
-		}
+		Projection.panel(geometry, x, y, w, h);
 		geometry.finish();
 	}
 }

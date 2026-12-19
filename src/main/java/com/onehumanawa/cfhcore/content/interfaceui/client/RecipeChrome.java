@@ -13,94 +13,64 @@ public final class RecipeChrome {
 	}
 
 	static void window(OrbitalGeometry g, int x, int y, int w, int h) {
-		g.instrument(x, y, w, h, 4, .8F, 0xD058A1C3, 0xFA142F47, 0xF606101F);
-		if (w >= 48 && h >= 32) {
-			g.rect(x, y + 8, 1, 12, DSPStyle.SIGNAL);
-			g.rect(x + w - 1, y + h - 20, 1, 12, DSPStyle.SIGNAL);
-			g.rect(x + 6, y + h - 1, 15, 1, DSPStyle.AMBER);
-			g.rect(x + 23, y + h - 1, 3, 1, DSPStyle.SIGNAL_SOFT);
-		}
+		Projection.panel(g, x, y, w, h);
 	}
 
 	static void tab(OrbitalGeometry g, int x, int y, int w, int h, boolean selected) {
-		g.instrument(x + .6F, y, w - 1.2F, h, 3, .75F, selected ? DSPStyle.SIGNAL : DSPStyle.LINE_SOFT,
-			selected ? 0xFF29617A : 0xED152C42, selected ? 0xFF112C44 : 0xF3091728);
+		g.plate(x + .6F, y, w - 1.2F, h, 5, selected ? 0xE1184760 : 0xB90E273F, 0xB00C1631);
 		if (selected) {
-			g.rect(x + 5, y, w - 10, 1.4F, DSPStyle.AMBER);
-			g.rect(x + 4, y + h - 2, w - 8, 1, DSPStyle.SIGNAL);
+			Projection.selection(g, x + .5F, y, w - 1, h, DSPStyle.SIGNAL);
 		}
 	}
 
 	static void dock(OrbitalGeometry g, int x, int y, int w, int h) {
-		g.instrument(x, y, w, h, 3, .75F, DSPStyle.LINE, 0xFC16344B, 0xFC0A1A2B);
-		if (w >= 14 && h >= 14) {
-			g.rect(x + w * .5F - 4, y, 8, 1, DSPStyle.SIGNAL);
-		}
+		g.plate(x, y, w, h, 6, 0xDB102A46, 0xC3091228);
+		g.beam(x, y + .5F, w, .9F, DSPStyle.LINE);
 	}
 
-	/** Confine bright marks to the outer four pixels. Bound the grid cost on large custom layouts. */
+	/** Keep the middle free for the real recipe and its animated machine. */
 	public static void recipe(OrbitalGeometry g, int x, int y, int w, int h) {
-		g.instrument(x, y, w, h, 4, .65F, 0xFF345775, 0xFF0D2035, 0xFF071222);
-		if (w < 44 || h < 22) {
-			return;
-		}
-		int spacing = Math.max(10, Math.max(w, h) / 20);
-		int cols = (w - 16) / spacing;
-		int rows = (h - 16) / spacing;
-		float startX = x + (w - cols * spacing - 1) * .5F;
-		float startY = y + (h - rows * spacing - 1) * .5F;
-		for (int j = 0; j <= rows; j++) {
-			for (int i = 0; i <= cols; i++) {
-				g.rect(startX + i * spacing, startY + j * spacing, 1, 1, 0x235BC3E9);
-			}
-		}
-		g.line(x + .5F, y + 4, x + 4, y + .5F, 1, DSPStyle.SIGNAL);
-		g.rect(x + 4, y, 12, 1, DSPStyle.SIGNAL);
-		g.rect(x + 16, y, 4, 1, DSPStyle.LINE);
-		g.rect(x, y + 4, 1, 6, DSPStyle.SIGNAL_SOFT);
-		g.rect(x + w - 16, y + h - 1, 12, 1, DSPStyle.SIGNAL_SOFT);
-		g.line(x + w - 4, y + h - .5F, x + w - .5F, y + h - 4, 1, DSPStyle.SIGNAL_SOFT);
-		for (int i = 0; i < 3; i++) {
-			int tx = x + w - 6 - 3 * i;
-			g.line(tx, y + 1.2F, tx - 1.2F, y + 3, 1.15F, i == 0 ? DSPStyle.AMBER : DSPStyle.LINE);
+		g.plate(x, y, w, h, 6F, 0x7208243B, 0x89061229);
+		g.beam(x + 2, y + .6F, w - 4, .8F, DSPStyle.LINE);
+		if (w >= 44 && h >= 22) {
+			g.glow(x + w * .5F, y + h * .83F, w * .49F, h * .17F, 0x202BD3F0);
+			g.beam(x + 4, y + h - .75F, w - 8, .75F, DSPStyle.LINE_SOFT);
 		}
 	}
 
-	/** A light floor keeps dark ores visible. Corner marks stay outside the lower-right stack count. */
+	/** A short light under the subject leaves the stack count clear. Dots still identify chance slots. */
 	public static void slot(OrbitalGeometry g, int x, int y, int w, int h, Slot slot) {
 		boolean output = slot == Slot.OUTPUT || slot == Slot.CHANCE_OUTPUT;
 		boolean chance = slot == Slot.CHANCE || slot == Slot.CHANCE_OUTPUT;
 		boolean catalyst = slot == Slot.CATALYST;
-		int ink = chance ? DSPStyle.AMBER : catalyst ? 0xFFC6A6FF : output ? DSPStyle.SIGNAL : 0xFF70A7CA;
-		g.instrument(x + .35F, y + .35F, w - .7F, h - .7F, output ? 3 : 2, .65F,
-			output || chance || catalyst ? ink : 0xBF507999, output ? 0xFF215269 : 0xFF1E3852, 0xFF0A1828);
+		int ink = chance ? DSPStyle.AMBER : catalyst ? DSPStyle.LILAC : output ? DSPStyle.SIGNAL : 0xAF85CEDF;
+		g.plate(x + .5F, y + .5F, w - 1, h - 1, 4, 0x90375171, output ? 0xB32F768A : 0x733A6A8B);
+		g.beam(x + 1, y + h - 1, w - 2, output ? 1.5F : 1F, ink);
 		if (w < 12 || h < 12) {
 			return;
 		}
-		g.rect(x + 3, y + .25F, chance ? 2 : 4, 1, ink);
-		g.rect(x + .25F, y + h - 5, 1, 3.5F, ink);
-		if (chance) {
-			g.rect(x + 6, y + .25F, 2, 1, ink);
-			g.rect(x + 9, y + .25F, 2, 1, ink);
+		if (output || catalyst || chance) {
+			g.glow(x + w * .5F, y + h - 2, w * .5F, h * .58F, DSPStyle.fade(ink, .3F));
 		}
-		if (output) {
-			g.rect(x + w * .5F - 4, y + h - 1.6F, 8, 1.3F, ink);
-			g.rect(x + w - 1.4F, y + 2, 1.1F, 5, ink);
+		if (chance) {
+			for (int i = -1; i <= 1; i++) {
+				g.rect(x + w * .5F + 3 * i - .8F, y, 1.6F, 1.25F, ink);
+			}
+		} else if (catalyst || output) {
+			g.beam(x + 1, y + .75F, w - 2, .9F, ink);
 		}
 	}
 
 	static void button(OrbitalGeometry g, int x, int y, int w, int h, boolean active, boolean hover, boolean selected) {
-		int edge = !active ? 0x60507191 : hover ? DSPStyle.SIGNAL : selected ? DSPStyle.AMBER : 0xBA5289A7;
-		int top = !active ? 0x9B132235 : hover ? 0xFF256787 : selected ? 0xFF55382E : 0xF31D405C;
-		g.instrument(x + .25F, y + .25F, w - .5F, h - .5F, Math.min(w, h) * .19F, .65F, edge,
-			top, hover ? 0xFF123951 : 0xEB0A192C);
-		if (selected || hover) {
-			g.rect(x + 2, y + h - 1.25F, w - 5, 1, selected ? DSPStyle.AMBER : DSPStyle.SIGNAL);
+		CommandControls.plate(g, x, y, w, h, DSPButton.glass(active, selected, hover || selected ? 1 : 0),
+			active, active && hover, 1);
+		if (selected) {
+			g.beam(x, y + h - 1, w, 1.4F, DSPStyle.AMBER);
 		}
 	}
 
 	static void rail(OrbitalGeometry g, int x, int y, int w, int h) {
-		g.instrument(x, y, w, h, 2, .5F, 0x753F7393, 0xE30A1829, 0xF00B1C30);
+		Projection.field(g, x, y, w, h, false);
 	}
 
 	/** Share one segmented arrow while respecting each viewer's own time and visible progress width. */
@@ -120,14 +90,12 @@ public final class RecipeChrome {
 	/** Both viewers reserve a separate area for the title, even when the page controls are hidden. */
 	public static void title(GuiGraphics graphics, int x, int y, int w, int h, int textWidth) {
 		OrbitalGeometry g = new OrbitalGeometry(graphics, 0);
-		g.instrument(x, y, w, h, 2, .6F, 0xB441819D, 0xFF1A415D, 0xFF112A42);
+		g.plate(x, y, w, h, 4F, 0x6A224A66, 0x371F5163);
 		float room = (w - textWidth) * .5F - 5;
 		float cy = y + h * .5F;
 		if (room >= 8) {
-			g.rect(x + 4, cy - .35F, room - 4, .7F, DSPStyle.LINE);
-			g.rect(x + w - room, cy - .35F, room - 4, .7F, DSPStyle.LINE);
-			g.line(x + room - 1, cy + 1.8F, x + room + 1, cy - 1.8F, 1.2F, DSPStyle.SIGNAL);
-			g.line(x + w - room - 1, cy + 1.8F, x + w - room + 1, cy - 1.8F, 1.2F, DSPStyle.SIGNAL);
+			g.beam(x + 2, cy, room - 2, .9F, DSPStyle.SIGNAL_SOFT);
+			g.beam(x + w - room, cy, room - 2, .9F, DSPStyle.SIGNAL_SOFT);
 		}
 		g.finish();
 	}
@@ -136,8 +104,7 @@ public final class RecipeChrome {
 	public static void search(GuiGraphics graphics, int x, int y, int w, int h, boolean focus, boolean icon) {
 		OrbitalGeometry g = new OrbitalGeometry(graphics, 0);
 		int ink = focus ? DSPStyle.AMBER : DSPStyle.SIGNAL;
-		g.rect(x + 1, y + 3, 1.2F, h - 6, ink);
-		g.rect(x + 4, y + h - 1, Math.min(22, w * .25F), 1, ink);
+		g.beam(x, y + h - 1, w, 1, ink);
 		if (icon) {
 			RecipeGlyph.SEARCH.draw(g, x + w - 9, y + h * .5F, 4, DSPStyle.SIGNAL);
 		}

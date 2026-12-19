@@ -56,10 +56,9 @@ public final class OrbitalArtwork {
 		if (SEPARATORS.contains(path) || path.equals("textures/gui/recipe_book.png")) {
 			OrbitalGeometry g = new OrbitalGeometry(graphics, z);
 			if (SEPARATORS.contains(path)) {
-				g.rect(x, y + h / 2F, w, 0.8F, DSPStyle.LINE);
+				g.beam(x, y + h / 2F, w, .8F, DSPStyle.LINE);
 			} else {
-				card(g, x, y, w, h, false, false, false);
-				g.rect(x + 7, y + 1, 20, 1, DSPStyle.AMBER);
+				Projection.panel(g, x, y, w, h);
 			}
 			g.finish();
 			return true;
@@ -135,17 +134,21 @@ public final class OrbitalArtwork {
 		OrbitalGeometry g = new OrbitalGeometry(graphics, z);
 		boolean selected = name.contains("_selected") && !name.contains("unselected");
 		if (name.startsWith("tab") || name.startsWith("top_") || name.startsWith("bottom_")) {
-			g.rect(x, y, w, h, focused ? 0x4B7DA6BE : 0x66152732);
-			float rail = name.startsWith("bottom_") ? y : y + h - 1;
-			g.rect(x + 1, rail, w - 2, selected ? 1.3F : .65F, selected ? DSPStyle.WASH : DSPStyle.LINE_SOFT);
+			g.plate(x + .5F, y, w - 1, h, 5, focused ? 0x7827708E : 0xB30C253F, 0x880B1730);
+			if (selected || focused) {
+				float rail = name.startsWith("bottom_") ? y + 1 : y + h - 1;
+				g.glow(x + w * .5F, rail, w * .5F, h * .55F, 0x6844CBFF);
+				g.beam(x, rail, w, 1.3F, DSPStyle.WASH);
+			}
 		} else if (name.startsWith("slider_handle") || name.startsWith("scroller") && !name.equals("scroller_background")) {
-			g.rect(x + 1, y, Math.max(1, w - 2), h, disabled ? 0x527DA6BE : focused ? DSPStyle.CONTROL_OVER : DSPStyle.CONTROL);
+			int tone = disabled ? 0x527DA6BE : focused ? DSPStyle.SIGNAL : 0xB555AAC9;
+			g.plate(x + 1, y, Math.max(1, w - 2), h, 4, tone, DSPStyle.fade(tone, .55F));
 			g.rect(x + w * .32F, y + h * .5F, w * .36F, .7F, disabled ? DSPStyle.LINE_SOFT : DSPStyle.SIGNAL_SOFT);
 		} else if (name.startsWith("cross_button")) {
 			g.line(x + 4, y + 4, x + w - 4, y + h - 4, 1.25F, focused ? DSPStyle.SIGNAL : DSPStyle.TEXT);
 			g.line(x + w - 4, y + 4, x + 4, y + h - 4, 1.25F, focused ? DSPStyle.SIGNAL : DSPStyle.TEXT);
 		} else if (name.equals("slot_frame")) {
-			g.frame(x, y, w, h, DSPStyle.LINE);
+			Projection.cell(g, x, y, w, h);
 		} else {
 			boolean inset = name.startsWith("text_field") || name.startsWith("checkbox") || name.equals("scroller_background");
 			card(g, x, y, w, h, focused, disabled, inset);
@@ -198,9 +201,13 @@ public final class OrbitalArtwork {
 	}
 
 	private static void card(OrbitalGeometry g, int x, int y, int w, int h, boolean focus, boolean disabled, boolean inset) {
-		int fill = inset || disabled ? DSPStyle.INSET : DSPStyle.PANEL;
-		g.rect(x, y, w, h, fill);
-		g.frame(x, y, w, h, focus ? DSPStyle.SIGNAL : DSPStyle.LINE);
+		if (inset || disabled) {
+			Projection.field(g, x, y, w, h, focus && !disabled);
+		} else if (focus) {
+			Projection.selection(g, x, y, w, h, DSPStyle.SIGNAL);
+		} else {
+			g.plate(x, y, w, h, 4, DSPStyle.PANEL, DSPStyle.INSET);
+		}
 	}
 
 	private static boolean hud(GuiGraphics graphics, String path, int x, int y, int z, int w, int h) {
@@ -210,30 +217,34 @@ public final class OrbitalArtwork {
 		}
 		OrbitalGeometry g = new OrbitalGeometry(graphics, z);
 		if (id.equals("hotbar")) {
-			g.instrument(x, y, w, h, 3F, .8F, DSPStyle.LINE, DSPStyle.PANEL, 0xF007101D);
+			g.plate(x, y, w, h, 7, Projection.contrast() ? 0xFF082236 : 0x9D092740, 0xDC071229);
+			g.beam(x + 3, y + h - 1, w - 6, 1, DSPStyle.SIGNAL_SOFT);
 			float pitch = (w - 2) / 9F;
 			for (int i = 0; i < 9; i++) {
-				float left = x + 1 + pitch * i;
-				g.gradient(left + 1, y + 2, pitch - 2, h - 4, 0x1C8DEBFF, 0x038DEBFF);
-				g.rect(left + pitch * .39F, y + h - 2, pitch * .22F, 1, DSPStyle.LINE);
+				Projection.cell(g, x + 2 + pitch * i, y + 2, pitch - 2, h - 4);
 			}
 		} else if (id.equals("hotbar_selection")) {
-			g.instrument(x + 1, y + 1, w - 2, h - 2, 3, 1, DSPStyle.SIGNAL, 0x448DEBFF, 0x108DEBFF);
-			g.rect(x + 5, y + 1, w - 10, 1.6F, DSPStyle.BAR);
-			g.rect(x + w / 2F - 3, y + h - 3, 6, 1.6F, DSPStyle.BAR);
+			Projection.selection(g, x + 1, y + 1, w - 2, h - 2, DSPStyle.SIGNAL);
+			g.rounded(x + 1, y + 1, w - 2, h - 2, 5, 1F, DSPStyle.SIGNAL, 0, 0);
+			g.beam(x + 2, y + 1, w - 4, 1.5F, DSPStyle.TEXT);
 		} else if (id.startsWith("experience_bar_") || id.startsWith("jump_bar_")) {
 			boolean empty = id.endsWith("background");
-			int color = empty ? DSPStyle.VOID : id.endsWith("cooldown") ? DSPStyle.MUTED : DSPStyle.SIGNAL;
-			g.rect(x, y + 1, w, Math.max(1, h - 2), color);
-			for (int i = 10; i < w; i += 10) {
-				g.rect(x + i, y + 1, .75F, Math.max(1, h - 2), empty ? DSPStyle.LINE : DSPStyle.INSET);
+			int ink = id.endsWith("cooldown") ? DSPStyle.MUTED : DSPStyle.SIGNAL;
+			float cy = y + h * .5F;
+			if (empty) {
+				g.plate(x, cy - 1.5F, w, 3, 1.5F, DSPStyle.VOID, DSPStyle.INSET);
+			} else {
+				g.horizontal(x, cy - 1, w, 2, DSPStyle.LILAC, ink);
+				float tail = Math.min(6, w);
+				g.beam(x + w - tail, cy, tail, 1.5F, DSPStyle.TEXT);
 			}
 		} else if (id.equals("hotbar_attack_indicator_progress")) {
 			g.rect(x + w / 2F - 1, y, 2, h, DSPStyle.SIGNAL);
 		} else if (id.equals("hotbar_attack_indicator_background")) {
 			g.rect(x + w / 2F - 1, y, 2, h, DSPStyle.VOID);
 		} else {
-			g.instrument(x, y, w, h, 2F, .8F, DSPStyle.LINE, DSPStyle.PANEL, DSPStyle.INSET);
+			g.plate(x, y, w, h, 6, DSPStyle.PANEL, DSPStyle.INSET);
+			g.beam(x, y + h - 1, w, 1, DSPStyle.SIGNAL_SOFT);
 		}
 		g.finish();
 		return true;

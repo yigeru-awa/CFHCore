@@ -37,11 +37,7 @@ final class SchematicArtwork {
 			case TABLE -> table(g, x, y);
 			case CANNON_TOP -> cannonTop(g, x, y);
 			case CANNON_BOTTOM -> cannonBottom(g, x, y);
-			case HEADING -> {
-				// Native heading uses dark ink and is rendered separately above this rail.
-				g.rect(x + 1, y + 1, w - 2, h - 1, 0xFF1a1c1e);
-				g.frame(x + 1, y + 1, w - 2, h - 1, DSPStyle.SIGNAL_SOFT);
-			}
+			case HEADING -> Projection.field(g, x + 1, y + 1, w - 2, h - 1, false);
 			case BAR -> bar(g, x, y, w, h, ACTIVE);
 			case PRINTING -> bar(g, x, y + 5, w, h, ACTIVE);
 			case FUEL -> bar(g, x, y, w, h, DSPStyle.AMBER);
@@ -75,11 +71,9 @@ final class SchematicArtwork {
 
 	private static void table(OrbitalGeometry g, int x, int y) {
 		frame(g, x, y, 206, 85);
-		g.rect(x + 2, y + 1, 202, 14, 0xFF1a1c1e);
-		g.frame(x + 2, y + 1, 202, 14, DSPStyle.SIGNAL_SOFT);
-		g.rect(x + 44, y + 22, 141, 20, DSPStyle.INSET);
-		g.frame(x + 44, y + 22, 141, 20, DSPStyle.LINE);
-		g.rect(x + 9, y + 48, 188, .65F, DSPStyle.LINE);
+		Projection.field(g, x + 2, y + 1, 202, 14, false);
+		Projection.field(g, x + 44, y + 22, 141, 20, false);
+		g.beam(x + 9, y + 48, 188, .7F, DSPStyle.LINE);
 		well(g, x + 20, y + 58, 18, false);
 		well(g, x + 165, y + 58, 18, true);
 		track(g, x + 70, y + 59, 84, 16);
@@ -109,13 +103,11 @@ final class SchematicArtwork {
 	}
 
 	private static void frame(OrbitalGeometry g, int x, int y, int w, int h) {
-		g.rect(x, y, w, h, DSPStyle.PANEL);
-		g.frame(x, y, w, h, DSPStyle.LINE);
+		Projection.panel(g, x, y, w, h);
 	}
 
 	private static void well(OrbitalGeometry g, int x, int y, int size, boolean output) {
-		g.rect(x, y, size, size, DSPStyle.INSET);
-		g.frame(x, y, size, size, output ? DSPStyle.SIGNAL_SOFT : DSPStyle.LINE);
+		RecipeChrome.slot(g, x, y, size, size, output ? RecipeChrome.Slot.OUTPUT : RecipeChrome.Slot.INPUT);
 	}
 
 	private static void track(OrbitalGeometry g, int x, int y, int w, int h) {

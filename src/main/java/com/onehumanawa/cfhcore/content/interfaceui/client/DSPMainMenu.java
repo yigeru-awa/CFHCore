@@ -70,7 +70,8 @@ public final class DSPMainMenu {
 	}
 
 	public record Layout(int left, int top, int width, int rowHeight, int pitch, int logoX, int logoY, int logoWidth, int toolsX, int toolsY) {
-		public static Layout fit(DSPCanvasScaler c, int rows) {
+		public static Layout fit(DSPCanvasScaler c, boolean demo) {
+			int rows = demo ? 4 : 7;
 			if (c.width() < 200 || c.height() < 165) {
 				return null;
 			}
@@ -103,7 +104,7 @@ public final class DSPMainMenu {
 		resume = null;
 		recentId = null;
 		boolean demo = client.isDemo();
-		layout = Layout.fit(DSPCanvasScaler.of(screen.width, screen.height, client.getWindow().getHeight()), demo ? 4 : 8);
+		layout = Layout.fit(DSPCanvasScaler.of(screen.width, screen.height, client.getWindow().getHeight()), demo);
 		if (layout == null) {
 			return;
 		}
@@ -115,10 +116,9 @@ public final class DSPMainMenu {
 			int row = switch (key) {
 				case "menu.singleplayer" -> 2;
 				case "menu.multiplayer" -> 3;
-				case "menu.online" -> 4;
-				case "fml.menu.mods" -> 5;
-				case "menu.options" -> demo ? 2 : 6;
-				case "menu.quit" -> demo ? 3 : 7;
+				case "fml.menu.mods" -> 4;
+				case "menu.options" -> demo ? 2 : 5;
+				case "menu.quit" -> demo ? 3 : 6;
 				case "menu.playdemo" -> 0;
 				case "menu.resetdemo" -> 1;
 				default -> -1;

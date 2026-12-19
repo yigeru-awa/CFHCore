@@ -109,11 +109,12 @@ public final class InventoryArtwork {
 		} else {
 			StorageGlass.window(g, x, y - head, w, h + head);
 			if (head > 0) {
-				g.rect(x + 1, y - head + 1, w - 2, head - 1, 0x1D61D8FF);
-				g.rect(x + 7, y - head + 5, 1.5F, head - 9, DSPStyle.SIGNAL_SOFT);
-				g.rect(x + 2, y - .7F, w - 4, .7F, DSPStyle.LINE_SOFT);
+				g.glow(x + 19, y - head * .5F, 14, head * .5F, 0x273CFFF3);
+				g.beam(x + 2, y - .6F, w - 4, .8F, DSPStyle.LINE_SOFT);
 			}
-			StorageGlass.marks(g, x + w - 5, y - head + (head > 0 ? head / 2 : 3));
+			if (head == 0) {
+				StorageGlass.marks(g, x + w - 5, y + 3);
+			}
 			if (type == InventoryScreen.class || type.getName().equals(CURIOS)) {
 				StorageGlass.grid(g, x + 25, y + 7, 51, 72);
 				flow(g, x + 136, y + 36, 13);
@@ -145,12 +146,13 @@ public final class InventoryArtwork {
 		}
 		g.finish();
 		if (head > 0) {
-			DSPButton.label(graphics, Minecraft.getInstance().font, INVENTORY, x + 14, y - head * .5F, w - 53, 1, DSPStyle.TEXT, false);
+			DSPButton.label(graphics, Minecraft.getInstance().font, INVENTORY,
+				x + StorageGlass.TITLE_OFFSET, y - head * .5F, w - StorageGlass.TITLE_OFFSET - 6, 1, DSPStyle.TEXT, false);
 		}
 	}
 
 	private static void flow(OrbitalGeometry g, int x, int y, int width) {
-		g.rect(x, y - .5F, width, 1, DSPStyle.LINE);
+		g.horizontal(x, y - .5F, width, 1, 0x0072DCE9, DSPStyle.SIGNAL);
 		g.line(x + width - 3, y - 2.5F, x + width, y, 1, DSPStyle.SIGNAL_SOFT);
 		g.line(x + width - 3, y + 2.5F, x + width, y, 1, DSPStyle.SIGNAL_SOFT);
 	}

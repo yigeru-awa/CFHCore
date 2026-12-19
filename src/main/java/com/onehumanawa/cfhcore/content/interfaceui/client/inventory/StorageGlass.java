@@ -7,13 +7,31 @@ import net.minecraft.world.inventory.Slot;
 
 import com.onehumanawa.cfhcore.content.interfaceui.client.DSPStyle;
 import com.onehumanawa.cfhcore.content.interfaceui.client.OrbitalGeometry;
+import com.onehumanawa.cfhcore.content.interfaceui.client.Projection;
 
 /** Layer order and tints from the Player Inventory and Storage Window panels, adapted to native slot pitch. */
 public final class StorageGlass {
-	private static final int SHADOW = 0x50000000;
-	private static final int RIM = DSPStyle.LINE_SOFT;
-	private static final int BEVEL = 0xB0060E1B;
-	private static final int CELL = 0x1675CBFF;
+	public static final int SHORTCUT_WIDTH = 51;
+
+	public static final int TITLE_OFFSET = 2 * SHORTCUT_WIDTH + 10;
+
+	/** Creative paging occupies the band from top - 50 to top - 30. */
+	public static int creativeShortcutY(int top) {
+		return Math.max(0, top - 68);
+	}
+
+	public static int creativeShortcutX(int left, int top, int width, boolean team) {
+		if (top >= 66) {
+			return shortcutX(left, team);
+		}
+		// Short windows lack a full row above the arrows. Leave the centered page number clear.
+		return left + (team ? 24 : width - 24 - SHORTCUT_WIDTH);
+	}
+
+	public static int shortcutX(int left, boolean team) {
+		return left + 4 + (team ? 0 : SHORTCUT_WIDTH + 2);
+	}
+
 	private static final int HEADER = 16;
 	private static final int PITCH = 18;
 	public static final int CURSOR = 0x5E8DEBFF;
@@ -31,22 +49,17 @@ public final class StorageGlass {
 	}
 
 	static void window(OrbitalGeometry g, int x, int y, int w, int h) {
-		g.rect(x + 1, y + 2, w, h, SHADOW);
-		g.instrument(x, y, w, h, 4F, .8F, DSPStyle.LINE, 0xEA18354C, 0xED091421);
-		g.rect(x + 6, y, Math.min(22, w / 3F), 1, DSPStyle.SIGNAL);
+		Projection.panel(g, x, y, w, h);
 	}
 
 	static void marks(OrbitalGeometry g, int right, int y) {
-		for (int i = 0; i < 4; i++) {
-			float x = right - (4 - i) * 5;
-			g.line(x, y + 2, x + 2, y - 2, 1.6F, i == 3 ? DSPStyle.BAR : DSPStyle.SIGNAL_SOFT);
-		}
+		g.beam(right - 30, y, 24, .8F, DSPStyle.SIGNAL_SOFT);
+		g.glow(right - 12, y, 6, 3, 0x6972F7FF);
+		g.plate(right - 13, y - 1, 2, 2, 1, DSPStyle.TEXT, DSPStyle.SIGNAL);
 	}
 
 	static void grid(OrbitalGeometry g, int x, int y, int w, int h) {
-		g.rect(x, y, w, h, BEVEL);
-		g.rect(x, y, w, .7F, 0x64050E14);
-		g.rect(x, y + h - .7F, w, .7F, RIM);
+		Projection.field(g, x, y, w, h, false);
 	}
 
 	public static void search(GuiGraphics graphics, int x, int y, int w, int h) {
@@ -90,7 +103,7 @@ public final class StorageGlass {
 		for (int i = 0; i < slots.size(); i++) {
 			Slot slot = slots.get(i);
 			if (inside(slot, width, height)) {
-				g.rect(x + slot.x, y + slot.y, 16, 16, CELL);
+				Projection.cell(g, x + slot.x, y + slot.y, 16, 16);
 			}
 		}
 	}

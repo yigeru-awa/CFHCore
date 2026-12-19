@@ -34,6 +34,11 @@ public final class OrbitalIntro {
 		}
 		float reveal = smooth(.68F, .95F, phase) * fade;
 		if (reveal > 0) {
+			int rows = Minecraft.getInstance().isDemo() ? 4 : 7;
+			float base = Math.min(height - 12, layout.top() + layout.pitch() * rows + layout.rowHeight() * .34F);
+			OrbitalGeometry light = OrbitalGeometry.widget(g, 0);
+			Projection.emitter(light, layout.left() + layout.width() * .5F, base, layout.width(), base - layout.top(), reveal);
+			light.finish();
 			header(g, layout, reveal);
 		}
 	}
@@ -51,8 +56,7 @@ public final class OrbitalIntro {
 		int lineStart = x + Math.min(labelWidth, Math.round(font.width(OPERATIONS) * unit)) + 6;
 		float span = (x + layout.width() - lineStart) * reveal;
 		OrbitalGeometry art = OrbitalGeometry.widget(g, 0);
-		art.rect(lineStart, cy, span, .7F, DSPStyle.fade(DSPStyle.LINE, reveal));
-		art.rect(lineStart + span - 4 * unit, cy - .4F, 4 * unit, 1.5F, DSPStyle.fade(DSPStyle.AMBER, reveal));
+		art.beam(lineStart, cy, span, .75F, DSPStyle.fade(DSPStyle.SIGNAL_SOFT, reveal));
 		art.finish();
 		DSPButton.label(g, font, OPERATIONS, x, cy, labelWidth, unit, DSPStyle.fade(DSPStyle.SIGNAL, reveal), false);
 	}

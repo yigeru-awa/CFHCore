@@ -77,7 +77,7 @@ public final class PackArtwork {
 		OrbitalGeometry g = new OrbitalGeometry(graphics, z);
 		panel(g, x, y, w, 101, false);
 		// The base class draws the player inventory caption in dark ink. Keep a contrasting label rail.
-		g.rect(x + 5, y + 3, w - 10, 12, 0xFFABC7BE);
+		g.plate(x + 5, y + 3, w - 10, 12, 5, 0xFFB7E9EC, 0xFF87C3D8);
 		for (int row = 0; row < 4; row++) {
 			for (int col = 0; col < 9; col++) {
 				well(g, x + 7 + col * 18, y + (row == 3 ? 81 : 23 + row * 18), 18, 18, false);
@@ -100,8 +100,8 @@ public final class PackArtwork {
 	private static void machinePanel(GuiGraphics graphics, Machine machine, int x, int y, int z, int w, int h) {
 		OrbitalGeometry g = new OrbitalGeometry(graphics, z);
 		panel(g, x, y, w - 8, h, false);
-		g.rect(x + 4, y + 2, w - 16, 13, 0xFFABC7BE);
-		g.rect(x + 6, y + h - 29, w - 20, .8F, OrbitalStyle.LINE);
+		g.plate(x + 4, y + 2, w - 16, 13, 5, 0xFFB7E9EC, 0xFF87C3D8);
+		g.beam(x + 6, y + h - 29, w - 20, .8F, OrbitalStyle.LINE);
 		if (machine == Machine.ATTRIBUTE || machine == Machine.PACKAGE) {
 			boolean attributes = machine == Machine.ATTRIBUTE;
 			well(g, x + (attributes ? 42 : 37), y + (attributes ? 24 : 22), w - (attributes ? 101 : 57), 18, false);
@@ -188,15 +188,13 @@ public final class PackArtwork {
 	}
 
 	private static void panel(OrbitalGeometry g, int x, int y, int w, int h, boolean focus) {
-		g.rect(x, y, w, h, DSPStyle.PANEL);
-		g.frame(x, y, w, h, focus ? DSPStyle.SIGNAL : DSPStyle.LINE);
-		if (w >= 90 && h >= 20) {
-			g.rect(x + 9, y + .5F, 17, .75F, DSPStyle.SIGNAL_SOFT);
+		Projection.panel(g, x, y, w, h);
+		if (focus) {
+			Projection.selection(g, x, y, w, h, DSPStyle.SIGNAL);
 		}
 	}
 
 	private static void well(OrbitalGeometry g, int x, int y, int w, int h, boolean focus) {
-		g.rect(x, y, w, h, DSPStyle.INSET);
-		g.frame(x, y, w, h, focus ? DSPStyle.AMBER : DSPStyle.LINE);
+		Projection.field(g, x, y, w, h, focus);
 	}
 }

@@ -10,28 +10,15 @@ public final class DSPWindow {
 	private DSPWindow() {
 	}
 
-	/** A low-contrast navigation grid stays behind list rows and leaves the center available to native dialogs. */
 	public static void backdrop(GuiGraphics g, int width, int height) {
 		OrbitalGeometry mesh = OrbitalGeometry.widget(g, 0);
-		mesh.gradient(0, 0, width, height, DSPStyle.WINDOW_LIGHT, DSPStyle.WINDOW_BASE);
-		int pitch = Math.max(24, height / 12);
-		for (int x = width / 2 % pitch; x < width; x += pitch) {
-			mesh.rect(x, 0, .6F, height, 0x0C8DEBFF);
-		}
-		for (int y = height / 2 % pitch; y < height; y += pitch) {
-			mesh.rect(0, y, width, .6F, 0x0C8DEBFF);
-			mesh.rect(0, y, pitch * .18F, 1, DSPStyle.LINE_SOFT);
-			mesh.rect(width - pitch * .18F, y, pitch * .18F, 1, DSPStyle.LINE_SOFT);
-		}
+		Projection.backdrop(mesh, width, height, false);
 		mesh.finish();
 	}
 
 	public static void well(GuiGraphics g, Box box) {
 		OrbitalGeometry mesh = OrbitalGeometry.widget(g, 0);
-		mesh.instrument(box.x(), box.y(), box.width(), box.height(), 5F, .8F,
-			DSPStyle.LINE_SOFT, DSPStyle.WELL, DSPStyle.INSET);
-		mesh.rect(box.right() - 23, box.y(), 18, 1, DSPStyle.SIGNAL_SOFT);
-		mesh.rect(box.x() + 5, box.bottom() - 1, 9, 1, DSPStyle.AMBER);
+		Projection.panel(mesh, box.x(), box.y(), box.width(), box.height());
 		mesh.finish();
 	}
 
@@ -45,6 +32,8 @@ public final class DSPWindow {
 		float cy = box.y() + box.height() * .5F;
 		OrbitalGeometry mesh = OrbitalGeometry.widget(g, 0);
 		float stroke = Math.max(.6F, radius * .008F);
+		mesh.glow(cx, cy, radius * 1.4F, radius * 1.4F, 0x2956E5FF);
+		Projection.emitter(mesh, cx, cy + radius * 1.3F, radius * 1.65F, radius * 1.9F, .8F);
 		ellipse(mesh, cx, cy, radius, radius, 0, stroke, DSPStyle.LINE);
 		for (int i = 1; i <= 3; i++) {
 			ellipse(mesh, cx, cy, radius * i * .27F, radius, .26F, stroke, 0x406BB6DA);
@@ -55,7 +44,8 @@ public final class DSPWindow {
 		float x = cx + radius * 1.67F * Mth.cos(tilt);
 		float y = cy + radius * 1.67F * Mth.sin(tilt);
 		float r = Math.max(1.3F, radius * .034F);
-		mesh.rect(x - r, y - r, 2 * r, 2 * r, DSPStyle.AMBER);
+		mesh.glow(x, y, 5 * r, 5 * r, 0x88FFC185);
+		mesh.plate(x - r, y - r, 2 * r, 2 * r, r, DSPStyle.TEXT, DSPStyle.AMBER);
 		mesh.finish();
 	}
 

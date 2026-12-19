@@ -41,22 +41,9 @@ public final class DSPButton {
 		boolean left = false;
 		OrbitalGeometry mesh = OrbitalGeometry.widget(g, 0);
 		if (skin == Skin.TITLE || skin == Skin.TITLE_BADGE) {
-			float wash = motion.wash();
 			float bar = motion.bar();
-			float cut = h * .22F;
-			float stroke = Math.max(.65F, h * .026F);
-			float backing = highContrast ? 1F : g.guiWidth() < g.guiHeight() ? .82F + .15F * wash : .41F + .51F * wash;
-			mesh.instrument(x, y, w, h, cut, stroke, DSPStyle.fade(DSPStyle.SIGNAL, fade * (.085F + wash * .61F)),
-				DSPStyle.fade(0xFF17334A, fade * backing), DSPStyle.fade(0xFF071526, fade * backing));
-			if (bar > .001F || focus) {
-				int light = DSPStyle.fade(DSPStyle.BAR, fade * (focus ? 1F : bar));
-				mesh.rect(x, y + cut, stroke * 2, h - cut, light);
-				mesh.line(x + stroke, y + cut, x + cut, y + stroke, stroke * 1.6F, light);
-				mesh.rect(x, y + h - stroke, w * .65F * bar, stroke, light);
-				if (focus || highContrast) {
-					mesh.frame(x, y, w, h, light);
-				}
-			}
+			float wash = motion.wash();
+			titleLight(mesh, x, y, w, h, fade, bar, wash, focus, highContrast, g.guiWidth() < g.guiHeight());
 			int iconColor = !button.active ? ink : over ? DSPStyle.BAR : DSPStyle.SIGNAL;
 			TitleGlyph.draw(mesh, button.getMessage(), x + h * .68F, cy, h, DSPStyle.fade(iconColor, fade));
 			inset = Math.round(h * (1.30F + bar * .13F));
@@ -64,21 +51,29 @@ public final class DSPButton {
 			left = true;
 		} else if (skin == Skin.TAB || skin == Skin.SELECTED_TAB || skin == Skin.UTILITY) {
 			if (skin == Skin.SELECTED_TAB) {
-				mesh.gradient(x, y, w, h, 0x008DEBFF, DSPStyle.fade(0x328DEBFF, fade));
+				Projection.selection(mesh, x, y, w, h, DSPStyle.fade(DSPStyle.SIGNAL, fade));
 				ink = DSPStyle.SIGNAL;
+			} else if (motion.wash() > 0) {
+				mesh.glow(x + w * .5F, cy, w * .54F, h * .75F, DSPStyle.fade(DSPStyle.WASH, motion.wash() * fade * .27F));
 			}
-			mesh.rect(x, y, w, h, DSPStyle.fade(DSPStyle.WASH, motion.wash() * fade * .12F));
 			if (focus) {
-				mesh.frame(x + 1, y + 1, w - 2, h - 2, DSPStyle.fade(DSPStyle.BAR, fade));
+				Projection.focus(mesh, x, y, w, h, fade);
 			}
 			if (skin == Skin.TAB && !over) {
 				ink = DSPStyle.MUTED;
 			}
 		} else {
 			int fill = glass(button.active, down, motion.wash());
-			CommandControls.plate(mesh, x, y, w, h, fill, button.active, over, fade);
+			if (skin == Skin.ESCAPE && !highContrast) {
+				float cx = x + w * .5F;
+				mesh.glow(cx, cy, w * .76F, h * .93F, DSPStyle.fade(0xD006162D, fade));
+				mesh.glow(cx, cy, w * .56F, h * .66F, DSPStyle.fade(fill, fade));
+				mesh.beam(x, y + h - 1, w, 1F, DSPStyle.fade(DSPStyle.SIGNAL, fade * (.22F + .76F * motion.bar())));
+			} else {
+				CommandControls.plate(mesh, x, y, w, h, fill, button.active, over, fade);
+			}
 			if (focus || highContrast && over) {
-				mesh.frame(x, y, w, h, DSPStyle.fade(DSPStyle.BAR, fade));
+				Projection.focus(mesh, x, y, w, h, fade);
 			}
 		}
 		mesh.finish();
@@ -88,6 +83,35 @@ public final class DSPButton {
 				end = 18;
 			}
 			label(g, mc.font, button.getMessage(), x + inset, cy, w - inset - end, scale, DSPStyle.fade(ink, fade), !left);
+		}
+	}
+
+	/** Keep the far side of each title action open to the sky. The icon acts as its light source. */
+	static void titleLight(OrbitalGeometry g, float x, float y, float w, float h, float fade, float bar,
+			float wash, boolean focus, boolean contrast, boolean narrow) {
+		float cy = y + h * .5F;
+		float cx = x + h * .68F;
+		if (contrast || narrow) {
+			g.plate(x, y, w, h, h * .38F, DSPStyle.fade(0xFF0A243B, fade * (contrast ? 1 : .85F)),
+				DSPStyle.fade(0xFF050E20, fade * (contrast ? 1 : .78F)));
+		}
+		if (!contrast) {
+			g.glow(x + w * .35F, cy, w * .64F, h * .87F, DSPStyle.fade(0xFF09223F, fade * (.48F + wash * .32F)));
+			g.glow(cx, cy, h * 1.18F, h * .74F, DSPStyle.fade(DSPStyle.WASH, fade * (.15F + .18F * wash)));
+		}
+		float start = x + h * .15F;
+		float base = y + h - 1;
+		g.beam(start, base, w * .76F, .8F, DSPStyle.fade(DSPStyle.SIGNAL, fade * (.24F + bar * .56F)));
+		if (wash > .001F) {
+			float span = w * (.30F + .66F * bar);
+			g.glow(start + span * .5F, cy, span * .52F, h * .56F, DSPStyle.fade(0xFF46CBF3, wash * fade * .32F));
+			g.beam(start, base, span, 1, DSPStyle.fade(DSPStyle.SIGNAL, fade * wash));
+			g.glow(start + span * .8F, base, h * .48F, h * .16F, DSPStyle.fade(DSPStyle.WASH, fade * wash * .85F));
+			g.rounded(cx - h * .43F, cy - h * .43F, h * .86F, h * .86F, h * .43F, .7F,
+				DSPStyle.fade(DSPStyle.SIGNAL, fade * wash * .68F), 0, 0);
+		}
+		if (focus || contrast && bar > .5F) {
+			Projection.focus(g, x, y, w, h, fade);
 		}
 	}
 
@@ -116,14 +140,14 @@ public final class DSPButton {
 		float cy = y + h - 3F;
 		float offset = (float) (Math.clamp(value, 0D, 1D) * (w - 8));
 		OrbitalGeometry mesh = OrbitalGeometry.widget(g, 0);
-		mesh.instrument(x, y, w, h, 2.5F, .65F, DSPStyle.fade(DSPStyle.LINE_SOFT, fade),
-			DSPStyle.fade(DSPStyle.PANEL, fade), DSPStyle.fade(DSPStyle.INSET, fade));
-		mesh.gradient(x + 4, y + 1, offset, h - 4, 0x008DEBFF, DSPStyle.fade(0x298DEBFF, fade));
-		mesh.rect(x + 4, cy, w - 8, 1, DSPStyle.fade(DSPStyle.LINE, fade));
-		mesh.rect(x + 4, cy, offset, 1, DSPStyle.fade(DSPStyle.WASH, fade));
-		mesh.rect(x + offset + 2, cy - 1, 4, 3, DSPStyle.fade(over ? DSPStyle.BAR : DSPStyle.TEXT, fade));
+		int ink = DSPStyle.fade(over ? DSPStyle.BAR : DSPStyle.SIGNAL, fade);
+		mesh.plate(x, y, w, h, h * .32F, DSPStyle.fade(DSPStyle.WELL, fade), DSPStyle.fade(DSPStyle.INSET, fade));
+		mesh.rect(x + 4, cy, w - 8, 1, DSPStyle.fade(DSPStyle.LINE_SOFT, fade));
+		mesh.horizontal(x + 4, cy, offset, 1, DSPStyle.fade(DSPStyle.LILAC, fade), ink);
+		mesh.glow(x + offset + 4, cy + .5F, 7, 4, DSPStyle.fade(ink, .5F));
+		mesh.plate(x + offset + 2, cy - 1.5F, 4, 4, 2, DSPStyle.fade(DSPStyle.TEXT, fade), ink);
 		if (focus) {
-			mesh.frame(x, y, w, h, DSPStyle.fade(DSPStyle.BAR, fade));
+			Projection.focus(mesh, x, y, w, h, fade);
 		}
 		mesh.finish();
 		label(g, mc.font, widget.getMessage(), x + 4, y + h * .5F - 1.5F, w - 8, 1F,
