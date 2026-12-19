@@ -46,5 +46,7 @@ registerRegression('campaignRegression', 'content.processing.CampaignRegression'
 	'Checks campaign item and recipe exclusions.')
 registerRegression('precisionRegression', 'content.precision.analysis.AnalysisRegression',
 	'Checks precision scan records and the path from film exposure to the archive.')
+registerRegression('strataRegression', 'content.worldgen.surface.rule.RockPocketsRegression',
+	'Checks rock placement across negative coordinates, seed extremes and chunk seams.')
 registerRegression('irisRegression', 'compat.iris.client.IrisHistoryRegression',
 	'Checks texture handoff and fallback without Iris or a game client.')

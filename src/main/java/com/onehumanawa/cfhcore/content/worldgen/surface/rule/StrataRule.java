@@ -111,11 +111,11 @@ public record StrataRule(ResourceLocation name, Holder<Noise> selector, List<Str
 
 	public record Layer(BlockState material, Noise depth, int seed, boolean pockets) {
 		// CFH: Select rock locally instead of assigning a single material across a whole region.
-		private BlockState at(int worldSeed, int x, int y, int z) {
+		private BlockState at(RockPockets.Sampler sampler, int x, int y, int z) {
 			if (!pockets) {
 				return material;
 			}
-			return switch (RockPockets.sample(worldSeed, x, y, z)) {
+			return switch (sampler.sample(x, y, z)) {
 				case STONE -> Blocks.STONE.defaultBlockState();
 				case ANDESITE -> Blocks.ANDESITE.defaultBlockState();
 				case GRANITE -> Blocks.GRANITE.defaultBlockState();
@@ -135,13 +135,16 @@ public record StrataRule(ResourceLocation name, Holder<Noise> selector, List<Str
 		private List<Layer> layers;
 		private float[] depthBuffer;
 		private long lastUpdateXZ;
-		private final int rockSeed;
+		// CFH: A surface rule already owns its column state. Never share mutable samples between workers.
+		private final RockPockets.Sampler rocks;
+		private int lookupLimit;
 
 		public Source(Context surfaceContext, Noise selector, List<List<Layer>> strata) {
 			// CFH: All strata in this world share the same pocket field, including across chunk seams.
 			var generator = ((CFHRandomState) (Object) surfaceContext.randomState).generatorContext();
-			this.rockSeed = generator == null ? surfaceContext.randomState.getOrCreateRandomFactory(name)
+			int rockSeed = generator == null ? surfaceContext.randomState.getOrCreateRandomFactory(name)
 				.fromHashOf(name).nextInt() : generator.seed.root();
+			this.rocks = new RockPockets.Sampler(rockSeed);
 			this.surfaceContext = surfaceContext;
 			this.selector = selector;
 			this.strata = strata;
@@ -157,14 +160,15 @@ public record StrataRule(ResourceLocation name, Holder<Noise> selector, List<Str
 			}
 
 			Layer last = null;
-			for(int i = 0; i < this.layers.size(); i++) {
+			// CFH: Trailing pocket layers share a field, so only the first can change the result.
+			for(int i = 0; i < this.lookupLimit; i++) {
 				Layer layer = last = this.layers.get(i);
 				if(y > this.depthBuffer[i]) {
-					return layer.at(rockSeed, x, y, z);
+					return layer.at(rocks, x, y, z);
 				}
 			}
 
-			return last != null ? last.at(rockSeed, x, y, z) : null;
+			return last != null ? last.at(rocks, x, y, z) : null;
 		}
 
 		private void initBuffer(int x, int z) {
@@ -179,14 +183,20 @@ public record StrataRule(ResourceLocation name, Holder<Noise> selector, List<Str
 			int localZ = this.surfaceContext.blockZ & 0xF;
 			int height = this.surfaceContext.chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, localX, localZ);
 
+			// CFH: Keep every depth in the sum, including the layers skipped during material lookup.
+			int lastFixedLayer = -1;
 			float sum = 0.0F;
 			for(int i = 0; i < layerCount; i++) {
 				Layer layer = this.layers.get(i);
+				if (!layer.pockets()) {
+					lastFixedLayer = i;
+				}
 				float depth = layer.computeDepth(x, z);
 				sum += depth;
 				this.depthBuffer[i] = depth;
 			}
 
+			this.lookupLimit = Math.min(layerCount, lastFixedLayer + 2);
 			int y = height;
 			for(int i = 0; i < layerCount; i++) {
 				this.depthBuffer[i] = y -= Math.round((this.depthBuffer[i] / sum) * height);
