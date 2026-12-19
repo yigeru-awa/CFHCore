@@ -13,7 +13,7 @@ import com.onehumanawa.cfhcore.content.precision.client.AnalysisScreen;
 import com.onehumanawa.cfhcore.content.precision.client.OpticalHeadRenderer;
 import com.onehumanawa.cfhcore.content.ultimine.client.UltimineClient;
 import com.onehumanawa.cfhcore.foundation.ctm.CTMClient;
-import com.onehumanawa.cfhcore.net.AnalysisNetwork;
+import com.onehumanawa.cfhcore.net.AnalysisReportPayload;
 
 import com.simibubi.create.content.kinetics.base.ShaftVisual;
 import com.simibubi.create.foundation.item.ItemDescription;
@@ -27,7 +27,7 @@ public final class CFHClient {
 	private CFHClient() {}
 
 	public static void register(IEventBus bus) {
-		AnalysisNetwork.receive(AnalysisScreen::open);
+		AnalysisReportPayload.receive(AnalysisScreen::open);
 		OpticalHeadRenderer.register(bus);
 		bus.addListener(CFHClient::setup);
 		UltimineClient.register(bus);

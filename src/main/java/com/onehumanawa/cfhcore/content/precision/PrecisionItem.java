@@ -19,7 +19,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 
 import com.onehumanawa.cfhcore.CFHCore;
-import com.onehumanawa.cfhcore.net.AnalysisNetwork;
+import com.onehumanawa.cfhcore.net.AnalysisReportPayload;
 
 import com.onehumanawa.cfhcore.content.slate.quests.api.QuestsApi;
 
@@ -140,7 +140,7 @@ public final class PrecisionItem extends Item {
 				return message("power");
 			}
 			signal(player, "archive");
-			AnalysisNetwork.show(player, message("archive"));
+			AnalysisReportPayload.show(player, message("archive"));
 			return null;
 		}
 		if (!isDisk(input)) {
@@ -179,7 +179,7 @@ public final class PrecisionItem extends Item {
 		if (same && changed) {
 			signal(player, "verify");
 		}
-		AnalysisNetwork.show(player, Component.empty().append(a.row("A")).append("\n\n").append(b.row("B"))
+		AnalysisReportPayload.show(player, Component.empty().append(a.row("A")).append("\n\n").append(b.row("B"))
 			.append("\n\n").append(delta).append("\n\n").append(message(same && changed ? "verified" : "retry")));
 		return null;
 	}

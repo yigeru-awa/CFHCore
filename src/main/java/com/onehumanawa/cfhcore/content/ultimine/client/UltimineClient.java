@@ -25,7 +25,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import com.onehumanawa.cfhcore.content.ultimine.MiningShape;
 import com.onehumanawa.cfhcore.content.ultimine.Ultimine;
-import com.onehumanawa.cfhcore.net.UltimineNetwork;
+import com.onehumanawa.cfhcore.net.UltimineInput;
 
 /** Local estimates never authorize a block break. */
 public final class UltimineClient {
@@ -60,7 +60,7 @@ public final class UltimineClient {
 
 	private static boolean active(Minecraft mc) {
 		return HOLD.isDown() && mc.screen == null && mc.isWindowActive() && mc.player != null
-			&& mc.player.connection.hasChannel(UltimineNetwork.INPUT);
+			&& mc.player.connection.hasChannel(UltimineInput.TYPE);
 	}
 
 	private static void wheel(InputEvent.MouseScrollingEvent event) {
@@ -113,7 +113,7 @@ public final class UltimineClient {
 		var mc = Minecraft.getInstance();
 		var player = mc.player;
 		PREVIEW.clear();
-		if (player == null || mc.level == null || !player.connection.hasChannel(UltimineNetwork.INPUT)) {
+		if (player == null || mc.level == null || !player.connection.hasChannel(UltimineInput.TYPE)) {
 			sent = -1;
 			outlined = List.of();
 			outline = List.of();
@@ -137,7 +137,7 @@ public final class UltimineClient {
 		}
 		int value = held ? mode : -1;
 		if (sent != value || held && --heartbeat <= 0) {
-			PacketDistributor.sendToServer(new UltimineNetwork.Input(value));
+			PacketDistributor.sendToServer(new UltimineInput(value));
 			sent = value;
 			heartbeat = 10;
 		}
