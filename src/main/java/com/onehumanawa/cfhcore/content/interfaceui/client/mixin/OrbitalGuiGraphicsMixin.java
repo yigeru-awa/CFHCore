@@ -24,11 +24,12 @@ abstract class OrbitalGuiGraphicsMixin {
 		}
 	}
 
-	/** Before the terminal cropped lookup, preserve HUD progress dimensions. No non-HUD crop is intercepted. */
+	/** Before the cropped sprite lookup, skip replaced furnace gauges and preserve HUD progress dimensions. */
 	@Inject(method = "blitSprite(Lnet/minecraft/resources/ResourceLocation;IIIIIIIII)V", at = @At("HEAD"), cancellable = true)
 	private void cfhcore$drawCropped(ResourceLocation sprite, int sourceWidth, int sourceHeight, int u, int v,
 			int x, int y, int z, int width, int height, CallbackInfo ci) {
-		if (OrbitalArtwork.sprite((GuiGraphics) (Object) this, sprite, x, y, z, width, height, true)) {
+		if (InventoryArtwork.furnaceOverlay(sprite)
+				|| OrbitalArtwork.sprite((GuiGraphics) (Object) this, sprite, x, y, z, width, height, true)) {
 			ci.cancel();
 		}
 	}

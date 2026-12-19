@@ -29,6 +29,7 @@ import net.minecraft.client.gui.screens.inventory.SmokerScreen;
 import net.minecraft.client.gui.screens.inventory.StonecutterScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.AbstractFurnaceMenu;
 
 import com.onehumanawa.cfhcore.content.interfaceui.client.CookingRecipeArtwork;
 import com.onehumanawa.cfhcore.content.interfaceui.client.DSPButton;
@@ -56,6 +57,8 @@ public final class InventoryArtwork {
 	private static final Component INVENTORY = Component.translatable("container.inventory");
 	// Only the render thread accesses this scope, and nested draws restore their previous frame.
 	private static Pass current;
+	private static final int[] FLAME_LEFT = {7, 7, 6, 6, 5, 4, 4, 3, 2, 1, 1, 1, 2, 4};
+	private static final int[] FLAME_RIGHT = {8, 9, 9, 10, 10, 10, 11, 12, 12, 13, 13, 13, 12, 10};
 
 	private InventoryArtwork() {
 	}
@@ -81,6 +84,36 @@ public final class InventoryArtwork {
 			paint(graphics, pass.screen, x, y, z, w, pass.screen.getYSize());
 		}
 		return true;
+	}
+
+	/** Only suppress native progress sprites after their replacement panel was drawn. */
+	public static boolean furnaceOverlay(ResourceLocation sprite) {
+		Pass pass = current;
+		if (pass == null || !pass.painted || !(pass.screen.getMenu() instanceof AbstractFurnaceMenu)
+				|| !sprite.getNamespace().equals("minecraft")) {
+			return false;
+		}
+		String prefix = "container/" + pass.id + "/";
+		return sprite.getPath().equals(prefix + "lit_progress") || sprite.getPath().equals(prefix + "burn_progress");
+	}
+
+	private static void furnace(OrbitalGeometry g, AbstractFurnaceMenu menu, int x, int y) {
+		// The stock shell normally supplies the empty silhouettes behind both cropped sprites.
+		int fuel = Math.clamp((int) Math.ceil(menu.getLitProgress() * 14), 0, 14);
+		int progress = Math.clamp((int) Math.ceil(menu.getBurnProgress() * 24), 0, 24);
+		for (int row = 0; row < 14; row++) {
+			int left = FLAME_LEFT[row];
+			int right = FLAME_RIGHT[row];
+			int ink = row < 14 - fuel ? DSPStyle.LINE : DSPStyle.BAR;
+			g.rect(x + 57 + left, y + 36 + row, right - left, 1, ink);
+			if (row >= 4 && row <= 7) {
+				g.rect(x + 59, y + 36 + row, 1, 1, ink);
+			}
+		}
+		for (int col = 0; col < 24; col++) {
+			int half = col < 16 ? 2 : 24 - col;
+			g.rect(x + 79 + col, y + 42 - half, 1, half * 2, col < progress ? DSPStyle.SIGNAL : DSPStyle.LINE);
+		}
 	}
 
 	public static boolean usesShell(AbstractContainerScreen<?> screen) {
@@ -115,7 +148,9 @@ public final class InventoryArtwork {
 			if (head == 0) {
 				StorageGlass.marks(g, x + w - 5, y + 3);
 			}
-			if (type == InventoryScreen.class || type.getName().equals(CURIOS)) {
+			if (screen.getMenu() instanceof AbstractFurnaceMenu menu) {
+				furnace(g, menu, x, y);
+			} else if (type == InventoryScreen.class || type.getName().equals(CURIOS)) {
 				StorageGlass.grid(g, x + 25, y + 7, 51, 72);
 				flow(g, x + 136, y + 36, 13);
 			} else if (screen instanceof CreativeModeInventoryScreen creative) {
