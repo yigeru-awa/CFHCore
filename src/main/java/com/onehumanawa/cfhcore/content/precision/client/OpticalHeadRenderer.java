@@ -20,7 +20,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 import com.onehumanawa.cfhcore.CFHAllContentRegistries;
 import com.onehumanawa.cfhcore.CFHCore;
-import com.onehumanawa.cfhcore.content.precision.OpticalHeadEntity;
+import com.onehumanawa.cfhcore.content.precision.optics.OpticalHeadEntity;
 
 import com.simibubi.create.content.kinetics.base.ShaftRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;

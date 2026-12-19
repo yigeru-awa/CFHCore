@@ -1,4 +1,4 @@
-package com.onehumanawa.cfhcore.content.precision;
+package com.onehumanawa.cfhcore.content.precision.optics;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,6 +11,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import com.onehumanawa.cfhcore.CFHAllContentRegistries;
+import com.onehumanawa.cfhcore.content.precision.optics.OpticalRecipe.Operation;
 
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
@@ -28,13 +29,20 @@ public final class OpticalHeadBlock extends HorizontalKineticBlock implements IB
 		Shapes.or(SIDE, box(5, 0, 2, 11, 2, 7), box(5, 0, 9, 11, 2, 14))
 	};
 
-	public OpticalHeadBlock(Properties properties) {
+	private final Operation operation;
+
+	public OpticalHeadBlock(Properties properties, Operation operation) {
 		super(properties);
+		this.operation = operation;
+	}
+
+	Operation operation() {
+		return operation;
 	}
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-		var shapes = this == CFHAllContentRegistries.EXPOSURE_HEAD.get() ? EXPOSURE : ANALYZER;
+		var shapes = operation == Operation.EXPOSURE ? EXPOSURE : ANALYZER;
 		return shapes[getRotationAxis(state) == Direction.Axis.Z ? 0 : 1];
 	}
 

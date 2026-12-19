@@ -1,4 +1,4 @@
-package com.onehumanawa.cfhcore.content.precision;
+package com.onehumanawa.cfhcore.content.precision.optics;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;

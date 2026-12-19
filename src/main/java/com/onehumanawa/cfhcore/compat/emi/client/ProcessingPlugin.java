@@ -3,8 +3,8 @@ package com.onehumanawa.cfhcore.compat.emi.client;
 import net.minecraft.network.chat.Component;
 
 import com.onehumanawa.cfhcore.CFHAllContentRegistries;
-import com.onehumanawa.cfhcore.content.precision.OpticalRecipe.Operation;
-import com.onehumanawa.cfhcore.content.precision.ReferenceDisk.Metal;
+import com.onehumanawa.cfhcore.content.precision.analysis.Metal;
+import com.onehumanawa.cfhcore.content.precision.optics.OpticalRecipe.Operation;
 import com.onehumanawa.cfhcore.content.processing.RetiredItems;
 
 import dev.emi.emi.api.EmiEntrypoint;

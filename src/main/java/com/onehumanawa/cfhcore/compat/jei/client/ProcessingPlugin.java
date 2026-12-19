@@ -9,8 +9,8 @@ import net.minecraft.world.item.ItemStack;
 
 import com.onehumanawa.cfhcore.CFHAllContentRegistries;
 import com.onehumanawa.cfhcore.CFHCore;
-import com.onehumanawa.cfhcore.content.precision.OpticalRecipe.Operation;
-import com.onehumanawa.cfhcore.content.precision.ReferenceDisk;
+import com.onehumanawa.cfhcore.content.precision.analysis.ReferenceDisk;
+import com.onehumanawa.cfhcore.content.precision.optics.OpticalRecipe.Operation;
 import com.onehumanawa.cfhcore.content.processing.RetiredItems;
 
 import mezz.jei.api.IModPlugin;

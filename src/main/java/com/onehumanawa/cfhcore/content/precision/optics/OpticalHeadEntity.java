@@ -1,12 +1,14 @@
-package com.onehumanawa.cfhcore.content.precision;
+package com.onehumanawa.cfhcore.content.precision.optics;
 
 import java.util.List;
 import java.util.Optional;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -15,8 +17,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
-import com.onehumanawa.cfhcore.CFHAllContentRegistries;
-import com.onehumanawa.cfhcore.content.precision.OpticalRecipe.Operation;
+import com.onehumanawa.cfhcore.content.precision.optics.OpticalRecipe.Operation;
 
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessingBehaviour;
@@ -25,6 +26,7 @@ import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackH
 import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour.TransportedResult;
 import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.utility.CreateLang;
 
 /** The belt owns the batch throughout exposure. A stalled shaft never releases unfinished work. */
 public final class OpticalHeadEntity extends KineticBlockEntity {
@@ -59,6 +61,46 @@ public final class OpticalHeadEntity extends KineticBlockEntity {
 			// Removed items and stopped belts can silently stop calling whileItemHeld in either tick order.
 			setActiveTarget(0);
 		}
+	}
+
+	@Override
+	public boolean addToTooltip(List<Component> tooltip, boolean sneaking) {
+		if (super.addToTooltip(tooltip, sneaking)) {
+			return true;
+		}
+		if (getSpeed() == 0 || workRate() > 0) {
+			return false;
+		}
+		status(tooltip, ChatFormatting.GOLD, "slow", (int) Math.abs(getSpeed()), OpticalRecipe.MIN_RPM);
+		return true;
+	}
+
+	@Override
+	public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
+		boolean added = super.addToGoggleTooltip(tooltip, sneaking);
+		if (level == null || isOverStressed() || (getSpeed() != 0 && workRate() == 0)) {
+			return added;
+		}
+		var platform = worldPosition.below(2);
+		if (activeTarget > 0 && workRate() > 0) {
+			// Only the server can confirm completion, even if the client has finished interpolating.
+			int percent = Math.min(99, (int) (workProgress(0) * 100));
+			status(tooltip, ChatFormatting.AQUA, isAnalyzer() ? "analyzing" : "exposing", percent);
+		} else if (BlockEntityBehaviour.get(level, platform, TransportedItemStackHandlerBehaviour.TYPE) == null) {
+			status(tooltip, ChatFormatting.GOLD, "platform");
+		} else if (BeltProcessingBehaviour.isBlocked(level, platform)) {
+			status(tooltip, ChatFormatting.GOLD, "blocked");
+		} else if (getSpeed() == 0) {
+			status(tooltip, ChatFormatting.GOLD, "stopped", OpticalRecipe.MIN_RPM);
+		} else {
+			status(tooltip, ChatFormatting.GRAY, isAnalyzer() ? "pair" : "film");
+		}
+		return true;
+	}
+
+	private static void status(List<Component> tooltip, ChatFormatting color, String key, Object... args) {
+		CreateLang.builder().add(Component.translatable("cfhcore.precision.head." + key, args))
+			.style(color).forGoggles(tooltip);
 	}
 
 	private int workRate() {
@@ -105,15 +147,15 @@ public final class OpticalHeadEntity extends KineticBlockEntity {
 	}
 
 	public boolean isAnalyzer() {
-		return getBlockState().is(CFHAllContentRegistries.DIFFERENTIAL_ANALYZER.get());
+		return getBlockState().getBlock() instanceof OpticalHeadBlock head && head.operation() == Operation.ANALYSIS;
 	}
 
 	private Optional<RecipeHolder<OpticalRecipe>> recipe(ItemStack stack) {
-		if (level == null) {
+		if (level == null || !(getBlockState().getBlock() instanceof OpticalHeadBlock head)) {
 			return Optional.empty();
 		}
-		var operation = isAnalyzer() ? Operation.ANALYSIS : Operation.EXPOSURE;
-		return level.getRecipeManager().getRecipeFor(operation.type, new SingleRecipeInput(stack), level);
+		// A reload can change recipe priority even while the belt is holding an item.
+		return level.getRecipeManager().getRecipeFor(head.operation().type, new SingleRecipeInput(stack), level);
 	}
 
 	private ProcessingResult begin(TransportedItemStack batch, TransportedItemStackHandlerBehaviour belt) {
