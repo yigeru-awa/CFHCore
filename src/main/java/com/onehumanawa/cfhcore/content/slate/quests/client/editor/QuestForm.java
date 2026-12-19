@@ -190,7 +190,7 @@ final class QuestForm {
       Bits.RichBox box = new Bits.RichBox(f.width, 56, lines, Tr.t("text.preview.empty"));
       TextArea area = new TextArea(f.width - TextArea.barRoom(), TextArea.heightFor(6), Tr.t("text.hint"), Tr.field("description"));
       area.set(TextArea.join(lines));
-      area.typing(text -> box.set(TextArea.split(text)));
+      area.typing(box::edit); // CFH: Only the preview wraps the Markdown source for display.
       area.onCommit(text -> typed.accept(TextArea.split(text)));
       f.stop("description", area);
       f.row(area);

@@ -21,6 +21,8 @@ final class TextDialog extends WidgetPopup {
    private static final int TITLE_H = 17;
    private static final int TOOL = 16;
    private static final int FOOT_H = 20;
+   // CFH: Keep both panes aligned to full rows after a GUI scale or window size change.
+   private static final int FRAME_H = PAD * 2 + TITLE_H + TOOL + 4 + FOOT_H + 6;
    private final Component title;
    private final Consumer<List<String>> onDone;
    private final TextArea area;
@@ -33,15 +35,14 @@ final class TextDialog extends WidgetPopup {
       this.title = title;
       this.onDone = onDone;
       Minecraft mc = Minecraft.getInstance();
-      this.w = Math.min(500, mc.getWindow().getGuiScaledWidth() - 16);
-      this.h = Math.min(264, mc.getWindow().getGuiScaledHeight() - 16);
-      int half = (this.w - 20 - 6) / 2;
-      int tall = TextArea.heightIn(this.h - 20 - 17 - 16 - 4 - 20 - 6);
-      this.h = tall + 20 + 17 + 16 + 4 + 20 + 6;
+      // CFH: The source field and live preview must start with the same available width.
+      int half = this.measure(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+      int previewWidth = this.w - 2 * PAD - half - 6;
+      int tall = this.h - FRAME_H;
       this.area = this.add(new TextArea(half - TextArea.barRoom(), tall, Tr.t("text.hint"), Tr.t("text")));
-      this.preview = this.add(new Bits.RichBox(this.w - 20 - half - 6, tall, lines, Tr.t("text.preview.empty")));
+      this.preview = this.add(new Bits.RichBox(previewWidth, tall, lines, Tr.t("text.preview.empty")));
       this.area.set(TextArea.join(lines));
-      this.area.typing(text -> this.preview.set(TextArea.split(text)));
+      this.area.typing(this.preview::edit);
       this.tool("bold", true, () -> this.area.type("**" + sample("bold") + "**"));
       this.tool("italic", true, () -> this.area.type("*" + sample("italic") + "*"));
       this.tool("underline", true, () -> this.area.type("__" + sample("underline") + "__"));
@@ -67,6 +68,13 @@ final class TextDialog extends WidgetPopup {
       this.cancel = this.add(new SlateButton(0, 0, 70, 20, Component.translatable("gui.cancel"), this::close));
       this.done = this.add(new SlateButton(0, 0, 70, 20, Tr.t("dialog.done"), this::finish).variant(Variant.PRIMARY));
       this.focus(this.area);
+   }
+
+   // CFH: Compute both pane widths using the current scaled window size.
+   private int measure(int screenWidth, int screenHeight) {
+      this.w = Math.min(500, screenWidth - 16);
+      this.h = TextArea.heightIn(Math.min(264, screenHeight - 16) - FRAME_H) + FRAME_H;
+      return (this.w - 2 * PAD - 6) / 2;
    }
 
    private SlateButton tool(String name, boolean lettered, Runnable press) {
@@ -116,6 +124,10 @@ final class TextDialog extends WidgetPopup {
       Minecraft mc = Minecraft.getInstance();
       int sw = mc.getWindow().getGuiScaledWidth();
       int sh = mc.getWindow().getGuiScaledHeight();
+      // CFH: Resize without committing, trimming or serializing any visual line breaks.
+      int half = this.measure(sw, sh);
+      this.area.resize(half - TextArea.barRoom(), this.h - FRAME_H);
+      this.preview.resize(this.w - 2 * PAD - half - 6, this.h - FRAME_H);
       this.x = Math.max(2, (sw - this.w) / 2);
       this.y = Math.max(2, (sh - this.h) / 2);
       int tx = this.x + 10;

@@ -9,6 +9,8 @@
     "ClientAdvancementsAccessor",
     "ClientAdvancementsMixin",
     "ContainerScreenPlaceAccessor",
+    "MultiLineEditBoxAccessor",
+    "MultilineTextFieldAccessor",
     "ToastStackAccessor"
   ],
   "injectors": {

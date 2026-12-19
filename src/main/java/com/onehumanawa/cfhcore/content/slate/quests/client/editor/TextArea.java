@@ -3,11 +3,14 @@ package com.onehumanawa.cfhcore.content.slate.quests.client.editor;
 import com.onehumanawa.cfhcore.content.slate.core.gfx.SlateDraw;
 import com.onehumanawa.cfhcore.content.slate.core.theme.Palette;
 import com.onehumanawa.cfhcore.content.slate.core.theme.Theme;
+import com.onehumanawa.cfhcore.content.slate.quests.mixin.client.MultiLineEditBoxAccessor;
+import com.onehumanawa.cfhcore.content.slate.quests.mixin.client.MultilineTextFieldAccessor;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.MultiLineEditBox;
+import net.minecraft.client.gui.components.MultilineTextField;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
@@ -53,6 +56,29 @@ final class TextArea extends MultiLineEditBox {
       this.committed = text;
       this.setValue(text);
       this.setScrollAmount(0.0);
+   }
+
+   // CFH: Reflow only the display lines, keeping the Markdown, selection and visible caret intact.
+   void resize(int width, int height) {
+      if (width == this.getWidth() && height == this.getHeight()) {
+         return;
+      }
+
+      MultilineTextField field = ((MultiLineEditBoxAccessor)(Object)this).cfhcore$textField();
+      double caretY = field.getLineAtCursor() * 9.0 - this.scrollAmount();
+      boolean visible = caretY >= 0 && caretY + 9 <= this.getHeight() - this.totalInnerPadding();
+      double fraction = this.scrollAmount() / Math.max(1, this.getMaxScrollAmount());
+      if (width != this.getWidth()) {
+         MultilineTextFieldAccessor reflow = (MultilineTextFieldAccessor)field;
+         reflow.cfhcore$setWidth(width - this.totalInnerPadding());
+         reflow.cfhcore$reflowDisplayLines();
+      }
+
+      this.setSize(width, height);
+      double lastRow = height - this.totalInnerPadding() - 9;
+      this.setScrollAmount(visible
+         ? field.getLineAtCursor() * 9.0 - Math.min(caretY, lastRow)
+         : Math.round(fraction * this.getMaxScrollAmount() / 9.0) * 9.0);
    }
 
    TextArea onCommit(Consumer<String> c) {

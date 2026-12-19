@@ -590,7 +590,7 @@
   "slate_quests.editor.line.from": "First",
   "slate_quests.editor.line.to": "Then",
   "slate_quests.editor.text": "Text",
-  "slate_quests.editor.text.hint": "A paragraph a line. **bold**, # Heading, - list, {item:id}",
+	"slate_quests.editor.text.hint": "Markdown wraps automatically.\n# Heading   **Bold**\n- List   > Quote\n{item:id}",
   "slate_quests.editor.text.of": "The text of “%s”",
   "slate_quests.editor.text.open": "Write with more room",
   "slate_quests.editor.text.open.tip": "Opens the text beside the way the book shows it, with buttons for the marks.",

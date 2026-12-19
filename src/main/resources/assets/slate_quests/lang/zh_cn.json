@@ -590,7 +590,7 @@
 	"slate_quests.editor.line.from": "前置任务",
 	"slate_quests.editor.line.to": "后续任务",
 	"slate_quests.editor.text": "文本",
-	"slate_quests.editor.text.hint": "每行一段。**粗体**、# 标题、- 列表、{item:id}",
+	"slate_quests.editor.text.hint": "支持 Markdown，长行自动换行。\n# 标题   **粗体**\n- 列表   > 引用\n{item:id}",
 	"slate_quests.editor.text.of": "“%s”的正文",
 	"slate_quests.editor.text.open": "展开文本编辑器",
 	"slate_quests.editor.text.open.tip": "并排显示原文和任务书预览，并提供格式按钮。",

@@ -394,6 +394,8 @@ final class Bits {
    }
 
    static final class RichBox extends SlateWidget {
+      // CFH: Keep the Markdown source separate from the visual lines at each preview width.
+      private String source;
       private RichText.Layout layout;
       private int scroll;
       private final Component empty;
@@ -402,12 +404,28 @@ final class Bits {
          super(0, 0, width, height, Tr.t("text.preview"));
          this.empty = empty;
          this.active = false;
-         this.set(lines);
+         this.source = TextArea.join(lines);
+         this.reflow(false);
       }
 
-      void set(List<String> lines) {
-         this.layout = RichText.of(lines).layout(Math.max(24, this.getWidth() - 12));
-         this.scroll = Mth.clamp(this.scroll, 0, this.max());
+      // CFH: Follow appended text while leaving the preview in place for edits higher up.
+      void edit(String source) {
+         boolean append = source.length() > this.source.length() && source.startsWith(this.source);
+         this.source = source;
+         this.reflow(append);
+      }
+
+      void resize(int width, int height) {
+         if (width != this.getWidth() || height != this.getHeight()) {
+            boolean atEnd = this.scroll > 0 && this.scroll == this.max();
+            this.setSize(width, height);
+            this.reflow(atEnd);
+         }
+      }
+
+      private void reflow(boolean followEnd) {
+         this.layout = RichText.of(TextArea.split(this.source)).layout(Math.max(24, this.getWidth() - 12));
+         this.scroll = followEnd ? this.max() : Mth.clamp(this.scroll, 0, this.max());
       }
 
       private int max() {
