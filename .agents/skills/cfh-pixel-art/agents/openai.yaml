@@ -1,0 +1,4 @@
+interface:
+  display_name: "CFH Pixel Art"
+  short_description: "Draw and audit CWI-style 16x16 textures for CFHCore"
+  default_prompt: "Use $cfh-pixel-art to draw or review CFHCore textures against the CWI material standards."

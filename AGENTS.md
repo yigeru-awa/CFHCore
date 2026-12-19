@@ -2,6 +2,7 @@
 
 Read [STANDARDS.md](STANDARDS.md) before planning, editing, or reviewing changes. It is the normative source for this repository. This file is a checklist, not a replacement for the standards.
 
+- For CFHCore item or block texture work, read and apply [.agents/skills/cfh-pixel-art/SKILL.md](.agents/skills/cfh-pixel-art/SKILL.md).
 - Inspect the working tree and preserve unrelated changes, including staged work. Keep the diff focused and do not change gameplay in a style-only patch.
 - Use English in project-owned files and commit messages. Keep CFHCore-owned English and Simplified Chinese language keys and placeholders in sync. Follow the upstream resource and translation overlay rules in the standards.
 - Use tabs and explicit imports in new or edited project-owned code. Preserve the layout of upstream ports; make and mark only the necessary adaptations.
