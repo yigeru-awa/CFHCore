@@ -1,7 +1,6 @@
 package com.onehumanawa.cfhcore.content.precision;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import net.minecraft.core.component.DataComponents;
@@ -76,7 +75,6 @@ public final class PrecisionItem extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-		lines.add(message("hint." + device.name().toLowerCase(Locale.ROOT)));
 		if (device == Device.DATA_DISK) {
 			var data = records(stack);
 			for (String slot : List.of("A", "B")) {

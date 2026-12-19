@@ -2,6 +2,7 @@ package com.onehumanawa.cfhcore;
 
 import java.util.HashSet;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -28,6 +29,7 @@ import com.onehumanawa.cfhcore.content.processing.CampaignLoot;
 import com.onehumanawa.cfhcore.content.processing.RetiredItems;
 
 import com.simibubi.create.AllItems;
+import com.simibubi.create.api.stress.BlockStressValues;
 import com.tterrag.registrate.Registrate;
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
 import com.tterrag.registrate.util.entry.BlockEntry;
@@ -57,17 +59,23 @@ public final class CFHAllContentRegistries {
 	public static final ItemEntry<ReferenceDisk> REFERENCE_DISK = REGISTRATE
 		.item("reference_disk", ReferenceDisk::new).register();
 
-	public static final BlockEntry<OpticalHeadBlock> EXPOSURE_HEAD = opticalHead("exposure_head");
-	public static final BlockEntry<OpticalHeadBlock> DIFFERENTIAL_ANALYZER = opticalHead("differential_analyzer");
+	public static final BlockEntry<OpticalHeadBlock> EXPOSURE_HEAD = opticalHead("exposure_head", 4);
+	public static final BlockEntry<OpticalHeadBlock> DIFFERENTIAL_ANALYZER = opticalHead("differential_analyzer", 8);
 	public static final BlockEntityEntry<OpticalHeadEntity> OPTICAL_HEAD = REGISTRATE
 		.blockEntity("optical_head", OpticalHeadEntity::new)
 		.validBlocks(EXPOSURE_HEAD, DIFFERENTIAL_ANALYZER)
 		.register();
 
-	private static BlockEntry<OpticalHeadBlock> opticalHead(String name) {
+	private static BlockEntry<OpticalHeadBlock> opticalHead(String name, double impact) {
 		return REGISTRATE.block(name, OpticalHeadBlock::new)
 			.properties(properties -> properties.strength(3).noOcclusion())
+			.onRegister(block -> BlockStressValues.IMPACTS.register(block, () -> impact))
 			.simpleItem().register();
+	}
+
+	/** Visits this mod's registered items, including block items, after registry events have finished. */
+	public static void forEachItem(Consumer<Item> action) {
+		REGISTRATE.getAll(Registries.ITEM).forEach(entry -> action.accept(entry.get()));
 	}
 
 	public static final RecipeType<BlastingRecipe> FAN_BLASTING = RecipeType.simple(CFHCore.location("fan_blasting"));

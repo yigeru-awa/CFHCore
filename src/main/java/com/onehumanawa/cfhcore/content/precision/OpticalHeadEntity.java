@@ -37,12 +37,6 @@ public final class OpticalHeadEntity extends KineticBlockEntity {
 		behaviours.add(new BeltProcessingBehaviour(this).whenItemEnters(this::begin).whileItemHeld(this::expose));
 	}
 
-	@Override
-	public float calculateStressApplied() {
-		lastStressApplied = isComparator() ? 8 : 4;
-		return lastStressApplied;
-	}
-
 	private boolean isComparator() {
 		return getBlockState().is(CFHAllContentRegistries.DIFFERENTIAL_ANALYZER.get());
 	}

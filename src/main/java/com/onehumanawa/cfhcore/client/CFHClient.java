@@ -1,6 +1,7 @@
 package com.onehumanawa.cfhcore.client;
 
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.world.item.Item;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -15,6 +16,10 @@ import com.onehumanawa.cfhcore.foundation.ctm.CTMClient;
 import com.onehumanawa.cfhcore.net.AnalysisNetwork;
 
 import com.simibubi.create.content.kinetics.base.ShaftRenderer;
+import com.simibubi.create.foundation.item.ItemDescription;
+import com.simibubi.create.foundation.item.KineticStats;
+import com.simibubi.create.foundation.item.TooltipModifier;
+import net.createmod.catnip.lang.FontHelper;
 
 /** Loaded only on the physical client. */
 public final class CFHClient {
@@ -23,14 +28,22 @@ public final class CFHClient {
 	public static void register(IEventBus bus) {
 		AnalysisNetwork.receive(AnalysisScreen::open);
 		bus.addListener(CFHClient::renderers);
-		bus.addListener(CFHClient::diskModels);
+		bus.addListener(CFHClient::setup);
 		UltimineClient.register(bus);
 		CTMClient.init(bus);
 	}
 
-	private static void diskModels(FMLClientSetupEvent event) {
-		event.enqueueWork(() -> ItemProperties.register(CFHAllContentRegistries.REFERENCE_DISK.get(),
-			CFHCore.location("reference_metal"), (stack, level, entity, seed) -> ReferenceDisk.metal(stack).ordinal()));
+	private static void setup(FMLClientSetupEvent event) {
+		event.enqueueWork(() -> {
+			ItemProperties.register(CFHAllContentRegistries.REFERENCE_DISK.get(), CFHCore.location("reference_metal"),
+				(stack, level, entity, seed) -> ReferenceDisk.metal(stack).ordinal());
+			CFHAllContentRegistries.forEachItem(CFHClient::registerTooltip);
+		});
+	}
+
+	private static void registerTooltip(Item item) {
+		TooltipModifier.REGISTRY.register(item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE)
+			.andThen(TooltipModifier.mapNull(KineticStats.create(item))));
 	}
 
 	private static void renderers(EntityRenderersEvent.RegisterRenderers event) {

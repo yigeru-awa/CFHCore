@@ -1,13 +1,7 @@
 package com.onehumanawa.cfhcore.content.precision;
 
-import java.util.List;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -42,12 +36,6 @@ public final class OpticalHeadBlock extends HorizontalKineticBlock implements IB
 	protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
 		var shapes = this == CFHAllContentRegistries.EXPOSURE_HEAD.get() ? EXPOSURE : ANALYZER;
 		return shapes[getRotationAxis(state) == Direction.Axis.Z ? 0 : 1];
-	}
-
-	@Override
-	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
-		lines.add(Component.translatable(getDescriptionId() + ".process"));
-		lines.add(Component.translatable("cfhcore.precision.mount"));
 	}
 
 	@Override
