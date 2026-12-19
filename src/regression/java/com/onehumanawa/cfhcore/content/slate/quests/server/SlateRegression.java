@@ -4,7 +4,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
+
 import com.google.gson.JsonParser;
+
 import com.onehumanawa.cfhcore.content.slate.quests.client.text.RichTextRegression;
 import com.onehumanawa.cfhcore.content.slate.quests.model.BookJson;
 import com.onehumanawa.cfhcore.content.slate.quests.model.Ids;
@@ -47,7 +49,8 @@ public final class SlateRegression {
 			try (var files = Files.list(world.resolve("slate/quests/progress"))) {
 				var quests = JsonParser.parseString(Files.readString(files.findFirst().orElseThrow()))
 						.getAsJsonObject().getAsJsonObject("quests");
-				long done = quests.entrySet().stream().filter(e -> e.getValue().getAsJsonObject().get("done").getAsBoolean()).count();
+				long done = quests.entrySet().stream()
+					.filter(e -> e.getValue().getAsJsonObject().get("done").getAsBoolean()).count();
 				long claimed = quests.entrySet().stream().filter(e -> !e.getValue().getAsJsonObject()
 						.getAsJsonObject("claims").isEmpty()).count();
 				if (done != 55 || claimed != 47 || !keys.containsAll(quests.keySet()))

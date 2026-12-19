@@ -46,6 +46,8 @@ public final class RichText {
 	private static final int CODE = 9;
 	private static final Pattern NUMBERED = Pattern.compile("([0-9]{1,9}[.)])\\s+");
 	private static final Pattern HEADING_MARK = Pattern.compile("(#{1,6})\\s+");
+	// CFH: Reuse the Unicode newline pattern across every row of a description and its live preview.
+	private static final Pattern NEWLINE = Pattern.compile("\\R");
    private static final int LINE = 10;
    private static final int ICON = 10;
    private static final int BULLET_INDENT = 9;
@@ -98,7 +100,7 @@ public final class RichText {
 				if (raw == null) {
 					continue;
 				}
-				for (String line : (fence == null ? translate(raw) : raw).split("\\R", -1)) {
+				for (String line : NEWLINE.split(fence == null ? translate(raw) : raw, -1)) {
 					String trimmed = line.strip();
 					if (fence != null) {
 						if (trimmed.startsWith(fence) && trimmed.chars().allMatch(c -> c == trimmed.charAt(0))) {
@@ -420,26 +422,37 @@ public final class RichText {
 					continue;
 				}
 
-				StringBuilder span = new StringBuilder(atom.text);
-				while (i + 1 < block.atoms.size() && atom.sameRun(block.atoms.get(i + 1))) {
-					Atom next = block.atoms.get(++i);
-					if (next.space) {
-						span.append(' ');
-					}
-					span.append(next.text);
+				// CFH: A single styled word or fenced code line already owns its complete string.
+				String text = atom.text;
+				if (i + 1 < block.atoms.size() && atom.sameRun(block.atoms.get(i + 1))) {
+					StringBuilder span = new StringBuilder(text);
+					do {
+						Atom next = block.atoms.get(++i);
+						if (next.space) {
+							span.append(' ');
+						}
+						span.append(next.text);
+					} while (i + 1 < block.atoms.size() && atom.sameRun(block.atoms.get(i + 1)));
+					text = span.toString();
 				}
-				String text = span.toString();
 				BreakIterator breaks = null;
 				BreakIterator clusters = null;
+				int nextBreak = 0;
 				for (int from = 0; from < text.length();) {
 					int room = Math.max(0, this.width - x - space);
-					int end = from + metrics.plainIndexAtWidth(text.substring(from), room, atom.style);
+					int end = fittingEnd(metrics, text, from, room, atom.style);
 					if (end < text.length() && (atom.code || text.charAt(end) != ' ')) {
 						if (breaks == null) {
 							breaks = BreakIterator.getLineInstance(Locale.ROOT);
 							breaks.setText(text);
 						}
-						int boundary = breaks.preceding(end + 1);
+						// CFH: Consume each soft break once. Looking backward on every line repeatedly
+						// scans a long identifier all the way to its beginning.
+						int boundary = BreakIterator.DONE;
+						while (nextBreak != BreakIterator.DONE && nextBreak <= end) {
+							boundary = nextBreak;
+							nextBreak = breaks.next();
+						}
 						if (boundary > from) {
 							end = boundary;
 						} else if (x > indent) {
@@ -476,6 +489,24 @@ public final class RichText {
 				}
 			}
 			return y + lineH;
+		}
+
+		// CFH: Avoid copying the entire remaining paragraph for every wrapped line. Widen the probe
+		// for narrow or zero-width glyphs, and never split a surrogate pair at a probe boundary.
+		static int fittingEnd(StringSplitter metrics, String text, int from, int room, Style style) {
+			int remaining = text.length() - from;
+			int probe = Math.min(remaining, Math.max(64, room));
+			while (true) {
+				int limit = from + probe;
+				if (limit < text.length() && Character.isSurrogatePair(text.charAt(limit - 1), text.charAt(limit))) {
+					limit++;
+				}
+				int end = from + metrics.plainIndexAtWidth(text.substring(from, limit), room, style);
+				if (end < limit || limit == text.length()) {
+					return end;
+				}
+				probe += Math.min(probe, remaining - probe);
+			}
 		}
 
 		private static int width(StringSplitter metrics, String text, Style style) {

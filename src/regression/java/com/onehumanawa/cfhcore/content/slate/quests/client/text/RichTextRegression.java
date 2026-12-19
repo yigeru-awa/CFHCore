@@ -4,6 +4,7 @@ import java.util.List;
 
 import net.minecraft.client.StringSplitter;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 
 /** Exercises the quest book's actual layout with deterministic glyph advances and no Minecraft client. */
 public final class RichTextRegression {
@@ -13,6 +14,7 @@ public final class RichTextRegression {
 	private RichTextRegression() {}
 
 	public static void verify() {
+		verifyLongSpans();
 		String han = Character.toString(0x94C1).repeat(7);
 		RichText body = RichText.of(List.of("[" + han + "](quest:iron)"));
 		RichText.Layout narrow = body.new Layout(27, METRICS);
@@ -41,6 +43,20 @@ public final class RichTextRegression {
 		require(QuestText.text("create:iron_sheet \\*raw\\* **open").getString().equals("create:iron_sheet *raw* **open"),
 			"identifier, escape and incomplete delimiter");
 		System.out.println("PASS: quest Markdown, styled wrapping, responsive hit boxes");
+	}
+
+	private static void verifyLongSpans() {
+		var narrow = new StringSplitter((c, style) -> c == 'x' ? 0 : c == 0x1D400 ? 3.25F : .5F);
+		String pair = Character.toString(0x1D400);
+		String text = ("x".repeat(63) + pair + "a".repeat(30)).repeat(18);
+		for (int from : new int[] {0, 1, 62, 63, 65, 96, 200, text.length()}) {
+			for (int room : new int[] {0, 1, 3, 4, 8, 64, 256, 1024}) {
+				int expected = from + narrow.plainIndexAtWidth(text.substring(from), room, Style.EMPTY);
+				require(RichText.Layout.fittingEnd(narrow, text, from, room, Style.EMPTY) == expected,
+					"long text fitting, surrogate pairs and zero-width glyphs");
+			}
+		}
+		require(layout("abc\r\ndef", 30).height() == 24, "CRLF must leave one four-pixel paragraph gap");
 	}
 
 	private static RichText.Layout layout(String source, int width) {
