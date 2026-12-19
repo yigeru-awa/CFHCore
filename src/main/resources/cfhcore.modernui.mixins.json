@@ -2,6 +2,7 @@
 	"required": false,
 	"minVersion": "0.8",
 	"package": "com.onehumanawa.cfhcore.compat.modernui.client.mixin",
+	"plugin": "com.onehumanawa.cfhcore.foundation.integration.OptionalTargetMixinPlugin",
 	"compatibilityLevel": "JAVA_21",
 	"client": ["ModernTooltipMixin"],
 	"injectors": {

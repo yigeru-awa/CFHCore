@@ -41,7 +41,11 @@ public final class SlateClient {
       if (!initialised) {
          initialised = true;
          Slate.init();
-         Theme.setActiveStyleResolver(() -> MenuSlots.styleFor(Minecraft.getInstance().screen));
+         // CFH: Data generation initializes themes before a client or screen exists.
+         Theme.setActiveStyleResolver(() -> {
+            Minecraft client = Minecraft.getInstance();
+            return MenuSlots.styleFor(client == null ? null : client.screen);
+         });
          Theme.onChange(EarlyWindowProps::write);
          MenuSlots.onChange(EarlyWindowProps::write);
          Theme.reload();

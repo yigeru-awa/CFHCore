@@ -1,8 +1,9 @@
-package com.onehumanawa.cfhcore.foundation.ctm.mixin;
+package com.onehumanawa.cfhcore.compat.sodium.client.mixin;
 
 import javax.annotation.Nullable;
 
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -15,26 +16,15 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import com.onehumanawa.cfhcore.foundation.ctm.CTMRenderState;
 
-import net.caffeinemc.mods.sodium.client.render.frapi.render.AbstractBlockRenderContext;
 import net.caffeinemc.mods.sodium.client.world.LevelSlice;
 
+// CFH: Sodium builds terrain without invoking the vanilla tessellator. Keep its types in the optional hook.
 /**
- * The sodium counterpart of {@link ModelBlockRendererMixin}: sodium's terrain meshing
- * pipeline never touches {@code ModelBlockRenderer}, so the render state has to be
- * pushed here instead.
- * <p>
- * The hook sits on {@link AbstractBlockRenderContext#bufferDefaultModel}, the single
- * place sodium asks a vanilla-style baked model for its quads — every terrain block
- * goes through it. The context object itself carries everything needed at that point:
- * {@link #slice} implements {@code BlockAndTintGetter} under world coordinates and
- * {@link #pos} is the block being rendered. Blocks just outside the slice are not part
- * of it, so connections towards the slice border read as open there.
- * <p>
- * (Hooking {@code pipeline.BlockRenderer#renderModel} instead would avoid the
- * non-terrain callers, but {@code slice} and {@code pos} are declared on this class, so
- * shadowing from a mixin bound to the subclass is not possible.)
+ * Supply a CTM frame while Sodium collects vanilla-style quads for a terrain block.
+ * The slice exposes world coordinates and treats neighbors outside its boundary as open.
  */
-@Mixin(AbstractBlockRenderContext.class)
+@Pseudo
+@Mixin(targets = "net.caffeinemc.mods.sodium.client.render.frapi.render.AbstractBlockRenderContext", remap = false)
 public abstract class SodiumBlockRendererMixin {
 
 	@Shadow
