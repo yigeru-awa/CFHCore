@@ -26,10 +26,10 @@ public final class QuestSearch {
             for (BookIndex.Entry e : index.all()) {
                Quest q = e.quest();
                StringBuilder rest = new StringBuilder();
-               rest.append(q.subtitle).append(' ');
+				appendText(rest, q.subtitle);
 
                for (String line : q.description) {
-                  rest.append(line).append(' ');
+					appendText(rest, line);
                }
 
                for (String tag : q.tags) {
@@ -54,6 +54,15 @@ public final class QuestSearch {
          }
       }
    }
+
+	// CFH: Match the visible phrase across markup while retaining searchable link destinations.
+	private static void appendText(StringBuilder index, String source) {
+		index.append(source).append(' ');
+		String visible = QuestText.text(source).getString();
+		if (!visible.equals(source)) {
+			index.append(visible).append(' ');
+		}
+	}
 
    public static List<QuestSearch.Hit> find(String query, int limit) {
       List<QuestSearch.Hit> out = new ArrayList<>();

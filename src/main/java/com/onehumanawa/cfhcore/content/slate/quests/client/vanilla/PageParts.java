@@ -199,8 +199,8 @@ final class PageParts {
    static final class RewardRow extends PageParts.Still {
       private final QuestIcons.Drawable icon;
       private final List<FormattedCharSequence> label;
-      @Nullable
-      private final Component note;
+      // CFH: Notes share the available text column and can also wrap.
+      private final List<FormattedCharSequence> note;
       private final boolean claimed;
       private final boolean waiting;
       private final int reserve;
@@ -220,15 +220,16 @@ final class PageParts {
       ) {
          super(w, 22, words);
          this.icon = icon;
-         this.note = note;
          this.claimed = claimed;
          this.waiting = waiting;
          this.reserve = reserve;
          this.indent = indent;
          this.tip = tip;
-         List<FormattedCharSequence> lines = SlateDraw.font().split(words, Math.max(40, w - indent - 24 - reserve - (claimed ? 12 : 0)));
-         this.label = lines.size() > 2 ? lines.subList(0, 2) : lines;
-         this.setHeight(Math.max(22, (this.label.size() + (note == null ? 0 : 1)) * 10 + 4));
+         // CFH: Reserve space for claim controls, then measure the entire reward.
+         int available = Math.max(1, w - indent - 24 - reserve - (claimed ? 12 : 0));
+         this.label = SlateDraw.font().split(words, available);
+         this.note = note == null ? List.of() : SlateDraw.font().split(note, available);
+         this.setHeight(Math.max(22, (this.label.size() + this.note.size()) * 10 + 4));
       }
 
       @Override
@@ -258,7 +259,7 @@ final class PageParts {
                );
             }
 
-            int lines = this.label.size() + (this.note == null ? 0 : 1);
+            int lines = this.label.size() + this.note.size();
             int ty = y + (lines == 1 ? 7 : 2);
 
             for (FormattedCharSequence line : this.label) {
@@ -266,8 +267,10 @@ final class PageParts {
                ty += 10;
             }
 
-            if (this.note != null) {
-               PageParts.text(g, SlateDraw.truncate(this.note, w - 24), x + 24, ty, PageParts.Ink.DIM.color(), a);
+            // CFH: Render every line included in the row height.
+            for (FormattedCharSequence line : this.note) {
+               PageParts.text(g, line, x + 24, ty, PageParts.Ink.DIM.color(), a);
+               ty += 10;
             }
 
             if (this.claimed) {
@@ -328,7 +331,9 @@ final class PageParts {
    static final class TaskRow extends PageParts.Still {
       private final QuestIcons.Drawable icon;
       private final List<FormattedCharSequence> label;
-      private final String count;
+      // CFH: Long progress counts fit underneath the label on narrow pages.
+      private final List<FormattedCharSequence> count;
+      private final boolean countBelow;
       private final boolean done;
       private final boolean locked;
       private final boolean bar;
@@ -352,19 +357,22 @@ final class PageParts {
       ) {
          super(w, 22, words);
          this.icon = icon;
-         this.count = count;
          this.done = done;
          this.locked = locked;
          this.bar = bar;
          this.reserve = reserve;
          this.tip = tip;
+         // CFH: Keep normal counts beside the label, but never sacrifice its last lines.
+         int available = Math.max(1, w - 24 - reserve);
          int countW = count.isEmpty() ? 0 : SlateDraw.width(count) + 6;
-         List<FormattedCharSequence> lines = SlateDraw.font().split(words, Math.max(40, w - 24 - reserve - countW));
-         this.label = lines.size() > 2 ? lines.subList(0, 2) : lines;
+         this.countBelow = !count.isEmpty() && available - countW < 40;
+         this.count = count.isEmpty() ? List.of() : SlateDraw.font().split(Component.literal(count), available);
+         this.label = SlateDraw.font().split(words, this.countBelow ? available : available - countW);
          this.fill.snap(from);
          this.fill.set(fraction);
          this.movedAtMs = fraction > from + 0.001F ? Clock.nowMs() : 0L;
-         this.setHeight(Math.max(22, this.label.size() * 10 + (bar ? 10 : 2)));
+         int lines = this.label.size() + (this.countBelow ? this.count.size() : 0);
+         this.setHeight(Math.max(22, lines * 10 + (bar ? 10 : 2)));
       }
 
       @Override
@@ -390,22 +398,21 @@ final class PageParts {
             long since = this.movedAtMs == 0L ? 9999L : Clock.nowMs() - this.movedAtMs;
             float flash = since < 700L && t.motion() > 0.0F ? 1.0F - (float)since / 700.0F : 0.0F;
             int ink = Colors.lerp((this.done ? PageParts.Ink.GOOD : (this.locked ? PageParts.Ink.DIM : PageParts.Ink.TEXT)).color(), -1, flash * 0.6F);
-            int ty = y + (!this.bar && this.label.size() <= 1 ? 7 : 2);
+            // CFH: Draw stacked counts before positioning the progress bar.
+            int top = y + (!this.bar && !this.countBelow && this.label.size() <= 1 ? 7 : 2);
+            int ty = top;
 
             for (FormattedCharSequence line : this.label) {
                PageParts.text(g, line, x + 24, ty, ink, a);
                ty += 10;
             }
 
-            if (!this.count.isEmpty()) {
-               PageParts.text(
-                  g,
-                  Component.literal(this.count).getVisualOrderText(),
-                  x + w - SlateDraw.width(this.count),
-                  y + (!this.bar && this.label.size() <= 1 ? 7 : 2),
-                  (this.done ? PageParts.Ink.GOOD : PageParts.Ink.MUTED).color(),
-                  a
-               );
+            for (FormattedCharSequence line : this.count) {
+               int inkCount = (this.done ? PageParts.Ink.GOOD : PageParts.Ink.MUTED).color();
+               PageParts.text(g, line, x + w - SlateDraw.font().width(line), this.countBelow ? ty : top, inkCount, a);
+               if (this.countBelow) {
+                  ty += 10;
+               }
             }
 
             if (this.bar) {
@@ -423,15 +430,15 @@ final class PageParts {
       private final List<FormattedCharSequence> lines;
       private final PageParts.Ink ink;
 
-      Words(int w, Component words, PageParts.Ink ink, int maxLines) {
+      // CFH: These rows live in a scroll panel. Preserve all styled lines without truncation.
+      Words(int w, Component words, PageParts.Ink ink) {
+         this(w, words, ink, SlateDraw.font().split(words, Math.max(1, w)));
+      }
+
+      Words(int w, Component words, PageParts.Ink ink, List<FormattedCharSequence> lines) {
          super(w, 9, words);
          this.ink = ink;
-         List<FormattedCharSequence> all = SlateDraw.font().split(words, Math.max(30, w));
-         this.lines = new ArrayList<>(all.size() > maxLines ? all.subList(0, maxLines) : all);
-         if (all.size() > maxLines && maxLines > 0) {
-            this.lines.set(maxLines - 1, SlateDraw.truncate(words, Math.max(30, w)));
-         }
-
+         this.lines = lines;
          this.setHeight(Math.max(1, this.lines.size()) * 9);
       }
 

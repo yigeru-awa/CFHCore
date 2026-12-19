@@ -47,6 +47,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
@@ -74,7 +75,8 @@ final class QuestPage extends AbstractContainerWidget implements RichText.Host {
    @Nullable
    private BookIndex.Entry entry;
    private Rules.Status status = Rules.Status.LOCKED;
-   private Component title = Component.empty();
+   // CFH: Keep up to two styled lines in the fixed title bar.
+   private List<FormattedCharSequence> titleLines = List.of();
    private int accent;
    private boolean secret;
    @Nullable
@@ -232,7 +234,6 @@ final class QuestPage extends AbstractContainerWidget implements RichText.Host {
 
          this.progress.set(this.status.done() ? 1.0F : (this.status == Rules.Status.LOCKED ? 0.0F : QuestsState.fraction(k)));
          this.secret = this.status == Rules.Status.LOCKED && q.visibility == Quest.Visibility.SECRET;
-         this.title = this.secret ? QuestText.secret() : QuestText.title(e);
          boolean game = AdvancementChapters.is(e.chapter());
          boolean pinned = QuestsState.pinned(k);
          Font font = SlateDraw.font();
@@ -305,16 +306,19 @@ final class QuestPage extends AbstractContainerWidget implements RichText.Host {
          this.body.setWidth(this.aw - 6 - 3);
          this.body.setHeight(Math.max(20, this.ah - 26 - 4 - this.footHeight() - 3));
          int w = this.body.innerWidth() - 2;
-         int y = 1;
+         // CFH: Let the scroll panel measure every wrapped row, including title overflow.
+         int y = this.layoutTitle(this.secret ? QuestText.secret() : QuestText.title(e));
          if (this.secret) {
-            y = this.add(new PageParts.Words(w, Component.translatable("slate_quests.card.secret"), PageParts.Ink.MUTED, 4), 0, y) + 6;
+				Component secret = Component.translatable("slate_quests.card.secret");
+				y = this.add(new PageParts.Words(w, secret, PageParts.Ink.MUTED), 0, y) + 6;
             y = this.links(e, w, y);
             this.finish(y, keep, entrance);
          } else {
             String told = game ? AdvancementChapters.description(k) : "";
             Component about = !told.isEmpty() ? Component.literal(told) : (q.subtitle.isBlank() ? null : QuestText.text(q.subtitle));
             if (about != null) {
-               y = this.add(new PageParts.Words(w, about, q.frame == Quest.Frame.CHALLENGE ? PageParts.Ink.SAID_CHALLENGE : PageParts.Ink.SAID, 8), 0, y) + 3;
+               PageParts.Ink ink = q.frame == Quest.Frame.CHALLENGE ? PageParts.Ink.SAID_CHALLENGE : PageParts.Ink.SAID;
+               y = this.add(new PageParts.Words(w, about, ink), 0, y) + 3;
             }
 
             Component standing = this.standing(e, q, state);
@@ -328,20 +332,21 @@ final class QuestPage extends AbstractContainerWidget implements RichText.Host {
                            this.status == Rules.Status.CLAIMABLE
                               ? PageParts.Ink.GOLD
                               : (this.status == Rules.Status.LOCKED ? PageParts.Ink.DIM : PageParts.Ink.TEXT)
-                        ),
-                     3
+                        )
                   ),
                   0,
                   y
                )
                + 5;
             if (q.hideDetails && this.status == Rules.Status.LOCKED && !QuestsState.canEdit()) {
-               y = this.add(new PageParts.Words(w, Component.translatable("slate_quests.sheet.details_hidden"), PageParts.Ink.DIM, 3), 0, y) + 6;
+					Component hidden = Component.translatable("slate_quests.sheet.details_hidden");
+					y = this.add(new PageParts.Words(w, hidden, PageParts.Ink.DIM), 0, y) + 6;
                y = this.links(e, w, y);
                this.finish(y, keep, entrance);
             } else {
                if (!q.description.isEmpty() && told.isEmpty() && q.hideText && !this.status.done() && !QuestsState.canEdit()) {
-                  y = this.add(new PageParts.Words(w, Component.translatable("slate_quests.sheet.text_hidden"), PageParts.Ink.DIM, 3), 0, y) + 6;
+						Component hidden = Component.translatable("slate_quests.sheet.text_hidden");
+						y = this.add(new PageParts.Words(w, hidden, PageParts.Ink.DIM), 0, y) + 6;
                } else if (!q.description.isEmpty() && told.isEmpty()) {
                   RichText text = RichText.of(q.description);
                   if (!text.isEmpty()) {
@@ -368,8 +373,7 @@ final class QuestPage extends AbstractContainerWidget implements RichText.Host {
                         new PageParts.Words(
                            w,
                            Component.translatable("slate_quests.vanilla.page.tree", new Object[]{QuestText.title(sub), stat.done(), stat.total()}),
-                           PageParts.Ink.MUTED,
-                           2
+                           PageParts.Ink.MUTED
                         ),
                         0,
                         y
@@ -590,19 +594,20 @@ final class QuestPage extends AbstractContainerWidget implements RichText.Host {
 
          this.progress.set(isOpen ? own.fraction() : 0.0F);
          this.secret = false;
-         this.title = QuestText.title(c);
          this.headIcon = QuestIcons.of(c.icon);
          this.headFrame = Quest.Frame.TASK;
          this.body.setWidth(this.aw - 6 - 3);
          this.body.setHeight(Math.max(20, this.ah - 26 - 4 - 3));
          int w = this.body.innerWidth() - 2;
-         int y = 1;
+         // CFH: Use the same uncapped layout for chapters as for individual quests.
+         int y = this.layoutTitle(QuestText.title(c));
          if (!c.subtitle.isBlank()) {
-            y = this.add(new PageParts.Words(w, QuestText.text(c.subtitle), PageParts.Ink.SAID, 4), 0, y) + 3;
+            y = this.add(new PageParts.Words(w, QuestText.text(c.subtitle), PageParts.Ink.SAID), 0, y) + 3;
          }
 
          if (!isOpen) {
-            y = this.add(new PageParts.Words(w, Component.translatable("slate_quests.rail.locked"), PageParts.Ink.GOLD, 3), 0, y) + 4;
+				Component locked = Component.translatable("slate_quests.rail.locked");
+				y = this.add(new PageParts.Words(w, locked, PageParts.Ink.GOLD), 0, y) + 4;
             List<String> opens = new ArrayList<>(BookStats.needs(c));
             if (!opens.isEmpty()) {
                y = this.chips(opens, w, y) + 6;
@@ -615,10 +620,9 @@ final class QuestPage extends AbstractContainerWidget implements RichText.Host {
                   .append(Component.translatable(waiting == 1 ? "slate_quests.rail.waiting.one" : "slate_quests.rail.waiting", new Object[]{waiting}));
             }
 
-            y = this.add(
-                  new PageParts.Words(w, standing, waiting > 0 ? PageParts.Ink.GOLD : (own.complete() ? PageParts.Ink.GOOD : PageParts.Ink.MUTED), 3), 0, y
-               )
-               + 5;
+				PageParts.Ink ink = waiting > 0 ? PageParts.Ink.GOLD
+					: (own.complete() ? PageParts.Ink.GOOD : PageParts.Ink.MUTED);
+				y = this.add(new PageParts.Words(w, standing, ink), 0, y) + 5;
          }
 
          RichText text = RichText.of(c.description);
@@ -921,6 +925,20 @@ final class QuestPage extends AbstractContainerWidget implements RichText.Host {
       }
    }
 
+   // CFH: The title bar is a fixed sprite. Continue long headings in the scrollable body.
+   private int layoutTitle(Component title) {
+      Component heading = Theme.current().isVanilla() ? title : Fonts.heading(title);
+      int width = Math.max(1, this.aw - 33 - 23);
+      List<FormattedCharSequence> lines = SlateDraw.font().split(heading, width);
+      this.titleLines = lines.subList(0, Math.min(2, lines.size()));
+      if (lines.size() <= 2) {
+         return 1;
+      }
+
+      PageParts.Words rest = new PageParts.Words(width, heading, PageParts.Ink.TEXT, lines.subList(2, lines.size()));
+      return this.add(rest, 33 - PAD, 1) + 4;
+   }
+
    private void head(GuiGraphics g, int x, boolean van) {
       QuestIcons.Drawable icon = this.headIcon;
       if (icon != null) {
@@ -934,10 +952,14 @@ final class QuestPage extends AbstractContainerWidget implements RichText.Host {
             icon.draw(g, (float)(x + 17), (float)(this.ay + 13), 16.0F, van ? -13949406 : t.palette().text());
          }
 
-         Component name = (Component)(van ? this.title : Fonts.heading(this.title));
+         // CFH: Center the measured lines between the icon and the close button.
          g.pose().pushPose();
          g.pose().translate(0.0F, 0.0F, 200.0F);
-         SlateDraw.drawScrollingText(g, name, x + 33, this.ay + 9, this.aw - 33 - 23, Colors.withAlpha(van ? 16777215 : t.palette().text(), 255), true);
+         int ty = this.ay + (this.titleLines.size() > 1 ? 4 : 9);
+         for (FormattedCharSequence line : this.titleLines) {
+            g.drawString(SlateDraw.font(), line, x + 33, ty, van ? -1 : t.palette().text(), true);
+            ty += 9;
+         }
          g.pose().popPose();
       }
    }

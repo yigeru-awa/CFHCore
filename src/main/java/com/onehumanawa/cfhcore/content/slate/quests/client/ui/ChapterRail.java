@@ -278,7 +278,8 @@ public final class ChapterRail extends SlateWidget {
                for (int i = 0; i < c.description.size() && i < 2; i++) {
                   String line = c.description.get(i);
                   if (!line.isBlank()) {
-                     out.add(Component.literal(line.length() > 160 ? line.substring(0, 157) + "…" : line).withStyle(s -> s.withColor(10592151)));
+						// CFH: Let SlateTooltips wrap styled text without cutting through a delimiter.
+						out.add(QuestText.text(line).withStyle(s -> s.withColor(10592151)));
                   }
                }
 

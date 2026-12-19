@@ -5,12 +5,14 @@ import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
 import com.google.gson.JsonParser;
+import com.onehumanawa.cfhcore.content.slate.quests.client.text.RichTextRegression;
 import com.onehumanawa.cfhcore.content.slate.quests.model.BookJson;
 import com.onehumanawa.cfhcore.content.slate.quests.model.Ids;
 import com.onehumanawa.cfhcore.content.slate.quests.model.Task;
 
 public final class SlateRegression {
 	public static void main(String[] args) throws Exception {
+		RichTextRegression.verify();
 		Path root = Files.createTempDirectory(Files.createDirectories(Path.of(args[0])), "campaign-");
 		Path book = root.resolve("config/slate/quests");
 		Path world = root.resolve("world");

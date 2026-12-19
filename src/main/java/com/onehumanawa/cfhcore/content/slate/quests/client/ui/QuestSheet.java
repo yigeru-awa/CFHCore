@@ -12,6 +12,7 @@ import com.onehumanawa.cfhcore.content.slate.core.theme.Palette;
 import com.onehumanawa.cfhcore.content.slate.core.theme.Theme;
 import com.onehumanawa.cfhcore.content.slate.core.widget.SlateButton;
 import com.onehumanawa.cfhcore.content.slate.core.widget.SlateIconButton;
+import com.onehumanawa.cfhcore.content.slate.core.widget.SlateLabel;
 import com.onehumanawa.cfhcore.content.slate.core.widget.SlateScrollPanel;
 import com.onehumanawa.cfhcore.content.slate.core.widget.SlateButton.Variant;
 import com.onehumanawa.cfhcore.content.slate.core.widget.popup.Popups;
@@ -52,6 +53,7 @@ import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
@@ -78,8 +80,12 @@ public final class QuestSheet extends AbstractContainerWidget implements RichTex
    @Nullable
    private BookIndex.Entry entry;
    private Rules.Status status = Rules.Status.LOCKED;
-   private Component title = Component.empty();
-   private Component subtitle = Component.empty();
+   // CFH: Measure styled text once per rebuild, before positioning the scroll panel.
+   private static final int TEXT_X = 50;
+   private static final int LINE = 11;
+   private int headHeight = HEAD;
+   private List<FormattedCharSequence> titleLines = List.of();
+   private List<FormattedCharSequence> subtitleLines = List.of();
    private Component standing = Component.empty();
    private long restingUntil;
    private long restingSecond = -1L;
@@ -116,7 +122,6 @@ public final class QuestSheet extends AbstractContainerWidget implements RichTex
       this.setWidth(this.aw);
       this.setHeight(this.ah);
       this.body.setWidth(this.aw - 8 - 3);
-      this.body.setHeight(this.ah - 52 - 4);
       if (this.key != null) {
          this.build(false);
       }
@@ -211,8 +216,6 @@ public final class QuestSheet extends AbstractContainerWidget implements RichTex
          Palette p = t.palette();
          boolean van = t.isVanilla();
          boolean secret = this.status == Rules.Status.LOCKED && q.visibility == Quest.Visibility.SECRET;
-         this.title = secret ? QuestText.secret() : QuestText.title(e);
-         this.subtitle = secret ? Component.empty() : QuestText.text(q.subtitle);
          this.standing = QuestText.status(this.status);
          this.restingUntil = q.repeatable && state.readyAt > System.currentTimeMillis() ? state.readyAt : 0L;
          this.restingSecond = -1L;
@@ -221,7 +224,9 @@ public final class QuestSheet extends AbstractContainerWidget implements RichTex
          this.pin.tip(Component.translatable(pinned ? "slate_quests.unpin" : "slate_quests.pin"));
          this.pin.visible = !secret && (pinned || !this.status.done());
          int w = this.body.innerWidth() - 2;
-         int y = 2;
+         // CFH: Reserve space for the actual wrapped header and visible controls.
+         int y = this.layoutHeader(secret ? QuestText.secret() : QuestText.title(e),
+            secret ? Component.empty() : QuestText.text(q.subtitle), w);
          if (secret) {
             y = this.add(new SheetParts.Fact(w, Icon.LOCK, null, 0, () -> Component.translatable("slate_quests.card.secret")), 0, y) + 6;
             y = this.links(e, w, y);
@@ -636,6 +641,32 @@ public final class QuestSheet extends AbstractContainerWidget implements RichTex
       return y;
    }
 
+   // CFH: Move oversized subtitles or titles into the scrollable area so actions remain reachable.
+   private int layoutHeader(Component title, Component subtitle, int bodyWidth) {
+      Font font = SlateDraw.font();
+      int room = this.aw - TEXT_X;
+      this.titleLines = font.split(Fonts.heading(title), Math.max(1, room - (this.pin.visible ? 44 : 26)));
+      this.subtitleLines = subtitle.getString().isBlank() ? List.of() : font.split(subtitle, Math.max(1, room - PAD));
+      int maxLines = 2 + (Math.max(HEAD, this.ah / 2) - HEAD) / LINE;
+      int y = 2;
+      if (this.titleLines.size() + this.subtitleLines.size() > maxLines) {
+         if (this.titleLines.size() > maxLines) {
+            y = this.add(new SlateLabel(0, 0, bodyWidth, title).style(SlateLabel.Style.TITLE).wrap(true), 0, y) + 3;
+            this.titleLines = List.of();
+         }
+
+         if (!this.subtitleLines.isEmpty()) {
+            y = this.add(new SlateLabel(0, 0, bodyWidth, subtitle).style(SlateLabel.Style.MUTED).wrap(true), 0, y) + 5;
+            this.subtitleLines = List.of();
+         }
+      }
+
+      int lines = this.titleLines.size() + this.subtitleLines.size();
+      this.headHeight = HEAD + Math.max(0, lines - 2) * LINE;
+      this.body.setHeight(Math.max(1, this.ah - this.headHeight - 4));
+      return y;
+   }
+
    private int add(AbstractWidget widget, int x, int y) {
       this.body.add(widget, x, y);
       return y + widget.getHeight();
@@ -743,7 +774,7 @@ public final class QuestSheet extends AbstractContainerWidget implements RichTex
       int x = this.slideX();
       this.setX(x);
       this.body.setX(x + 8);
-      this.body.setY(this.ay + 52);
+      this.body.setY(this.ay + this.headHeight);
       this.close.setX(x + this.aw - 21);
       this.close.setY(this.ay + 5);
       this.pin.setX(x + this.aw - 39);
@@ -800,14 +831,20 @@ public final class QuestSheet extends AbstractContainerWidget implements RichTex
          Palette p = Theme.current().palette();
          Font font = SlateDraw.font();
          float a = Mth.clamp(this.swap.get(), 0.0F, 1.0F);
-         UiBits.medallion(g, e, this.status, this.accent, x + 27, y + 26, 1.36F, a);
-         int tx = x + 50;
-         int tw = w - 50 - 44;
-         SlateDraw.drawScrollingText(g, Fonts.heading(this.title), tx, y + 9, tw, Colors.scaleAlpha(van ? -1 : p.text(), Math.max(0.03F, a)), van);
-         int ty = y + 21;
-         if (!this.subtitle.getString().isEmpty()) {
-            SlateDraw.drawScrollingText(g, this.subtitle, tx, ty, w - 50 - 8, Colors.scaleAlpha(van ? -6250336 : p.textMuted(), Math.max(0.03F, a)), van);
-            ty += 11;
+         // CFH: Draw the measured lines, keeping the status and progress below them.
+         UiBits.medallion(g, e, this.status, this.accent, x + 27, y + this.headHeight / 2, 1.36F, a);
+         int tx = x + TEXT_X;
+         int ty = y + 9;
+         for (FormattedCharSequence line : this.titleLines) {
+            g.drawString(font, line, tx, ty, Colors.scaleAlpha(van ? -1 : p.text(), Math.max(0.03F, a)), van);
+            ty += LINE;
+         }
+
+         ty = this.titleLines.isEmpty() && this.subtitleLines.isEmpty() ? y + 21 : ty + 1;
+         for (FormattedCharSequence line : this.subtitleLines) {
+            g.drawString(font, line, tx, ty,
+               Colors.scaleAlpha(van ? -6250336 : p.textMuted(), Math.max(0.03F, a)), van);
+            ty += LINE;
          }
 
          int sc = UiBits.statusColor(this.status, this.accent);
@@ -825,7 +862,7 @@ public final class QuestSheet extends AbstractContainerWidget implements RichTex
 
          g.fill(tx, ty + 2, tx + 4, ty + 6, Colors.scaleAlpha(sc, a));
          g.drawString(font, SlateDraw.truncate(stands, w - 50 - 8 - 8), tx + 8, ty, Colors.scaleAlpha(sc, Math.max(0.03F, a)), van);
-         int ly = y + 52 - 5;
+         int ly = y + this.headHeight - 5;
          g.fill(x + 8, ly, x + w - 8, ly + 1, van ? -13158601 : p.border());
          float frac = this.progress.get();
          if (frac > 0.0F) {

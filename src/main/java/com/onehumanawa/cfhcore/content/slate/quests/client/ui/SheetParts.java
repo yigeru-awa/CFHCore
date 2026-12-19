@@ -114,7 +114,6 @@ final class SheetParts {
    }
 
    static final class Fact extends SheetParts.Still {
-      private static final int MAX_LINES = 3;
       @Nullable
       private final Icon icon;
       @Nullable
@@ -134,7 +133,8 @@ final class SheetParts {
          this.color = color;
          this.active = false;
          this.textX = face == null && icon == null ? 0 : 12;
-         this.lay(words.get(), 3);
+         // CFH: Allocate all lines initially. Only live countdown updates reuse the allocated height.
+         this.lay(words.get(), Integer.MAX_VALUE);
          this.maxLines = Math.max(1, this.lines.size());
          this.setHeight(this.lines.size() * 10 + 2);
       }
@@ -256,8 +256,9 @@ final class SheetParts {
    static final class RewardRow extends SheetParts.Still {
       private final QuestIcons.Drawable icon;
       private final List<FormattedCharSequence> label;
-      @Nullable
-      private final Component note;
+      // CFH: Notes wrap with the label and share its column.
+      private final List<FormattedCharSequence> note;
+      private final boolean belowControls;
       private final boolean claimed;
       private final boolean waiting;
       private final int reserve;
@@ -275,14 +276,18 @@ final class SheetParts {
       ) {
          super(w, 22, words);
          this.icon = icon;
-         this.note = note;
          this.claimed = claimed;
          this.waiting = waiting;
          this.reserve = reserve;
          this.tip = tip;
-         List<FormattedCharSequence> lines = SlateDraw.font().split(words, Math.max(40, w - 24 - reserve - (claimed ? 12 : 0)));
-         this.label = lines.size() > 2 ? lines.subList(0, 2) : lines;
-         this.setHeight(Math.max(22, (this.label.size() + (note == null ? 0 : 1)) * 10 + 4));
+         // CFH: On narrow panels a full-width label fits below the icon and claim button.
+         int room = w - 24 - reserve - (claimed ? 12 : 0);
+         this.belowControls = room < 40;
+         int width = this.belowControls ? w : room;
+         this.label = SlateDraw.font().split(words, width);
+         this.note = note == null ? List.of() : SlateDraw.font().split(note, width);
+         int textHeight = (this.label.size() + this.note.size()) * 10 + 4;
+         this.setHeight(Math.max(22, textHeight + (this.belowControls ? 20 : 0)));
       }
 
       protected void renderDark(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
@@ -322,15 +327,18 @@ final class SheetParts {
             }
 
             int text = this.claimed ? (van ? -6250336 : p.textDim()) : (van ? -1 : p.text());
-            int ty = y + (this.label.size() + (this.note == null ? 0 : 1) == 1 ? 6 : 2);
+            // CFH: Keep the entire reward label and its note above the next row.
+            int tx = this.belowControls ? x : x + 24;
+            int ty = y + (this.belowControls ? 22 : (this.label.size() + this.note.size() == 1 ? 6 : 2));
 
             for (FormattedCharSequence line : this.label) {
-               g.drawString(font, line, x + 24, ty, Colors.scaleAlpha(text, a), van);
+               g.drawString(font, line, tx, ty, Colors.scaleAlpha(text, a), van);
                ty += 10;
             }
 
-            if (this.note != null) {
-               g.drawString(font, SlateDraw.truncate(this.note, w - 24), x + 24, ty, Colors.scaleAlpha(van ? -8355712 : p.textDim(), a), van);
+            for (FormattedCharSequence line : this.note) {
+               g.drawString(font, line, tx, ty, Colors.scaleAlpha(van ? -8355712 : p.textDim(), a), van);
+               ty += 10;
             }
 
             if (this.claimed) {
@@ -341,7 +349,7 @@ final class SheetParts {
                Icons.draw(g, Icon.CHECK, x + w - 9, y + 7, 8, Colors.scaleAlpha(van ? -11141291 : p.success(), a));
             }
 
-            if (this.over(g, mouseX, mouseY) && mouseX < x + w) {
+            if (this.over(g, mouseX, mouseY) && (mouseX < x + w || this.belowControls && mouseY >= y + 20)) {
                List<Component> lines = this.tip.get();
                if (!lines.isEmpty()) {
                   SlateTooltips.request(lines, this);
@@ -441,7 +449,10 @@ final class SheetParts {
    static final class TaskRow extends SheetParts.Still {
       private final QuestIcons.Drawable icon;
       private final List<FormattedCharSequence> label;
-      private final String count;
+      // CFH: Keep the count inline only if it leaves space for a readable label.
+      private final List<FormattedCharSequence> count;
+      private final boolean countBelow;
+      private final boolean belowControls;
       private final boolean done;
       private final boolean locked;
       private final int reserve;
@@ -463,18 +474,23 @@ final class SheetParts {
       ) {
          super(w, 22, words);
          this.icon = icon;
-         this.count = count;
          this.done = done;
          this.locked = locked;
          this.reserve = reserve;
          this.tip = tip;
-         int countW = (count.isEmpty() ? 0 : SlateDraw.width(count) + 6) + (done ? 11 : 0);
-         List<FormattedCharSequence> lines = SlateDraw.font().split(words, Math.max(40, w - 24 - reserve - countW));
-         this.label = lines.size() > 2 ? lines.subList(0, 2) : lines;
+         // CFH: Reserve room for controls and allow large counts to occupy their own lines.
+         int room = w - 24 - reserve - (done ? 11 : 0);
+         this.belowControls = room < 40;
+         int width = this.belowControls ? w : room;
+         int countW = count.isEmpty() ? 0 : SlateDraw.width(count) + 6;
+         this.countBelow = width - countW < 40;
+         this.label = SlateDraw.font().split(words, this.countBelow ? width : width - countW);
+         this.count = count.isEmpty() ? List.of() : SlateDraw.font().split(Component.literal(count), width);
          this.fill.snap(from);
          this.fill.set(fraction);
          this.movedAtMs = fraction > from + 0.001F ? Clock.nowMs() : 0L;
-         this.setHeight(Math.max(22, this.label.size() * 10 + 8));
+         int lines = this.label.size() + (this.countBelow ? this.count.size() : 0);
+         this.setHeight(Math.max(22, lines * 10 + 8 + (this.belowControls ? 20 : 0)));
       }
 
       protected void renderDark(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
@@ -501,10 +517,14 @@ final class SheetParts {
 
             int good = van ? -11141291 : p.success();
             int text = this.done ? good : (this.locked ? (van ? -6250336 : p.textDim()) : (van ? -1 : p.text()));
-            int ty = y + 2;
+            // CFH: Use the measured column for both the text and progress bar.
+            int tx = this.belowControls ? x : x + 24;
+            int right = x + (this.belowControls ? this.getWidth() : w);
+            int ty = y + (this.belowControls ? 22 : 2);
+            int countY = ty;
 
             for (FormattedCharSequence line : this.label) {
-               g.drawString(font, line, x + 24, ty, Colors.scaleAlpha(text, a), van);
+               g.drawString(font, line, tx, ty, Colors.scaleAlpha(text, a), van);
                ty += 10;
             }
 
@@ -512,27 +532,30 @@ final class SheetParts {
                Icons.draw(g, Icon.CHECK, x + w - 9, y + 2, 8, Colors.scaleAlpha(good, a));
             }
 
-            if (!this.count.isEmpty()) {
-               g.drawString(
-                  font,
-                  this.count,
-                  x + w - font.width(this.count) - (this.done ? 11 : 0),
-                  y + 2,
-                  Colors.scaleAlpha(this.done ? good : (van ? -6250336 : p.textMuted()), a),
-                  van
-               );
+            if (this.countBelow) {
+               countY = ty;
             }
+            int countRight = right - (this.done && !this.belowControls ? 11 : 0);
+            for (FormattedCharSequence line : this.count) {
+               g.drawString(font, line, countRight - font.width(line), countY,
+                  Colors.scaleAlpha(this.done ? good : (van ? -6250336 : p.textMuted()), a), van);
+               countY += 10;
+            }
+            ty = Math.max(ty, countY);
 
             float f = this.fill.get();
             long since = this.movedAtMs == 0L ? 9999L : Clock.nowMs() - this.movedAtMs;
             float flash = since < 700L && t.motion() > 0.0F ? 1.0F - (float)since / 700.0F : 0.0F;
             int lit = this.done ? good : (van ? -8399233 : t.accent());
-            UiBits.bar(g, x + 24, ty + 1, w - 24, 2, f, van ? -16777216 : p.surfaceActive(), Colors.lerp(lit, -1, flash * 0.7F), a);
+            UiBits.bar(g, tx, ty + 1, right - tx, 2, f, van ? -16777216 : p.surfaceActive(),
+               Colors.lerp(lit, -1, flash * 0.7F), a);
             if (flash > 0.0F) {
-               g.fill(x + 24, ty, x + 24 + Math.round((float)(w - 24) * f), ty + 4, Colors.scaleAlpha(Colors.withAlpha(lit, 80), a * flash));
+               g.fill(tx, ty, tx + Math.round((right - tx) * f), ty + 4,
+                  Colors.scaleAlpha(Colors.withAlpha(lit, 80), a * flash));
             }
 
-            if (!this.tip.isEmpty() && this.over(g, mouseX, mouseY) && mouseX < x + w) {
+            if (!this.tip.isEmpty() && this.over(g, mouseX, mouseY)
+               && (mouseX < x + w || this.belowControls && mouseY >= y + 20)) {
                SlateTooltips.request(this.tip, this);
             }
          }

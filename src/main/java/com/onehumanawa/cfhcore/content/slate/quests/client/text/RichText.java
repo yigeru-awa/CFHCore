@@ -9,17 +9,23 @@ import com.onehumanawa.cfhcore.content.slate.quests.client.view.ItemSpecs;
 import com.onehumanawa.cfhcore.content.slate.quests.logic.BookIndex;
 import java.io.DataInputStream;
 import java.io.InputStream;
+import java.text.BreakIterator;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -34,6 +40,12 @@ public final class RichText {
    private static final int RULE = 4;
    private static final int IMAGE = 5;
    private static final int GAP = 6;
+	// CFH: Additional Markdown blocks use the same runs and hit boxes as Slate paragraphs.
+	private static final int QUOTE = 7;
+	private static final int ORDERED = 8;
+	private static final int CODE = 9;
+	private static final Pattern NUMBERED = Pattern.compile("([0-9]{1,9}[.)])\\s+");
+	private static final Pattern HEADING_MARK = Pattern.compile("(#{1,6})\\s+");
    private static final int LINE = 10;
    private static final int ICON = 10;
    private static final int BULLET_INDENT = 9;
@@ -44,6 +56,33 @@ public final class RichText {
    private RichText() {
    }
 
+	// CFH: Titles, task labels and subtitles share the body parser, without resolving
+	// item/quest references that could recurse back into the title being rendered.
+	static boolean hasMarkup(String text) {
+		return text.indexOf('*') >= 0 || text.indexOf('`') >= 0 || text.contains("~~")
+			|| text.contains("](") || text.indexOf('\\') >= 0
+			|| text.indexOf('_') != text.lastIndexOf('_');
+	}
+
+	static MutableComponent inline(String text) {
+		List<Atom> atoms = new ArrayList<>();
+		Reader reader = new Reader(atoms, Style.EMPTY);
+		reader.label = true;
+		reader.read(text);
+		reader.word();
+		MutableComponent result = Component.empty();
+		for (Atom atom : atoms) {
+			Style style = atom.style;
+			if (atom.code) {
+				style = style.withColor(ChatFormatting.GOLD);
+			} else if (atom.url != null || atom.quest != null) {
+				style = style.withUnderlined(true);
+			}
+			result.append(Component.literal(atom.text).withStyle(style));
+		}
+		return result;
+	}
+
    public boolean isEmpty() {
       return this.blocks.isEmpty();
    }
@@ -53,13 +92,37 @@ public final class RichText {
       if (lines == null) {
          return text;
       } else {
-         for (String raw : lines) {
-            if (raw != null) {
-               for (String line : translate(raw).split("\n", -1)) {
-                  text.blocks.add(block(line));
-               }
-            }
-         }
+			// CFH: A fence may span several editor rows or one multiline translation.
+			String fence = null;
+			for (String raw : lines) {
+				if (raw == null) {
+					continue;
+				}
+				for (String line : (fence == null ? translate(raw) : raw).split("\\R", -1)) {
+					String trimmed = line.strip();
+					if (fence != null) {
+						if (trimmed.startsWith(fence) && trimmed.chars().allMatch(c -> c == trimmed.charAt(0))) {
+							fence = null;
+						} else {
+							Block code = new Block();
+							code.type = CODE;
+							Atom literal = new Atom();
+							literal.code = true;
+							literal.text = line.replace("\t", "    ");
+							code.atoms.add(literal);
+							text.blocks.add(code);
+						}
+					} else if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) {
+						int size = 3;
+						while (size < trimmed.length() && trimmed.charAt(size) == trimmed.charAt(0)) {
+							size++;
+						}
+						fence = trimmed.substring(0, size);
+					} else {
+						text.blocks.add(block(line));
+					}
+				}
+			}
 
          while (!text.blocks.isEmpty() && text.blocks.get(0).type == 6) {
             text.blocks.remove(0);
@@ -134,18 +197,28 @@ public final class RichText {
          }
 
          String rest = s;
-         if (s.startsWith("## ") || s.startsWith("### ")) {
-            b.type = 2;
-            rest = s.substring(s.indexOf(32) + 1);
-         } else if (s.startsWith("# ")) {
-            b.type = 1;
-            rest = s.substring(2);
-         } else if (s.startsWith("- ") || s.startsWith("* ") || s.startsWith("• ")) {
+			// CFH: Keep list markers outside the wrapping text column.
+			var heading = HEADING_MARK.matcher(s);
+			var number = NUMBERED.matcher(s);
+			if (heading.lookingAt()) {
+				b.type = heading.group(1).length() == 1 ? HEADING : SUBHEADING;
+				rest = s.substring(heading.end());
+			} else if (number.lookingAt()) {
+				b.type = ORDERED;
+				b.marker = number.group(1);
+				rest = s.substring(number.end());
+			} else if (s.startsWith(">")) {
+				b.type = QUOTE;
+				rest = s.substring(1);
+			} else if (s.startsWith("- ") || s.startsWith("* ") || s.startsWith("+ ") || s.startsWith("\u2022 ")) {
             b.type = 3;
             rest = s.substring(2);
          }
 
-         RichText.Reader r = new RichText.Reader(b.atoms, b.type != 1 && b.type != 2 ? Style.EMPTY : Theme.current().headingStyle());
+			// CFH: The pack uses the body font for headings, so emphasize them explicitly.
+			Style base = b.type == HEADING || b.type == SUBHEADING
+				? Theme.current().headingStyle().withBold(true) : Style.EMPTY;
+			RichText.Reader r = new RichText.Reader(b.atoms, base);
          r.read(rest.strip());
          r.word();
          return b;
@@ -181,7 +254,8 @@ public final class RichText {
    }
 
    public RichText.Layout layout(int width) {
-      return this.layouts.computeIfAbsent(Math.max(24, width), x$0 -> new Layout(x$0));
+		// CFH: Use the active font's styled advances for wrapping and hit testing.
+		return this.layouts.computeIfAbsent(Math.max(1, width), w -> new Layout(w, SlateDraw.font().getSplitter()));
    }
 
    private static final class Atom {
@@ -197,7 +271,6 @@ public final class RichText {
       String item;
       @Nullable
       ItemStack icon;
-      int width;
 
       boolean sameRun(RichText.Atom o) {
          return this.icon == null
@@ -212,6 +285,7 @@ public final class RichText {
 
    private static final class Block {
       int type = 0;
+		String marker = "";
       final List<RichText.Atom> atoms = new ArrayList<>();
       @Nullable
       ResourceLocation image;
@@ -232,10 +306,9 @@ public final class RichText {
       @Nullable
       private RichText.Run hovered;
 
-      // CFH: Restore the inner constructor from bytecode.
-      Layout(int width) {
+		// CFH: Keep the metrics injectable for headless layout checks.
+		Layout(int width, StringSplitter metrics) {
             this.width = width;
-            Font font = SlateDraw.font();
             int y = 0;
             block5: for (int bi = 0; bi < RichText.this.blocks.size(); ++bi) {
                 Block b = RichText.this.blocks.get(bi);
@@ -273,7 +346,28 @@ public final class RichText {
                             y += 3;
                         }
                         int lineH = b.type == 1 ? 13 : (b.type == 2 ? 12 : 10);
-                        indent = b.type == 3 ? 9 : 0;
+						// CFH: Continuation lines retain the marker or quote indentation.
+						indent = switch (b.type) {
+							case BULLET, QUOTE -> BULLET_INDENT;
+							case ORDERED -> (int)Math.ceil(metrics.stringWidth(b.marker + " "));
+							default -> 0;
+						};
+						if (b.type == ORDERED && indent + ICON > width) {
+							// A long ordinal may consume the whole column in a narrow preview.
+							Block marker = new Block();
+							Atom label = new Atom();
+							label.text = b.marker;
+							marker.atoms.add(label);
+							y = this.wrap(metrics, marker, 0, y, LINE);
+							indent = 0;
+						} else if (b.type == ORDERED) {
+							Run number = new Run();
+							number.text = Component.literal(b.marker).getVisualOrderText();
+							number.w = indent;
+							number.y = y;
+							number.h = LINE;
+							this.runs.add(number);
+						}
                         if (b.type == 3) {
                             Run dot = new Run();
                             dot.bullet = true;
@@ -283,87 +377,123 @@ public final class RichText {
                             dot.h = 3;
                             this.runs.add(dot);
                         }
-                        y = this.wrap(font, b, indent, y, lineH);
-                        y += b.type == 1 ? 3 : 4;
+						int top = y;
+						y = this.wrap(metrics, b, indent, y, lineH);
+						if (b.type == QUOTE) {
+							Run bar = new Run();
+							bar.bullet = true;
+							bar.x = 2;
+							bar.y = top;
+							bar.w = 2;
+							bar.h = y - top;
+							this.runs.add(bar);
+						}
+						y += b.type == HEADING ? 3 : b.type == CODE ? 1 : 4;
                     }
                 }
             }
-            this.height = Math.max(0, y - 4);
+			this.height = Math.max(0, y - (blocks.isEmpty() ? 0 : switch (blocks.getLast().type) {
+				case CODE -> 1;
+				case HEADING -> 3;
+				default -> 4;
+			}));
         }
 
-        private int wrap(Font font, RichText.Block b, int indent, int top, int lineH) {
-         int y = top;
-         int x = indent;
-         RichText.Run run = null;
-         RichText.Atom last = null;
-         StringBuilder text = null;
+		// CFH: Wrap a styled span at Unicode line boundaries, falling back to a complete
+		// grapheme for long identifiers. Each visual line gets its own clickable run.
+		private int wrap(StringSplitter metrics, Block block, int indent, int top, int lineH) {
+			int x = indent;
+			int y = top;
+			for (int i = 0; i < block.atoms.size(); i++) {
+				Atom atom = block.atoms.get(i);
+				int space = atom.space && x > indent ? width(metrics, " ", atom.style) : 0;
+				if (atom.icon != null) {
+					if (x > indent && x + space + ICON > this.width) {
+						x = indent;
+						y += lineH;
+						space = 0;
+					}
+					Run icon = this.start(atom, x + space, y + lineH - LINE);
+					icon.icon = atom.icon;
+					icon.w = ICON;
+					x = icon.x + ICON;
+					continue;
+				}
 
-         for (RichText.Atom a : b.atoms) {
-            if (a.width == 0) {
-               a.width = a.icon != null ? 10 : font.width(Component.literal(a.text).withStyle(a.style));
-            }
+				StringBuilder span = new StringBuilder(atom.text);
+				while (i + 1 < block.atoms.size() && atom.sameRun(block.atoms.get(i + 1))) {
+					Atom next = block.atoms.get(++i);
+					if (next.space) {
+						span.append(' ');
+					}
+					span.append(next.text);
+				}
+				String text = span.toString();
+				BreakIterator breaks = null;
+				BreakIterator clusters = null;
+				for (int from = 0; from < text.length();) {
+					int room = Math.max(0, this.width - x - space);
+					int end = from + metrics.plainIndexAtWidth(text.substring(from), room, atom.style);
+					if (end < text.length() && (atom.code || text.charAt(end) != ' ')) {
+						if (breaks == null) {
+							breaks = BreakIterator.getLineInstance(Locale.ROOT);
+							breaks.setText(text);
+						}
+						int boundary = breaks.preceding(end + 1);
+						if (boundary > from) {
+							end = boundary;
+						} else if (x > indent) {
+							x = indent;
+							y += lineH;
+							space = 0;
+							continue;
+						} else {
+							if (clusters == null) {
+								clusters = BreakIterator.getCharacterInstance(Locale.ROOT);
+								clusters.setText(text);
+							}
+							int cut = clusters.preceding(end + 1);
+							end = cut > from ? cut : clusters.following(from);
+						}
+					}
+					String part = text.substring(from, end);
+					if (!atom.code) {
+						part = part.stripTrailing();
+						while (end < text.length() && text.charAt(end) == ' ') {
+							end++;
+						}
+					}
+					Run run = this.start(atom, x + space, y + lineH - LINE);
+					run.text = Component.literal(part).withStyle(atom.style).getVisualOrderText();
+					run.w = width(metrics, part, atom.style);
+					x = run.x + run.w;
+					from = end;
+					if (from < text.length()) {
+						x = indent;
+						y += lineH;
+						space = 0;
+					}
+				}
+			}
+			return y + lineH;
+		}
 
-            int spaceW = a.space && x > indent ? font.width(Component.literal(" ").withStyle(a.style)) : 0;
-            if (x > indent && x + spaceW + a.width > this.width) {
-               if (run != null) {
-                  this.close(font, run, text, last);
-               }
+		private static int width(StringSplitter metrics, String text, Style style) {
+			return (int)Math.ceil(metrics.stringWidth(FormattedText.of(text, style)));
+		}
 
-               run = null;
-               y += lineH;
-               x = indent;
-            }
-
-            boolean lead = x == indent;
-            if (run != null && !lead && last != null && a.sameRun(last)) {
-               if (a.space) {
-                  text.append(' ');
-               }
-
-               text.append(a.text);
-               x += (a.space ? spaceW : 0) + a.width;
-               last = a;
-            } else {
-               if (run != null) {
-                  this.close(font, run, text, last);
-               }
-
-               run = new RichText.Run();
-               run.x = x + (lead ? 0 : spaceW);
-               run.y = y + (lineH - 10);
-               run.h = 10;
-               run.code = a.code;
-               run.url = a.url;
-               run.quest = a.quest;
-               run.item = a.item;
-               if (a.icon != null) {
-                  run.icon = a.icon;
-                  run.w = 10;
-                  this.runs.add(run);
-                  x = run.x + 10;
-                  run = null;
-                  last = a;
-               } else {
-                  text = new StringBuilder(a.text);
-                  x = run.x + a.width;
-                  last = a;
-               }
-            }
-         }
-
-         if (run != null) {
-            this.close(font, run, text, last);
-         }
-
-         return y + lineH;
-      }
-
-      private void close(Font font, RichText.Run run, StringBuilder text, RichText.Atom style) {
-         Component c = Component.literal(text.toString()).withStyle(style.style);
-         run.text = c.getVisualOrderText();
-         run.w = font.width(c);
-         this.runs.add(run);
-      }
+		private Run start(Atom atom, int x, int y) {
+			Run run = new Run();
+			run.x = x;
+			run.y = y;
+			run.h = LINE;
+			run.code = atom.code;
+			run.url = atom.url;
+			run.quest = atom.quest;
+			run.item = atom.item;
+			this.runs.add(run);
+			return run;
+		}
 
       public int height() {
          return this.height;
@@ -421,7 +551,9 @@ public final class RichText {
                   int color = body;
                   if (rx.code) {
                      color = codeC;
-                     g.fill(rxx - 2, ry - 1, rxx + rx.w + 2, ry + 9, Colors.scaleAlpha(van ? 1610612736 : Colors.withAlpha(p.surfaceActive(), 192), alpha));
+						// CFH: Keep code backgrounds inside the text column on continuation lines.
+						g.fill(Math.max(x, rxx - 2), ry - 1, Math.min(x + this.width, rxx + rx.w + 2), ry + 9,
+							Colors.scaleAlpha(van ? 1610612736 : Colors.withAlpha(p.surfaceActive(), 192), alpha));
                   }
 
                   if (rx.url == null && rx.quest == null) {
@@ -480,6 +612,7 @@ public final class RichText {
       boolean underline;
       boolean strike;
       boolean code;
+		boolean label;
       boolean space;
       @Nullable
       ChatFormatting color;
@@ -548,50 +681,97 @@ public final class RichText {
          }
       }
 
-      void read(String s) {
-         for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            char next = i + 1 < s.length() ? s.charAt(i + 1) : 0;
-            if (c == '\\' && next != 0) {
-               this.word.append(next);
-               i++;
-            } else if (c == '`') {
-               this.word();
-               this.code = !this.code;
-            } else if (this.code) {
-               if (Character.isWhitespace(c)) {
-                  this.word();
-                  this.space = true;
-               } else {
-                  this.word.append(c);
-               }
-            } else if (Character.isWhitespace(c)) {
-               this.word();
-               this.space = true;
-            } else if (c == '*' && next == '*') {
-               this.word();
-               this.bold = !this.bold;
-               i++;
-            } else if (c == '_' && next == '_') {
-               this.word();
-               this.underline = !this.underline;
-               i++;
-            } else if (c == '~' && next == '~') {
-               this.word();
-               this.strike = !this.strike;
-               i++;
-            } else {
-               if (c == '*') {
-                  char before = i > 0 ? s.charAt(i - 1) : 32;
-                  boolean opens = !this.italic && next != 0 && !Character.isWhitespace(next);
-                  boolean closes = this.italic && !Character.isWhitespace(before);
-                  if (opens || closes) {
-                     this.word();
-                     this.italic = !this.italic;
-                     continue;
-                  }
-               }
+		// CFH: Only consume matched delimiters. A half-typed marker stays visible in the preview.
+		private static int closing(String text, String mark, int from) {
+			char marker = mark.charAt(0);
+			for (int i = from; i < text.length(); i++) {
+				char c = text.charAt(i);
+				if (c == '\\' && marker != '`') {
+					i++;
+				} else if (c == '`' && marker != '`') {
+					int end = text.indexOf('`', i + 1);
+					if (end >= 0) {
+						i = end;
+					}
+				} else if (c == marker) {
+					int end = i + 1;
+					while (end < text.length() && text.charAt(end) == marker) {
+						end++;
+					}
+					if (end - i >= mark.length() && i > from && (marker == '`' || !Character.isWhitespace(text.charAt(i - 1)))
+							&& (mark.length() != 1 || end - i != 2)
+							&& (marker != '_' || end == text.length() || !identifier(text.charAt(end)))) {
+						return end - mark.length();
+					}
+					i = end - 1;
+				}
+			}
+			return -1;
+		}
 
+		private static boolean identifier(char c) {
+			return c < 128 && Character.isLetterOrDigit(c);
+		}
+
+		private int span(String text, int start) {
+			char marker = text.charAt(start);
+			int from = start + 1;
+			while (from < text.length() && text.charAt(from) == marker) {
+				from++;
+			}
+			String mark = text.substring(start, from);
+			boolean literal = marker == '`';
+			if (from == text.length() || !literal && (Character.isWhitespace(text.charAt(from))
+					|| marker == '_' && start > 0 && identifier(text.charAt(start - 1))
+					|| marker == '~' && mark.length() != 2 || mark.length() > 3)) {
+				this.word.append(mark);
+				return from;
+			}
+			int end = closing(text, mark, from);
+			if (end < 0) {
+				this.word.append(mark);
+				return from;
+			}
+
+			this.word();
+			if (literal) {
+				this.code = true;
+				this.word.append(text, from, end);
+				this.word();
+				this.code = false;
+			} else {
+				Style nested = switch (mark) {
+					case "**" -> this.style().withBold(true);
+					case "***", "___" -> this.style().withBold(true).withItalic(true);
+					case "__" -> this.style().withUnderlined(true); // Slate's existing editor shortcut.
+					case "~~" -> this.style().withStrikethrough(true);
+					default -> this.style().withItalic(true);
+				};
+				Reader child = new Reader(this.out, nested);
+				child.label = this.label;
+				child.url = this.url;
+				child.quest = this.quest;
+				child.space = this.space;
+				child.read(text.substring(from, end));
+				child.word();
+				this.space = child.space;
+			}
+			return end + mark.length();
+		}
+
+		void read(String s) {
+			for (int i = 0; i < s.length(); i++) {
+				char c = s.charAt(i);
+				char next = i + 1 < s.length() ? s.charAt(i + 1) : 0;
+				if (c == '\\' && next > 32 && next < 127 && !Character.isLetterOrDigit(next)) {
+					this.word.append(next);
+					i++;
+				} else if (c == '`' || c == '*' || c == '_' || c == '~' && next == '~') {
+					i = this.span(s, i) - 1;
+				} else if (!this.label && Character.isWhitespace(c)) {
+					this.word();
+					this.space = true;
+				} else {
                if (c == '&' && next != 0) {
                   if (next == '&') {
                      this.word.append('&');
@@ -645,7 +825,8 @@ public final class RichText {
                   }
                }
 
-               if (c == '{') {
+				// CFH: Label rendering must never resolve its own quest reference.
+				if (c == '{' && !this.label) {
                   int end = s.indexOf(125, i + 1);
                   if (end > 0 && this.braces(s.substring(i + 1, end).trim())) {
                      i = end;

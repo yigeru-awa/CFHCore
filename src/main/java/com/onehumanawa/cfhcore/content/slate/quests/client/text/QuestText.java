@@ -29,9 +29,13 @@ import org.jetbrains.annotations.Nullable;
 public final class QuestText {
    public static MutableComponent text(@Nullable String s) {
       if (s != null && !s.isEmpty()) {
-         return s.length() > 2 && s.charAt(0) == '{' && s.charAt(s.length() - 1) == '}' && s.indexOf(32) < 0
-            ? Component.translatable(s.substring(1, s.length() - 1))
-            : Component.literal(codes(s));
+			// CFH: Resolve the language first so localized labels can contain inline Markdown.
+			if (s.length() > 2 && s.startsWith("{") && s.endsWith("}") && s.indexOf(' ') < 0 && s.indexOf(':') < 0) {
+				MutableComponent translated = Component.translatable(s.substring(1, s.length() - 1));
+				String label = translated.getString();
+				return RichText.hasMarkup(label) ? RichText.inline(label) : translated;
+			}
+			return RichText.hasMarkup(s) ? RichText.inline(s) : Component.literal(codes(s));
       } else {
          return Component.empty();
       }
