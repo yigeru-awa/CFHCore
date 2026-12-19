@@ -18,6 +18,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.SurfaceRules;
@@ -27,6 +28,7 @@ import com.onehumanawa.cfhcore.content.worldgen.noise.NoiseUtil;
 import com.onehumanawa.cfhcore.content.worldgen.noise.module.Noise;
 import com.onehumanawa.cfhcore.content.worldgen.noise.module.Noises;
 import com.onehumanawa.cfhcore.content.worldgen.surface.CFHSurfaceSystem;
+import com.onehumanawa.cfhcore.content.worldgen.tags.CFHBlockTags;
 
 public record StrataRule(ResourceLocation name, Holder<Noise> selector, List<Strata> strata, int iterations) implements SurfaceRules.RuleSource {
 	public static final MapCodec<StrataRule> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -83,6 +85,12 @@ public record StrataRule(ResourceLocation name, Holder<Noise> selector, List<Str
 			List<Layer> result = new ArrayList<>();
 			List<Holder<Block>> materials = ImmutableList.copyOf(BuiltInRegistries.BLOCK.getTagOrEmpty(this.materials));
 
+			// CFH: Only replace the default four-rock palette. Preserve custom material tags.
+			boolean pockets = CFHBlockTags.ROCK.equals(this.materials) && materials.size() == 4
+				&& materials.stream().allMatch(holder -> {
+					Block block = holder.value();
+					return block == Blocks.STONE || block == Blocks.ANDESITE || block == Blocks.GRANITE || block == Blocks.DIORITE;
+				});
 			int seed = random.nextInt();
 			for (int i = 0; i < layers; i++) {
 				int attempts = this.attempts;
@@ -94,14 +102,27 @@ public record StrataRule(ResourceLocation name, Holder<Noise> selector, List<Str
 					lastIndex = index;
 					BlockState material = materials.get(index).value().defaultBlockState();
 					float depth = this.minDepth + random.nextFloat() * (this.maxDepth - this.minDepth);
-					result.add(new Layer(material, Noises.shiftSeed(Noises.mul(this.noise.value(), depth), random.nextInt()), seed));
+					result.add(new Layer(material, Noises.shiftSeed(Noises.mul(this.noise.value(), depth), random.nextInt()), seed, pockets));
 				}
 			}
 			return result;
 		}
 	}
 
-	public record Layer(BlockState material, Noise depth, int seed) {
+	public record Layer(BlockState material, Noise depth, int seed, boolean pockets) {
+		// CFH: Select rock locally instead of assigning a single material across a whole region.
+		private BlockState at(int worldSeed, int x, int y, int z) {
+			if (!pockets) {
+				return material;
+			}
+			return switch (RockPockets.sample(worldSeed, x, y, z)) {
+				case STONE -> Blocks.STONE.defaultBlockState();
+				case ANDESITE -> Blocks.ANDESITE.defaultBlockState();
+				case GRANITE -> Blocks.GRANITE.defaultBlockState();
+				case DIORITE -> Blocks.DIORITE.defaultBlockState();
+			};
+		}
+
 		public float computeDepth(float x, float z) {
 			return this.depth.compute(x, z, this.seed);
 		}
@@ -114,8 +135,13 @@ public record StrataRule(ResourceLocation name, Holder<Noise> selector, List<Str
 		private List<Layer> layers;
 		private float[] depthBuffer;
 		private long lastUpdateXZ;
+		private final int rockSeed;
 
 		public Source(Context surfaceContext, Noise selector, List<List<Layer>> strata) {
+			// CFH: All strata in this world share the same pocket field, including across chunk seams.
+			var generator = ((CFHRandomState) (Object) surfaceContext.randomState).generatorContext();
+			this.rockSeed = generator == null ? surfaceContext.randomState.getOrCreateRandomFactory(name)
+				.fromHashOf(name).nextInt() : generator.seed.root();
 			this.surfaceContext = surfaceContext;
 			this.selector = selector;
 			this.strata = strata;
@@ -134,11 +160,11 @@ public record StrataRule(ResourceLocation name, Holder<Noise> selector, List<Str
 			for(int i = 0; i < this.layers.size(); i++) {
 				Layer layer = last = this.layers.get(i);
 				if(y > this.depthBuffer[i]) {
-					return layer.material();
+					return layer.at(rockSeed, x, y, z);
 				}
 			}
 
-			return last != null ? last.material() : null;
+			return last != null ? last.at(rockSeed, x, y, z) : null;
 		}
 
 		private void initBuffer(int x, int z) {
