@@ -1,3 +1,16 @@
 {
-	"parent": "cfhcore:block/differential_analyzer"
+	"parent": "cfhcore:block/differential_analyzer",
+	"loader": "neoforge:composite",
+	"children": {
+		"body": {
+			"parent": "cfhcore:block/differential_analyzer"
+		},
+		"shaft": {
+			"parent": "create:block/shaft",
+			"transform": {
+				"origin": "center",
+				"rotation": [90, 0, 0]
+			}
+		}
+	}
 }

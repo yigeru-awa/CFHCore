@@ -1,3 +1,16 @@
 {
-	"parent": "cfhcore:block/exposure_head"
+	"parent": "cfhcore:block/exposure_head",
+	"loader": "neoforge:composite",
+	"children": {
+		"body": {
+			"parent": "cfhcore:block/exposure_head"
+		},
+		"shaft": {
+			"parent": "create:block/shaft",
+			"transform": {
+				"origin": "center",
+				"rotation": [90, 0, 0]
+			}
+		}
+	}
 }
