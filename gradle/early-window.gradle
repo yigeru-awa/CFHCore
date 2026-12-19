@@ -1,0 +1,51 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+// FML excludes early service providers from game-layer mod discovery. Keep the two artifacts separate.
+def earlyWindow = sourceSets.create('earlyWindow') {
+	compileClasspath += configurations.compileClasspath
+}
+
+dependencies {
+	earlyWindowCompileOnly('net.neoforged.fancymodloader:earlydisplay:4.0.44') { transitive = false }
+}
+
+// Keep one source of translations without parsing quest and gameplay text during early startup.
+def languages = fileTree('src/main/resources/assets/cfhcore/lang') {
+	include 'en_us.json', 'zh_cn.json'
+}
+def bootLanguages = layout.buildDirectory.dir('generated/earlyWindow/lang')
+def generateBootLanguages = tasks.register('generateBootLanguages') {
+	inputs.files(languages).withPathSensitivity(PathSensitivity.RELATIVE)
+	outputs.dir(bootLanguages)
+	doLast {
+		def directory = bootLanguages.get().asFile
+		directory.mkdirs()
+		languages.each { file ->
+			def strings = new JsonSlurper().parse(file, 'UTF-8')
+			def labels = strings.findAll { key, value -> key.startsWith('cfhcore.boot.') }
+			new File(directory, file.name).setText(JsonOutput.toJson(labels), 'UTF-8')
+		}
+	}
+}
+
+tasks.named(earlyWindow.processResourcesTaskName) {
+	from(generateBootLanguages) {
+		into 'META-INF/horizonos'
+	}
+	from('src/main/resources/assets/cfhcore/font') {
+		include 'orbit_han.ttf'
+		into 'META-INF/horizonos'
+	}
+	from('src/main/resources/META-INF/licenses') {
+		include 'NotoSansSC-OFL.txt'
+		into 'META-INF/licenses'
+	}
+}
+
+def earlyWindowJar = tasks.register('earlyWindowJar', Jar) {
+	archiveFileName = 'horizonos-earlywindow.jar'
+	from earlyWindow.output
+	manifest.attributes('Automatic-Module-Name': 'com.onehumanawa.horizonos.earlywindow')
+}
+tasks.named('assemble') { dependsOn earlyWindowJar }

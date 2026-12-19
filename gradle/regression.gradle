@@ -1,0 +1,50 @@
+// Keep the original source set name for Gradle task, output and configuration compatibility.
+def regression = sourceSets.create('optimizationTest') {
+	java.setSrcDirs(['src/regression/java'])
+	resources.setSrcDirs(['src/regression/resources'])
+	compileClasspath += sourceSets.main.output + configurations.compileClasspath
+	runtimeClasspath += sourceSets.main.output
+}
+neoForge.addModdingDependenciesTo(regression)
+
+// Run the standalone checks with the same untransformed Create classes used by the compiler.
+def registerRegression = { String taskName, String entryPoint, String summary ->
+	def verification = tasks.register(taskName, JavaExec) {
+		group = 'verification'
+		description = summary
+		dependsOn tasks.named(regression.classesTaskName)
+		classpath = regression.output + regression.compileClasspath
+		mainClass = "com.onehumanawa.cfhcore.${entryPoint}"
+		javaLauncher = javaToolchains.launcherFor(java.toolchain)
+	}
+	tasks.named('check') { dependsOn verification }
+	return verification
+}
+
+registerRegression('optimizationRegression', 'foundation.optimization.CreateHotPathRegression',
+	'Checks routing, lighting, inventory dispatch and recipe matching against their original algorithms.').configure {
+	workingDir layout.buildDirectory.dir('optimization-regression')
+	doFirst { task -> task.workingDir.mkdirs() }
+}
+
+registerRegression('questRegression', 'content.slate.quests.server.SlateRegression',
+	'Checks quest text layout and round-trips the campaign using the Slate reader.').configure {
+	// Visual-order text rendering requires the default language in the Minecraft runtime resources.
+	classpath = regression.output + sourceSets.main.runtimeClasspath
+	args layout.buildDirectory.dir('tmp/questRegression').get().asFile
+	def instance = providers.gradleProperty('slateInstance')
+	if (instance.isPresent()) {
+		args instance.get()
+	}
+}
+
+registerRegression('commandControlsRegression', 'content.interfaceui.client.CommandControlsRegression',
+	'Checks procedural control states and native badge clearance.')
+registerRegression('miningRegression', 'content.ultimine.MiningRegression',
+	'Checks mining shapes, batch limits and denied positions.')
+registerRegression('campaignRegression', 'content.processing.CampaignRegression',
+	'Checks campaign item and recipe exclusions.')
+registerRegression('precisionRegression', 'content.precision.analysis.AnalysisRegression',
+	'Checks precision scan records and the path from film exposure to the archive.')
+registerRegression('irisRegression', 'compat.iris.client.IrisHistoryRegression',
+	'Checks texture handoff and fallback without Iris or a game client.')

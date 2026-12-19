@@ -1,0 +1,97 @@
+import java.util.zip.ZipFile
+
+def createModule = "create-${minecraft_version}"
+def localModMaven = layout.projectDirectory.dir('libs/maven')
+def createPath = "com/simibubi/create/${createModule}/${create_version}/${createModule}-${create_version}"
+
+// Restrict the Modrinth repository to the versions we actually compile against.
+def optionalMods = ['slice-and-dice': 'D6mQaFRW', jei: 'iRwkKaRn', emi: '5sIPA1To']
+def sodiumRevision = 'uMOpc5uV'
+
+repositories {
+	clear()
+	// Gradle resolves artifacts from the repository supplying metadata. A POM alone is insufficient.
+	if (localModMaven.file("${createPath}.pom").asFile.isFile() &&
+		localModMaven.file("${createPath}-slim.jar").asFile.isFile()) {
+		exclusiveContent {
+			forRepository {
+				maven {
+					name = 'CFHLocalCreate'
+					url = localModMaven
+				}
+			}
+			filter { includeVersion('com.simibubi.create', createModule, create_version) }
+		}
+	}
+	mavenLocal()
+	mavenCentral()
+	maven {
+		name = 'NeoForged CDN Releases'
+		url = 'https://neoforged.forgecdn.net/releases'
+	}
+	maven {
+		name = 'NeoForged CDN Mojang Meta'
+		url = 'https://neoforged.forgecdn.net/mojang-meta'
+	}
+	maven {
+		name = 'Minecraft Libraries'
+		url = 'https://libraries.minecraft.net/'
+	}
+	maven { url = 'https://maven.createmod.net' }
+	maven { url = 'https://maven.ithundxr.dev/snapshots' }
+	maven {
+		url = 'https://api.modrinth.com/maven'
+		content {
+			optionalMods.each { module, revision -> includeVersion('maven.modrinth', module, revision) }
+			includeVersion('maven.modrinth', 'sodium', sodiumRevision)
+		}
+	}
+}
+
+// Sodium's published service JAR contains the actual terrain renderer in a nested mod JAR.
+// Resolve it lazily for clean checkouts. Neither archive belongs on the gameplay runtime classpath.
+def sodiumImplementation = file('libs/sodium-neoforge-0.8.13.jar')
+if (!sodiumImplementation.isFile()) {
+	def distribution = configurations.detachedConfiguration(
+		dependencies.create("maven.modrinth:sodium:${sodiumRevision}@jar"))
+	def nested = "META-INF/jarjar/net.caffeinemc.sodium-neoforge-0.8.13+mc${minecraft_version}-mod.jar"
+	sodiumImplementation = tasks.register('extractSodiumImplementation') {
+		inputs.files(distribution).withPropertyName('distribution')
+		inputs.property('nested', nested)
+		outputs.file(layout.buildDirectory.file('compileOnly/sodium-neoforge-0.8.13.jar'))
+		doLast { task ->
+			new ZipFile(task.inputs.files.singleFile).withCloseable { jar ->
+				def entry = jar.getEntry(nested)
+				if (entry == null) {
+					throw new GradleException("Missing Sodium renderer ${nested}")
+				}
+				jar.getInputStream(entry).withCloseable { input ->
+					task.outputs.files.singleFile.withOutputStream { output -> input.transferTo(output) }
+				}
+			}
+		}
+	}
+}
+
+dependencies {
+	implementation("com.simibubi.create:${createModule}:${create_version}:slim") { transitive = false }
+	implementation("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}")
+	compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")
+	runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
+	implementation("com.tterrag.registrate:Registrate:${registrate_version}")
+
+	// Only the installed viewers discover the plugins. Keep them and the mixin targets optional.
+	def localViewers = [
+		jei: 'libs/jei-1.21.1-neoforge-19.76.1.480.jar',
+		emi: 'libs/emi/emi-1.1.24+1.21.1+neoforge.jar'
+	]
+	optionalMods.each { module, revision ->
+		def local = localViewers[module]
+		if (local && file(local).isFile()) {
+			compileOnly files(local)
+		} else {
+			compileOnly("maven.modrinth:${module}:${revision}") { transitive = false }
+		}
+	}
+	compileOnly files(sodiumImplementation)
+}
