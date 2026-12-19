@@ -38,7 +38,7 @@ registerRegression('questRegression', 'content.slate.quests.server.SlateRegressi
 	}
 }
 
-registerRegression('commandControlsRegression', 'content.interfaceui.client.CommandControlsRegression',
+registerRegression('commandControlsRegression', 'content.gui.client.CommandControlsRegression',
 	'Checks procedural control states and native badge clearance.')
 registerRegression('miningRegression', 'content.ultimine.MiningRegression',
 	'Checks mining shapes, batch limits and denied positions.')

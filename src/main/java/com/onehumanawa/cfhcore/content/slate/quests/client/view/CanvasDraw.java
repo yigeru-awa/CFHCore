@@ -52,7 +52,8 @@ public final class CanvasDraw {
    }
 
    public static void line(GuiGraphics g, float x1, float y1, float x2, float y2, float width, int color) {
-      com.onehumanawa.cfhcore.content.interfaceui.client.OrbitalGeometry.widget(g, 0).line(x1, y1, x2, y2, width, color);
+      // CFH: draw with the shared GUI geometry after the client package move.
+      com.onehumanawa.cfhcore.content.gui.client.OrbitalGeometry.widget(g, 0).line(x1, y1, x2, y2, width, color);
    }
 
    public static float inscribed(Quest.Shape shape) {

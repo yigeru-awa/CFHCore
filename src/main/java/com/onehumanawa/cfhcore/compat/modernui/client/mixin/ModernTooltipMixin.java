@@ -1,8 +1,5 @@
 package com.onehumanawa.cfhcore.compat.modernui.client.mixin;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -12,12 +9,16 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 
-import com.onehumanawa.cfhcore.content.interfaceui.client.TooltipArtwork;
+import com.onehumanawa.cfhcore.content.gui.client.artwork.TooltipArtwork;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 
 @Pseudo
 @Mixin(targets = "icyllis.modernui.mc.TooltipRenderer", remap = false)
 abstract class ModernTooltipMixin {
-	/** At both background calls in drawTooltip, substitute only plain captions; retain item borders, pricing and scrolling. */
+	/** At both drawTooltip background calls, replace plain captions while keeping item borders and scrolling. */
 	@WrapOperation(method = "drawTooltip", at = {
 		@At(value = "INVOKE", target = "Licyllis/modernui/mc/TooltipRenderer;drawRoundedBackground"
 			+ "(Lnet/minecraft/client/gui/GuiGraphics;Lorg/joml/Matrix4f;FFIIZI)V"),

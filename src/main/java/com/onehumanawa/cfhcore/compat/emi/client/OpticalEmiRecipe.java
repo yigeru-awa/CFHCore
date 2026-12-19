@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
-import com.onehumanawa.cfhcore.content.interfaceui.client.DSPStyle;
+import com.onehumanawa.cfhcore.content.gui.client.DSPStyle;
 import com.onehumanawa.cfhcore.content.precision.optics.OpticalRecipe;
 
 import dev.emi.emi.api.recipe.BasicEmiRecipe;

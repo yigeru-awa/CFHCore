@@ -1,7 +1,7 @@
 {
 	"required": true,
 	"minVersion": "0.8",
-	"package": "com.onehumanawa.cfhcore.content.title.client.mixin",
+	"package": "com.onehumanawa.cfhcore.content.gui.client.title.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"TitleScreenLogoMixin",

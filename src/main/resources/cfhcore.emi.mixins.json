@@ -1,7 +1,7 @@
 {
 	"required": false,
 	"minVersion": "0.8",
-	"package": "com.onehumanawa.cfhcore.compat.emi.mixin",
+	"package": "com.onehumanawa.cfhcore.compat.emi.client.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"EmiGuiContextAccessor",
@@ -11,10 +11,11 @@
 		"EmiSidebarMixin",
 		"EmiStackBatcherMixin",
 		"EmiSearchMixin",
-		"JemiTagRecipeMixin",
-		"EmiTagScrollMixin"
+		"jemi.JemiTagRecipeMixin",
+		"jemi.EmiTagScrollMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0
-	}
+	},
+	"plugin": "com.onehumanawa.cfhcore.compat.emi.EmiMixinPlugin"
 }
