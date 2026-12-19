@@ -9,8 +9,8 @@ The quest book, team service and editor are native to CFHCore.
 ## Playing
 
 - Hover at the left edge to show the chapter list. Pin it open from its header. Page Up and Page Down switch chapters.
-- Drag the map or scroll vertically. Hold Shift to scroll sideways or Ctrl to zoom at the pointer. The plus and minus
-  keys also zoom. Home fits the chapter. The right toolbar has a name toggle, search, filter and keyboard reference.
+- Drag the map to pan. The wheel zooms at the pointer; hold Shift to scroll sideways. The plus and minus keys also
+  zoom. Home fits the chapter. The right toolbar has a name toggle, search, filter and keyboard reference.
 - Shift-hover a quest for requirements. Click to open it. Use the arrows beside Tasks and Rewards for prerequisites
   and successors across chapters. Backspace goes back through visited quests. Escape or a click outside closes the page.
 - Right-click a node to toggle its HUD tracker. The pin on the right finds the tracked quest or lets you select one.
@@ -94,8 +94,7 @@ The root has `version` equal to 1 and an ordered `quests` array. A minimal examp
 			],
 			"rewards": [
 				{ "item": "minecraft:bread", "count": 2 }
-			],
-			"xp": 5
+			]
 		}
 	]
 }
@@ -122,8 +121,8 @@ Keep quest IDs stable across edits. Progress is keyed by quest ID, goal type and
 ordering or prerequisites preserves recorded counts. Changing the type or target creates a separate counter.
 Claims follow quest IDs. Reusing a deleted ID can revive its claims and progress.
 
-- Up to 512 quests within the encoded book and progress limits. Up to 12 prerequisites, 8 goals, 6 item rewards
-  and 10,000 experience points per quest. Reward counts range from 1 to 64. Objective counts range from 1
+- Up to 512 quests within the encoded book and progress limits. Up to 12 prerequisites, 8 goals and 6 item rewards
+  per quest. Reward counts range from 1 to 64. Objective counts range from 1
   to 1,000,000. CHECK, ADVANCEMENT and VISIT require 1.
 - Grid coordinates range from -1000 to 1000. Positions are unique per chapter. Supported frames are
   AUTO, CIRCLE, HEXAGON, DIAMOND and SQUARE.

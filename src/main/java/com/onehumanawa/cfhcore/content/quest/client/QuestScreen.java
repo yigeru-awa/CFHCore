@@ -331,10 +331,31 @@ final class QuestScreen extends QuestPage {
 			pin ? GOLD : QuestArt.ACCENT, false, () -> QuestClient.send("pin", pin ? "" : id, ""));
 		if (editing) {
 			int y = sheetTop + sheetHeight - 18;
-			int third = (pane - 8) / 3;
-			button(rail + 2, y, third, "modify", () -> edit(book().get(id)));
-			button(rail + third + 4, y, third, "copy", () -> draft(book().get(id)));
-			button(rail + 2 * third + 6, y, third, "delete", () -> remove(q));
+			int step = (pane - 2) / 4;
+			button(rail + 2, y, step - 2, "modify", () -> edit(book().get(id)));
+			button(rail + step + 2, y, step - 2, "finish", () -> finish(q)).active = !done(q);
+			button(rail + 2 * step + 2, y, step - 2, "copy", () -> draft(book().get(id)));
+			button(rail + 3 * step + 2, y, step - 2, "delete", () -> remove(q));
+		}
+	}
+
+	private void finish(Quest q) {
+		var branch = book().unfinishedBranch(q.id(), QuestClient.done);
+		if (branch.size() == 1) {
+			QuestClient.send("finish", q.id(), "");
+		} else if (!branch.isEmpty()) {
+			var names = Component.empty();
+			for (int i = 0; i < Math.min(3, branch.size() - 1); i++) {
+				if (i > 0) {
+					names.append(", ");
+				}
+				names.append(label(branch.get(i).title()));
+			}
+			if (branch.size() > 4) {
+				names.append("...");
+			}
+			confirm(t("finish"), t("finish.branch", label(q.title()), branch.size() - 1, names),
+				() -> QuestClient.send("finish", q.id(), "branch"));
 		}
 	}
 
@@ -544,7 +565,7 @@ final class QuestScreen extends QuestPage {
 		}
 		String id = UUID.randomUUID().toString();
 		edit(space(new Quest(id, section, from.title(), from.description(), from.icon(), x, y, from.requires(),
-			from.goals(), from.rewards(), from.xp(), from.frame())));
+			from.goals(), from.rewards(), from.frame())));
 	}
 
 	private record Option(Component label, Runnable action) {}
@@ -615,7 +636,7 @@ final class QuestScreen extends QuestPage {
 			try {
 				QuestBook.require(revision.equals(QuestClient.revision) && view().editor(), "stale");
 				save(space(new Quest(quest.id(), choice.searchKey(), quest.title(), quest.description(), quest.icon(),
-					quest.x(), quest.y(), quest.requires(), quest.goals(), quest.rewards(), quest.xp(), quest.frame())));
+					quest.x(), quest.y(), quest.requires(), quest.goals(), quest.rewards(), quest.frame())));
 				pendingSection = choice.searchKey();
 			} catch (IllegalArgumentException e) {
 				notice("error." + e.getMessage(), RED);
@@ -657,6 +678,9 @@ final class QuestScreen extends QuestPage {
 			option("batch.delete", () -> command("delete"));
 		} else {
 			option("modify", () -> edit(q));
+			if (!done(q)) {
+				option("finish", () -> finish(q));
+			}
 			option("slot.move", () -> pickUp(q));
 			option("chapter", () -> moveToChapter(q, mx, my));
 			option("copy", () -> {
@@ -708,7 +732,7 @@ final class QuestScreen extends QuestPage {
 				name = "@" + kind(type);
 			}
 			var q = space(new Quest(UUID.randomUUID().toString(), destination, name, "", item, x, y,
-				links, List.of(goal), List.of(), 0, Frame.AUTO));
+				links, List.of(goal), List.of(), Frame.AUTO));
 			save(q);
 		} catch (IllegalArgumentException e) {
 			notice("error." + e.getMessage(), RED);

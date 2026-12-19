@@ -180,17 +180,13 @@ final class QuestDetails {
 		int count = rewardSlots(q, editing);
 		for (int i = 0; i < count; i++) {
 			int x = slotX(b, i, count), sy = y + SLOT * (i / columns);
-			if (i >= q.rewards().size() + (q.xp() > 0 ? 1 : 0)) {
+			if (i >= q.rewards().size()) {
 				editable(g, q, false, -1, x, sy);
 				continue;
 			}
-			if (i == q.rewards().size()) {
-				reward(g, q, icon("minecraft:experience_bottle"), t("xp.value", q.xp()), q.xp(), x, sy, editing);
-			} else {
-				var reward = q.rewards().get(i);
-				var stack = icon(reward.item());
-				reward(g, q, stack, stack.getHoverName(), reward.count(), x, sy, editing);
-			}
+			var reward = q.rewards().get(i);
+			var stack = icon(reward.item());
+			reward(g, q, stack, stack.getHoverName(), reward.count(), x, sy, editing);
 			if (editing) {
 				editable(g, q, false, i, x, sy);
 			}
@@ -236,8 +232,8 @@ final class QuestDetails {
 	}
 
 	private int rewardSlots(Quest q, boolean edit) {
-		boolean add = edit && (q.rewards().size() < QuestBook.MAX_REWARDS || q.xp() == 0);
-		return q.rewards().size() + (q.xp() > 0 ? 1 : 0) + (add ? 1 : 0);
+		boolean add = edit && q.rewards().size() < QuestBook.MAX_REWARDS;
+		return q.rewards().size() + (add ? 1 : 0);
 	}
 
 	private void editable(GuiGraphics g, Quest q, boolean goal, int index, int x, int y) {
@@ -341,7 +337,7 @@ final class QuestDetails {
 		int n = goal.value(q.id(), view().progress());
 		boolean complete = n >= goal.count();
 		boolean check = goal.type() == Kind.CHECK;
-		boolean action = !edit && !complete && QuestScreen.open(q) && (check || goal.type() == Kind.SUBMIT);
+		boolean action = !complete && QuestScreen.open(q) && (check || !edit && goal.type() == Kind.SUBMIT);
 		boolean item = goal.type().item() && !goal.target().startsWith("#");
 		var stack = icon(item ? goal.target() : q.icon());
 		boolean recipe = !edit && !action && !check && (item || goal.type() == Kind.SIGNAL) && QuestRecipes.available();

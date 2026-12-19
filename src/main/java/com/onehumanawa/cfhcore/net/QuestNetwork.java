@@ -155,6 +155,7 @@ public final class QuestNetwork {
 					data.edit(player, id, request.value);
 				}
 				for (var other : player.server.getPlayerList().getPlayers()) {
+					QuestEvents.refresh(other);
 					data.sync(other, true, other == player ? "saved" : "", "");
 				}
 				return;
@@ -186,7 +187,14 @@ public final class QuestNetwork {
 					data.setDirty();
 					quests.forEach(quest -> award(player, quest));
 				}
-				case "goal" -> contribute(player, data, id, Integer.parseInt(request.value));
+				case "finish" -> {
+					QuestBook.require(QuestData.editor(player), "permission");
+					ledger.finish(data.book(), actor, id, request.value.equals("branch"));
+				}
+				case "goal" -> {
+					contribute(player, data, id, Integer.parseInt(request.value));
+					QuestEvents.refresh(player);
+				}
 				default -> throw new IllegalArgumentException("fields");
 			}
 			data.changed(actor);
@@ -241,9 +249,6 @@ public final class QuestNetwork {
 				player.getInventory().placeItemBackInInventory(new ItemStack(item, size));
 				remaining -= size;
 			}
-		}
-		if (quest.xp() > 0) {
-			player.giveExperiencePoints(quest.xp());
 		}
 	}
 }

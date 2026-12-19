@@ -76,7 +76,7 @@ final class QuestLayout {
 					for (Quest q : copied) {
 						var parents = q.requires().stream().map(id -> ids.getOrDefault(id, id)).toList();
 						result.add(new Quest(ids.get(q.id()), chapter, q.title(), q.description(), q.icon(),
-							q.x() + tx, q.y() + ty, parents, q.goals(), q.rewards(), q.xp(), q.frame()));
+							q.x() + tx, q.y() + ty, parents, q.goals(), q.rewards(), q.frame()));
 					}
 					return book.withQuests(result);
 				}

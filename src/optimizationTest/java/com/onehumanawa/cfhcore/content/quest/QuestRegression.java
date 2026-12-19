@@ -35,6 +35,7 @@ public final class QuestRegression {
 			conflict(book);
 		}
 		graph();
+		rewardAndFinish();
 		QuestLayoutRegression.verify();
 		team();
 		System.out.println("Quest campaign, graph, edit conflicts and shared ledger verified.");
@@ -76,7 +77,34 @@ public final class QuestRegression {
 
 	private static Quest entry(String id, int x, List<String> links, Kind type, int count) {
 		return new Quest(id, "Test", id, "", "minecraft:book", x, 0, links,
-			List.of(new Goal(type, "test:work", count)), List.of(), 1, QuestBook.Frame.AUTO);
+			List.of(new Goal(type, "test:work", count)), List.of(new QuestBook.Reward("minecraft:bread", 1)), QuestBook.Frame.AUTO);
+	}
+
+	private static void rewardAndFinish() {
+		var root = entry("start", 0, List.of(), Kind.CRAFT, 4);
+		var target = entry("target", 1, List.of("start"), Kind.SIGNAL, 3);
+		var other = entry("other", 2, List.of("start"), Kind.CRAFT, 2);
+		var book = new QuestBook(new QuestBook.Plan(1, List.of(target, other, root)));
+		var reward = new QuestBook.Reward("minecraft:iron_ingot", 2);
+		var edited = new Quest(target.id(), target.chapter(), target.title(), target.description(), target.icon(),
+			target.x(), target.y(), target.requires(), target.goals(), List.of(reward), target.frame());
+		var empty = new Quest(target.id(), target.chapter(), target.title(), target.description(), target.icon(),
+			target.x(), target.y(), target.requires(), target.goals(), List.of(), target.frame());
+		var legacy = QuestBook.JSON.toJson(empty).replaceFirst("\\{", "{\"xp\":25,");
+		check(!QuestBook.JSON.fromJson(legacy, Quest.class).pays(), "Legacy experience must not create a claim");
+		book = book.change(target.id(), empty);
+		var patch = QuestPatch.between(book, book.change(target.id(), edited));
+		var saved = QuestBook.JSON.fromJson(patch.encode(), QuestPatch.class).apply(book);
+		check(saved.get("target").rewards().equals(List.of(reward)), "Item reward lost in editor patch");
+		var ledger = new QuestLedger();
+		ledger.identify("a", "Alpha");
+		reject("locked", () -> ledger.finish(saved, "a", "target", false));
+		check(ledger.progress("a").isEmpty(), "Rejected completion changed progress");
+		ledger.finish(saved, "a", "target", true);
+		check(saved.completed(ledger.progress("a")).size() == 2, "Finished an unrelated quest");
+		check(ledger.claim(saved, "a", "target").rewards().equals(List.of(reward)), "Reward unavailable after completion");
+		reject("complete", () -> ledger.finish(saved, "a", "target", true));
+		reject("claimed", () -> ledger.claim(saved, "a", "target"));
 	}
 
 	private static void graph() {

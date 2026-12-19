@@ -38,7 +38,6 @@
 				}
 			],
 			"rewards": [],
-			"xp": 5,
 			"frame": "DIAMOND"
 		},
 		{
@@ -62,10 +61,13 @@
 			"rewards": [
 				{
 					"item": "minecraft:bread",
-					"count": 3
+					"count": 16
+				},
+				{
+					"item": "minecraft:oak_log",
+					"count": 16
 				}
 			],
-			"xp": 5,
 			"frame": "HEXAGON"
 		},
 		{
@@ -89,10 +91,13 @@
 			"rewards": [
 				{
 					"item": "minecraft:stick",
-					"count": 4
+					"count": 16
+				},
+				{
+					"item": "minecraft:leather",
+					"count": 8
 				}
 			],
-			"xp": 5,
 			"frame": "HEXAGON"
 		},
 		{
@@ -113,8 +118,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "create:hand_crank",
+					"count": 1
+				},
+				{
+					"item": "create:water_wheel",
+					"count": 4
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -136,7 +149,6 @@
 				}
 			],
 			"rewards": [],
-			"xp": 5,
 			"frame": "HEXAGON"
 		},
 		{
@@ -157,8 +169,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "minecraft:cobblestone",
+					"count": 64
+				},
+				{
+					"item": "minecraft:coal",
+					"count": 16
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -179,8 +199,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "minecraft:furnace",
+					"count": 3
+				},
+				{
+					"item": "minecraft:coal_block",
+					"count": 4
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -201,8 +229,12 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "minecraft:iron_block",
+					"count": 10
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -223,8 +255,12 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "minecraft:andesite",
+					"count": 64
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -245,8 +281,12 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "create:andesite_alloy_block",
+					"count": 16
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -267,8 +307,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "create:andesite_alloy",
+					"count": 32
+				},
+				{
+					"item": "create:shaft",
+					"count": 32
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -291,11 +339,14 @@
 			],
 			"rewards": [
 				{
-					"item": "minecraft:torch",
-					"count": 8
+					"item": "create:large_water_wheel",
+					"count": 2
+				},
+				{
+					"item": "create:shaft",
+					"count": 32
 				}
 			],
-			"xp": 5,
 			"frame": "DIAMOND"
 		},
 		{
@@ -316,8 +367,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 2,
+			"rewards": [
+				{
+					"item": "minecraft:bucket",
+					"count": 4
+				},
+				{
+					"item": "minecraft:copper_block",
+					"count": 8
+				}
+			],
 			"frame": "CIRCLE"
 		},
 		{
@@ -339,7 +398,6 @@
 				}
 			],
 			"rewards": [],
-			"xp": 2,
 			"frame": "CIRCLE"
 		},
 		{
@@ -361,7 +419,6 @@
 				}
 			],
 			"rewards": [],
-			"xp": 2,
 			"frame": "CIRCLE"
 		},
 		{
@@ -383,7 +440,6 @@
 				}
 			],
 			"rewards": [],
-			"xp": 2,
 			"frame": "CIRCLE"
 		},
 		{
@@ -405,7 +461,6 @@
 				}
 			],
 			"rewards": [],
-			"xp": 2,
 			"frame": "CIRCLE"
 		},
 		{
@@ -426,8 +481,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 2,
+			"rewards": [
+				{
+					"item": "minecraft:chest",
+					"count": 16
+				},
+				{
+					"item": "minecraft:barrel",
+					"count": 8
+				}
+			],
 			"frame": "CIRCLE"
 		},
 		{
@@ -448,8 +511,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 2,
+			"rewards": [
+				{
+					"item": "minecraft:cooked_beef",
+					"count": 32
+				},
+				{
+					"item": "minecraft:torch",
+					"count": 32
+				}
+			],
 			"frame": "CIRCLE"
 		},
 		{
@@ -470,8 +541,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 2,
+			"rewards": [
+				{
+					"item": "minecraft:iron_chestplate",
+					"count": 1
+				},
+				{
+					"item": "minecraft:iron_boots",
+					"count": 1
+				}
+			],
 			"frame": "CIRCLE"
 		},
 		{
@@ -492,8 +571,12 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "create:andesite_casing",
+					"count": 32
+				}
+			],
 			"frame": "DIAMOND"
 		},
 		{
@@ -514,8 +597,12 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "create:fluid_tank",
+					"count": 35
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -536,8 +623,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "create:encased_chain_drive",
+					"count": 16
+				},
+				{
+					"item": "create:cogwheel",
+					"count": 32
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -558,8 +653,20 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "create:crimsite",
+					"count": 64
+				},
+				{
+					"item": "minecraft:copper_block",
+					"count": 12
+				},
+				{
+					"item": "create:mechanical_press",
+					"count": 3
+				}
+			],
 			"frame": "DIAMOND"
 		},
 		{
@@ -580,8 +687,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "create:large_cogwheel",
+					"count": 16
+				},
+				{
+					"item": "create:gearshift",
+					"count": 8
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -602,8 +717,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "create:basin",
+					"count": 7
+				},
+				{
+					"item": "create:depot",
+					"count": 8
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -625,7 +748,6 @@
 				}
 			],
 			"rewards": [],
-			"xp": 5,
 			"frame": "HEXAGON"
 		},
 		{
@@ -651,10 +773,17 @@
 			"rewards": [
 				{
 					"item": "minecraft:charcoal",
-					"count": 2
+					"count": 32
+				},
+				{
+					"item": "create:mechanical_mixer",
+					"count": 3
+				},
+				{
+					"item": "create:zinc_ingot",
+					"count": 32
 				}
 			],
-			"xp": 5,
 			"frame": "DIAMOND"
 		},
 		{
@@ -675,8 +804,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "cfhcore:journal_bearing",
+					"count": 16
+				},
+				{
+					"item": "create:copper_sheet",
+					"count": 32
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -697,8 +834,12 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "cfhcore:brass_charge",
+					"count": 16
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -720,8 +861,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "create:brass_ingot",
+					"count": 32
+				},
+				{
+					"item": "minecraft:copper_block",
+					"count": 16
+				}
+			],
 			"frame": "DIAMOND"
 		},
 		{
@@ -742,8 +891,20 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "create:encased_fan",
+					"count": 7
+				},
+				{
+					"item": "create:depot",
+					"count": 16
+				},
+				{
+					"item": "minecraft:iron_bars",
+					"count": 32
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -764,8 +925,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "create:brass_sheet",
+					"count": 16
+				},
+				{
+					"item": "minecraft:gold_ingot",
+					"count": 8
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -786,8 +955,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "create:fluid_pipe",
+					"count": 48
+				},
+				{
+					"item": "create:copper_sheet",
+					"count": 32
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -809,8 +986,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "create:mechanical_pump",
+					"count": 7
+				},
+				{
+					"item": "create:fluid_pipe",
+					"count": 32
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -831,8 +1016,12 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "cfhcore:tube_bundle",
+					"count": 7
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -853,8 +1042,12 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "cfhcore:steam_piston",
+					"count": 3
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -877,8 +1070,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "minecraft:campfire",
+					"count": 16
+				},
+				{
+					"item": "minecraft:copper_block",
+					"count": 16
+				}
+			],
 			"frame": "DIAMOND"
 		},
 		{
@@ -907,11 +1108,14 @@
 			],
 			"rewards": [
 				{
-					"item": "minecraft:coal",
+					"item": "minecraft:coal_block",
+					"count": 16
+				},
+				{
+					"item": "minecraft:iron_block",
 					"count": 8
 				}
 			],
-			"xp": 5,
 			"frame": "HEXAGON"
 		},
 		{
@@ -937,8 +1141,28 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 5,
+			"rewards": [
+				{
+					"item": "create:steam_engine",
+					"count": 4
+				},
+				{
+					"item": "create:fluid_tank",
+					"count": 32
+				},
+				{
+					"item": "create:mechanical_pump",
+					"count": 4
+				},
+				{
+					"item": "create:shaft",
+					"count": 64
+				},
+				{
+					"item": "create:fluid_pipe",
+					"count": 64
+				}
+			],
 			"frame": "DIAMOND"
 		},
 		{
@@ -959,8 +1183,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 2,
+			"rewards": [
+				{
+					"item": "create:fluid_valve",
+					"count": 8
+				},
+				{
+					"item": "create:fluid_pipe",
+					"count": 32
+				}
+			],
 			"frame": "CIRCLE"
 		},
 		{
@@ -981,8 +1213,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 2,
+			"rewards": [
+				{
+					"item": "create:gearbox",
+					"count": 16
+				},
+				{
+					"item": "create:vertical_gearbox",
+					"count": 8
+				}
+			],
 			"frame": "CIRCLE"
 		},
 		{
@@ -1003,8 +1243,20 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 2,
+			"rewards": [
+				{
+					"item": "create:clutch",
+					"count": 8
+				},
+				{
+					"item": "minecraft:lever",
+					"count": 16
+				},
+				{
+					"item": "minecraft:redstone_block",
+					"count": 4
+				}
+			],
 			"frame": "CIRCLE"
 		},
 		{
@@ -1025,8 +1277,20 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 2,
+			"rewards": [
+				{
+					"item": "create:shaft",
+					"count": 64
+				},
+				{
+					"item": "create:cogwheel",
+					"count": 32
+				},
+				{
+					"item": "create:encased_chain_drive",
+					"count": 16
+				}
+			],
 			"frame": "CIRCLE"
 		},
 		{
@@ -1047,8 +1311,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 2,
+			"rewards": [
+				{
+					"item": "minecraft:glass",
+					"count": 64
+				},
+				{
+					"item": "minecraft:gold_ingot",
+					"count": 16
+				}
+			],
 			"frame": "CIRCLE"
 		},
 		{
@@ -1070,7 +1342,6 @@
 				}
 			],
 			"rewards": [],
-			"xp": 2,
 			"frame": "CIRCLE"
 		},
 		{
@@ -1091,8 +1362,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 2,
+			"rewards": [
+				{
+					"item": "create:speedometer",
+					"count": 4
+				},
+				{
+					"item": "create:stressometer",
+					"count": 4
+				}
+			],
 			"frame": "CIRCLE"
 		},
 		{
@@ -1113,8 +1392,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 2,
+			"rewards": [
+				{
+					"item": "minecraft:dried_kelp_block",
+					"count": 16
+				},
+				{
+					"item": "create:belt_connector",
+					"count": 32
+				}
+			],
 			"frame": "CIRCLE"
 		},
 		{
@@ -1135,8 +1422,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 2,
+			"rewards": [
+				{
+					"item": "create:chute",
+					"count": 32
+				},
+				{
+					"item": "create:andesite_funnel",
+					"count": 32
+				}
+			],
 			"frame": "CIRCLE"
 		},
 		{
@@ -1157,8 +1452,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 2,
+			"rewards": [
+				{
+					"item": "create:item_vault",
+					"count": 27
+				},
+				{
+					"item": "minecraft:barrel",
+					"count": 16
+				}
+			],
 			"frame": "CIRCLE"
 		},
 		{
@@ -1179,8 +1482,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 2,
+			"rewards": [
+				{
+					"item": "minecraft:gravel",
+					"count": 64
+				},
+				{
+					"item": "create:encased_fan",
+					"count": 4
+				}
+			],
 			"frame": "CIRCLE"
 		},
 		{
@@ -1201,8 +1512,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 2,
+			"rewards": [
+				{
+					"item": "minecraft:quartz",
+					"count": 32
+				},
+				{
+					"item": "minecraft:redstone_block",
+					"count": 16
+				}
+			],
 			"frame": "CIRCLE"
 		},
 		{
@@ -1223,8 +1542,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 2,
+			"rewards": [
+				{
+					"item": "create:polished_rose_quartz",
+					"count": 32
+				},
+				{
+					"item": "create:electron_tube",
+					"count": 16
+				}
+			],
 			"frame": "CIRCLE"
 		},
 		{
@@ -1245,8 +1572,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 2,
+			"rewards": [
+				{
+					"item": "create:brass_funnel",
+					"count": 16
+				},
+				{
+					"item": "create:filter",
+					"count": 8
+				}
+			],
 			"frame": "CIRCLE"
 		},
 		{
@@ -1267,8 +1602,20 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
-			"xp": 2,
+			"rewards": [
+				{
+					"item": "create:fluid_pipe",
+					"count": 64
+				},
+				{
+					"item": "create:hose_pulley",
+					"count": 3
+				},
+				{
+					"item": "create:mechanical_pump",
+					"count": 8
+				}
+			],
 			"frame": "CIRCLE"
 		}
 	]

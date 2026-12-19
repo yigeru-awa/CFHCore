@@ -19,7 +19,7 @@ public final class QuestLayoutRegression {
 
 	private static Quest node(String id, int x, String... parents) {
 		return new Quest(id, "Works", id, "", "minecraft:book", x, 0, List.of(parents),
-			List.of(new Goal(Kind.HAVE, "minecraft:iron_ingot", 3)), List.of(), 0, Frame.HEXAGON);
+			List.of(new Goal(Kind.HAVE, "minecraft:iron_ingot", 3)), List.of(), Frame.HEXAGON);
 	}
 
 	public static void verify() {
@@ -60,7 +60,7 @@ public final class QuestLayoutRegression {
 		}
 		roundTrip(book, copy);
 		var run = new Quest("order", "Works", "Order", "", "minecraft:book", 0, 0, List.of(),
-			List.of(new Goal(Kind.SIGNAL, "test:export", 8)), List.of(), 0, Frame.AUTO);
+			List.of(new Goal(Kind.SIGNAL, "test:export", 8)), List.of(), Frame.AUTO);
 		var log = new QuestBook(new Plan(1, List.of(run)));
 		var both = QuestLayout.paste(log, List.of(run), "Other", 0, 0);
 		var totals = new HashMap<String, Integer>();

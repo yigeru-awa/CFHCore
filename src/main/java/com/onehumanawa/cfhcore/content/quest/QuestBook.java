@@ -59,7 +59,7 @@ public final class QuestBook {
 	}
 
 	public record Quest(String id, String chapter, String title, String description, String icon, int x, int y,
-			List<String> requires, List<Goal> goals, List<Reward> rewards, int xp, Frame frame) {
+			List<String> requires, List<Goal> goals, List<Reward> rewards, Frame frame) {
 		public Quest {
 			frame = frame == null ? Frame.AUTO : frame;
 			requires = List.copyOf(requires);
@@ -68,15 +68,15 @@ public final class QuestBook {
 		}
 
 		public Quest move(int x, int y) {
-			return new Quest(id, chapter, title, description, icon, x, y, requires, goals, rewards, xp, frame);
+			return new Quest(id, chapter, title, description, icon, x, y, requires, goals, rewards, frame);
 		}
 
 		public Quest link(List<String> parents) {
-			return new Quest(id, chapter, title, description, icon, x, y, parents, goals, rewards, xp, frame);
+			return new Quest(id, chapter, title, description, icon, x, y, parents, goals, rewards, frame);
 		}
 
 		public boolean pays() {
-			return xp > 0 || !rewards.isEmpty();
+			return !rewards.isEmpty();
 		}
 
 		public double fraction(Map<String, Integer> progress) {
@@ -158,7 +158,7 @@ public final class QuestBook {
 			require(resource(q.icon) && q.x >= -1000 && q.x <= 1000 && q.y >= -1000 && q.y <= 1000, "fields");
 			require(occupied.add(new Position(q.chapter, q.x, q.y)), "occupied");
 			require(!q.goals.isEmpty() && q.goals.size() <= MAX_GOALS && q.rewards.size() <= MAX_REWARDS
-				&& q.requires.size() <= MAX_LINKS && q.xp >= 0 && q.xp <= 10000, "size");
+				&& q.requires.size() <= MAX_LINKS, "size");
 			require(new HashSet<>(q.requires).size() == q.requires.size(), "links");
 			for (Goal goal : q.goals) {
 				require(goal.type != null && goal.count > 0 && goal.count <= 1000000
@@ -284,6 +284,22 @@ public final class QuestBook {
 			}
 		}
 		return result;
+	}
+
+	/** Include only the unfinished prerequisite branch of the requested quest. */
+	public List<Quest> unfinishedBranch(String id, Set<String> done) {
+		require(get(id) != null, "missing");
+		var needed = new HashSet<String>();
+		needed.add(id);
+		var branch = new ArrayList<Quest>();
+		for (var step : sorted.reversed()) {
+			if (needed.contains(step.id) && !done.contains(step.id)) {
+				Quest quest = get(step.id);
+				branch.add(quest);
+				needed.addAll(quest.requires);
+			}
+		}
+		return branch.reversed();
 	}
 
 	/** A single event only counts towards objectives already unlocked when it occurred. */

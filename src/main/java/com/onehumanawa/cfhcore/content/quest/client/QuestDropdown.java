@@ -135,6 +135,16 @@ public final class QuestDropdown extends Screen {
 			onClose();
 			return true;
 		}
+		// Item icons occupy the leading gutter outside the native text buttons.
+		if (button == 0 && mx >= x + 6) {
+			for (int i = 0; i < rows.size(); i++) {
+				Button row = rows.get(i);
+				if (row.visible && row.active && mx < row.getX() && my >= row.getY() && my < row.getY() + row.getHeight()) {
+					pick(offset + i);
+					return true;
+				}
+			}
+		}
 		return super.mouseClicked(mx, my, button);
 	}
 
@@ -163,13 +173,29 @@ public final class QuestDropdown extends Screen {
 
 	@Override
 	public void resize(Minecraft client, int width, int height) {
-		onClose();
+		parent.resize(client, width, height);
+		super.resize(client, width, height);
+	}
+
+	@Override
+	public void render(GuiGraphics graphics, int mx, int my, float delta) {
+		// Keep the entire parent, including its raised sheet, item counts and buttons,
+		// behind the picker. Native text fields and tooltips retain their normal depth.
+		graphics.pose().pushPose();
+		try {
+			graphics.pose().translate(0, 0, -600);
+			parent.render(graphics, -1, -1, delta);
+			graphics.flush();
+		} finally {
+			graphics.pose().popPose();
+		}
+		super.render(graphics, mx, my, delta);
 	}
 
 	@Override
 	public void renderBackground(GuiGraphics graphics, int mx, int my, float delta) {
-		parent.render(graphics, -1, -1, delta);
 		graphics.fill(0, 0, width, height, 0x9A101720);
+		graphics.flush();
 		OrbitalStyle.panel(graphics, x, y, panelWidth, panelHeight());
 		graphics.drawString(font, title, x + 6, y + 6, OrbitalStyle.TEXT, false);
 		for (int i = 0; i < rows.size() && offset + i < filtered.size(); i++) {

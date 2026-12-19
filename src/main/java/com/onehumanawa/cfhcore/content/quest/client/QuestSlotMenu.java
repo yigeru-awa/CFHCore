@@ -36,24 +36,12 @@ final class QuestSlotMenu {
 		if (index < 0) {
 			if (objective) {
 				types();
-			} else {
-				page.menuAt(x, y, QuestPage.t("rewards.tab"));
-				if (rewards.size() < QuestBook.MAX_REWARDS) {
-					page.option("items", () -> page.items(x, y, item -> {
-						rewards.add(new Reward(item, 1));
-						apply();
-					}));
-				}
-				if (q.xp() == 0) {
-					page.option("xp", this::experience);
-				}
+			} else if (rewards.size() < QuestBook.MAX_REWARDS) {
+				page.items(x, y, item -> {
+					rewards.add(new Reward(item, 1));
+					apply();
+				});
 			}
-			return;
-		}
-		if (!objective && index == rewards.size()) {
-			page.menuAt(x, y, QuestPage.t("xp.value", q.xp()));
-			page.option("xp", this::experience);
-			page.option("delete", () -> commit(q.icon(), 0));
 			return;
 		}
 		if (objective) {
@@ -82,7 +70,7 @@ final class QuestSlotMenu {
 			}
 			page.option("slot.type", this::types);
 			if (goal.type().item() && !goal.target().startsWith("#")) {
-				page.option("slot.icon", () -> commit(goal.target(), q.xp()));
+				page.option("slot.icon", () -> commit(goal.target()));
 			}
 		} else {
 			Reward reward = rewards.get(index);
@@ -94,7 +82,7 @@ final class QuestSlotMenu {
 				rewards.set(index, new Reward(reward.item(), count));
 				apply();
 			}));
-			page.option("slot.icon", () -> commit(reward.item(), q.xp()));
+			page.option("slot.icon", () -> commit(reward.item()));
 		}
 		if (!objective || size > 1) {
 			page.option("delete", () -> {
@@ -140,10 +128,6 @@ final class QuestSlotMenu {
 		}
 	}
 
-	private void experience() {
-		amount(Math.max(1, q.xp()), value -> commit(q.icon(), value));
-	}
-
 	private void amount(int current, Consumer<Integer> change) {
 		page.slotInput(x, y, "amount", Integer.toString(current), text -> {
 			try {
@@ -155,15 +139,15 @@ final class QuestSlotMenu {
 	}
 
 	private void apply() {
-		commit(q.icon(), q.xp());
+		commit(q.icon());
 	}
 
-	private void commit(String icon, int xp) {
+	private void commit(String icon) {
 		try {
 			QuestBook.require(revision.equals(QuestClient.revision) && QuestPage.view().editor()
 				&& q.equals(QuestClient.book.get(q.id())), "stale");
 			var next = new Quest(q.id(), q.chapter(), q.title(), q.description(), icon, q.x(), q.y(),
-				q.requires(), goals, rewards, xp, q.frame());
+				q.requires(), goals, rewards, q.frame());
 			if (!next.equals(q)) {
 				page.save(next);
 			}

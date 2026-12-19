@@ -57,6 +57,10 @@ public final class QuestEvents {
 				|| (player.tickCount + player.getId()) % 20 != 0) {
 			return;
 		}
+		refresh(player);
+	}
+
+	public static void refresh(ServerPlayer player) {
 		advance(player, Kind.HAVE, goal -> inventory(player, goal, 0));
 		String dimension = player.level().dimension().location().toString();
 		advance(player, Kind.VISIT, goal -> dimension.equals(goal.target()) ? 1 : 0);

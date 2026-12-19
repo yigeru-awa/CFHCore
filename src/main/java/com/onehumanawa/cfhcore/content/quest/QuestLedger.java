@@ -191,6 +191,19 @@ public final class QuestLedger {
 		return quest;
 	}
 
+	/** Editor action. Preserve excess progress and all personal reward claims. */
+	public void finish(QuestBook book, String player, String id, boolean includeParents) {
+		var counts = progress(player);
+		var branch = book.unfinishedBranch(id, book.completed(counts));
+		QuestBook.require(!branch.isEmpty(), "complete");
+		QuestBook.require(includeParents || branch.size() == 1, "locked");
+		for (var quest : branch) {
+			for (var goal : quest.goals()) {
+				counts.merge(goal.key(quest.id()), goal.count(), Math::max);
+			}
+		}
+	}
+
 	public Quest claim(QuestBook book, String player, String id) {
 		Quest quest = unlocked(book, player, id);
 		QuestBook.require(quest.pays() && book.completed(progress(player)).contains(id), "locked");

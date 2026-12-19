@@ -36,7 +36,7 @@ final class QuestEditor extends QuestPage {
 	private final boolean creating;
 	private String id, name, chapter, icon, description;
 	private Frame frame;
-	private int xp, tab, index, x, y, w;
+	private int tab, index, x, y, w;
 	private boolean waiting;
 	private long sent;
 
@@ -49,7 +49,7 @@ final class QuestEditor extends QuestPage {
 		chapter = quest.chapter();
 		icon = quest.icon();
 		description = quest.description();
-		xp = quest.xp();
+
 		frame = quest.frame();
 		goals = new ArrayList<>(quest.goals());
 		rewards = new ArrayList<>(quest.rewards());
@@ -58,7 +58,7 @@ final class QuestEditor extends QuestPage {
 
 	private Quest draft() {
 		return new Quest(id, chapter.strip(), name.strip(), description, icon.strip(), source.x(), source.y(),
-			links, goals, rewards, xp, frame);
+			links, goals, rewards, frame);
 	}
 
 	@Override
@@ -179,7 +179,9 @@ final class QuestEditor extends QuestPage {
 		}
 		button(x + w - 115, y, 55, "add", () -> {
 			add.run();
-			show(size);
+			if (tab == 1) {
+				show(size);
+			}
 		}).active = size < max;
 		button(x + w - 57, y, 57, "delete", () -> {
 			remove.run();
@@ -241,7 +243,10 @@ final class QuestEditor extends QuestPage {
 	}
 
 	private void reward() {
-		pager(rewards.size(), QuestBook.MAX_REWARDS, () -> rewards.add(new Reward("minecraft:bread", 1)), () -> rewards.remove(index));
+		pager(rewards.size(), QuestBook.MAX_REWARDS, () -> items(x, y, key -> {
+			rewards.add(new Reward(key, 1));
+			show(rewards.size() - 1);
+		}), () -> rewards.remove(index));
 		if (!rewards.isEmpty()) {
 			Reward reward = rewards.get(index);
 			input(x + 21, y + 35, w - 81, "item", reward.item(), 128,
@@ -250,9 +255,9 @@ final class QuestEditor extends QuestPage {
 				rewards.set(index, new Reward(key, rewards.get(index).count()));
 				rebuildWidgets();
 			}));
-			number(x, y + 70, w / 2 - 4, reward.count(), n -> rewards.set(index, new Reward(rewards.get(index).item(), n)));
+			number(x, y + 70, w, reward.count(), n -> rewards.set(index, new Reward(rewards.get(index).item(), n)));
 		}
-		number(x + w / 2, y + 70, w / 2, xp, n -> xp = n);
+
 	}
 
 	private void links() {
@@ -393,7 +398,7 @@ final class QuestEditor extends QuestPage {
 				} else {
 					line(g, t("no.items"), x, y + 31, w, DIM);
 				}
-				line(g, t("xp"), x + w / 2, y + 59, w / 2, DIM);
+
 				line(g, t("personal"), x, y + 96, w, BLUE);
 			}
 			case 3 -> {
