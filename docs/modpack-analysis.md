@@ -1,6 +1,9 @@
 # Create: Forge of Horizons
 
-**Local modpack analysis for Minecraft 1.21.1, 12 December 2026**
+**Historical modpack analysis for Minecraft 1.21.1, 12 December 2026**
+
+This review records the state of an earlier build, including features since retired.
+For the current source tree and verification commands, start with the [project guide](../README.md).
 
 > **CFHCore v1.0.9 update.** The local pack now includes LDLib2 2.2.49 and CFHCore 1.0.9
 > among 54 top-level mod JARs. The pack repository tracks these JARs and the removal of the
@@ -8,7 +11,7 @@
 > The 1.0.9 build passed its regression checks. A client launch is still unverified.
 
 > **15 December 2026 rendering update.** Iris handles world rendering. CFHCore provides a
-> shortcut to its pack selector and [optional pipeline optimizations](PERFORMANCE_ANALYSIS.md).
+> shortcut to its pack selector and [optional pipeline optimizations](performance.md).
 > Complementary Unbound is installed locally as an independent, unmodified shader pack.
 
 [Build](#which-build-was-inspected) | [Survival](#from-the-first-quarry-to-the-first-railway) |
@@ -39,7 +42,7 @@ the 6 December log as historical evidence and the two Git histories to explain c
 | Component | Installed instance | Development reference |
 | --- | --- | --- |
 | Minecraft and Java | 1.21.1, Java 21 required by the launcher profile | 1.21.1, Java 21 |
-| NeoForge | 21.1.268, FML 4.0.45, client target | 21.1.250 in [gradle.properties](gradle.properties) |
+| NeoForge | 21.1.268, FML 4.0.45, client target | 21.1.250 in [gradle.properties](../gradle.properties) |
 | Create | 6.0.10, bundled Flywheel 1.0.6 and Ponder 1.0.82 | 6.0.10-280 |
 | CFHCore | 1.0.8, requires Create `[6.0.10,6.1.0)` | `edd68d0` plus local changes |
 | Pack content | 53 top-level JARs, 106.65 MiB | Separate pack checkout at `d720917` with local changes |
@@ -83,7 +86,7 @@ copies alone do not establish a conflict.
 ### Terrain and resource supply
 
 CFHCore filters the Nether and End while Minecraft assembles the dimension registry in
-[MixinWorldDimensions.java](src/main/java/com/onehumanawa/cfhcore/content/worldgen/mixin/MixinWorldDimensions.java).
+[MixinWorldDimensions.java](../src/main/java/com/onehumanawa/cfhcore/content/worldgen/mixin/MixinWorldDimensions.java).
 `config/antiportals-common.toml` independently sets `AntiNether` and `AntiEnd` to true. Changing only the portal
 switches would leave the registry filter in place. Both saves list just `minecraft:overworld` in their world
 generation settings.
@@ -145,7 +148,7 @@ produce the first unit. The usual trip to the Nether to capture a blaze is unava
 
 CFHCore already has most of the alternative mechanism.
 
-- [BurnerBlock.java][burner] uses Create's `BlazeBurnerBlock.HEAT_LEVEL` property. Its block entity burns
+- The former `BurnerBlock.java` uses Create's `BlazeBurnerBlock.HEAT_LEVEL` property. Its block entity burns
   ordinary fuel and reaches `KINDLED` or `FADING`.
 - In the installed Create JAR, `BasinBlockEntity.getHeatLevelOf` reads that property. Both fueled states
   pass `HeatCondition.testBlazeBurner` for `HEATED`. A passive heater reaches only `SMOULDERING` and fails.
@@ -177,7 +180,7 @@ Two distinctions matter for balancing the next stage.
 ## How the pack delivers its custom content
 
 **Recipes and onboarding.** The operator command `/cfhcore recipes` requires permission level 2. The
-[workbench storage code][store] protects existing recipes and persists its own JSON under
+workbench storage code in the former `RecipeStore.java` protects existing recipes and persists its own JSON under
 `config/cfhcore/recipes/cfhcore/workbench/`. That directory is absent. The current CFHCore archive has no
 `data/*/recipe/*.json` files. The authoring tool alone supplies no custom recipe progression.
 
@@ -245,7 +248,7 @@ Optimization, CreateBetterFPS, Sodium and Iris. Three details affect future upda
 For a performance baseline, compare a stationary factory, travel into new chunks and a loaded logistics
 network at fixed view distances. Record frame times, server milliseconds per tick and output per minute.
 Repeat the same route after each change. No current FPS or tick-time measurements are available.
-[PERFORMANCE_ANALYSIS.md](PERFORMANCE_ANALYSIS.md) explains the existing patches and their verification limits.
+[The performance notes](performance.md) explain the existing patches and their verification limits.
 
 ## Release checks in order
 
@@ -300,6 +303,4 @@ Some build suffixes are shortened. Embedded dependencies are excluded from this 
   saves were modified. The historical log cannot verify the present launch, dedicated server compatibility
   or a survival finish.
 
-[burner]: src/main/java/com/onehumanawa/cfhcore/content/burner/BurnerBlock.java
-[store]: src/main/java/com/onehumanawa/cfhcore/content/recipeworkbench/storage/RecipeStore.java
-[optimization]: src/main/java/com/onehumanawa/cfhcore/foundation/optimization/OptimizationMixinPlugin.java
+[optimization]: ../src/main/java/com/onehumanawa/cfhcore/foundation/optimization/OptimizationMixinPlugin.java

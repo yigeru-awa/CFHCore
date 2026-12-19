@@ -4,6 +4,41 @@ Environment: Minecraft 1.21.1, Java 21, NeoForge 21.1.250 for development and Ne
 21.1.268 for the test instance. These changes were made against verified versions.
 Mod sizes and Mixin counts are not treated as measures of performance.
 
+## Offline comparisons for the layout refactor (2026-12-19)
+
+The reference was commit `62b341d`. These are local Java 21 microbenchmarks with warmed-up
+code and median timings. Each row compares the same inputs in the same process.
+The tests exclude drawing on the GPU, disk access, multiplayer latency and other mods'
+per-tick work. Frame rate, server tick time and complete chunk generation remain unmeasured.
+
+| Operation | Reference | Revised | What changed |
+| --- | ---: | ---: | --- |
+| Build edges for 64 blocks in a line | 157.6 us | 5.7 us | Emit the outer box directly |
+| Build edges for 64 corner-touching blocks at `(-i, i, i)` | 735.5 ms | 0.68 ms | Store occupied edge neighborhoods instead of a growing voxel union |
+| Sample 128 by 128 columns, Y 90 through -1 | 282.2 ms | 35.9 ms | Reject distant ellipsoids and reuse the horizontal distances for six Y levels |
+| Emit a 117 by 32 rounded control with a gradient | 1.82 us | 1.19 us | Reuse the shared rim of adjacent segments |
+| Wrap an 8,200-character unbroken quest link at width 60 | 48.9 ms | 0.66 ms | Advance through line boundaries once and bound substring copies |
+
+The sparse diagonal and long identifier deliberately stress unusual inputs.
+The long link uses fixed five-pixel Latin glyphs. Real fonts, typical descriptions
+and irregular mining shapes have different costs. The line preview allocated about
+3.7 KiB per build, down from 105 KiB, using the JVM's thread allocation counter.
+
+The comparison also checked behavior before timing.
+
+- The sampler matched the original at 3,932,160 positions across 128 seeds, including
+  ascending columns. The regression task keeps four descending regions with signed
+  coordinate and seed extremes.
+- A vertex sink compared 5,367,344 positions and colors at five GUI scales. Java2D
+  produced identical pixels for 48 startup frames across both languages.
+- Text, geometry and links matched across 117,791 runs in 6,500 mixed-script layouts.
+- The small recipe matcher returned the same assignments and predicate call order as
+  NeoForge for all zero-to-four-input matrices and 8,192 seeded larger cases.
+
+The [verification tasks](../gradle/regression.gradle) enforce correctness without timing
+thresholds. The measurements above describe one workstation and are sensitive to JVM
+warmup and system load.
+
 ## Iris renderer (2026-12-15)
 
 CFHCore injects client-only Mixins into Iris 1.8.14-beta.1+mc1.21.1. Other versions
@@ -191,9 +226,9 @@ world was opened. New startup, early-tick, and frame times were not measured.
 
 ## Verification Limits
 
-An earlier standalone regression compared NeoForge recipe matching results and predicate
-call order. The current `optimizationRegression` task also checks the original trigonometric
-expressions for 8-64 acoustic rays, render frame nesting and FIFO reuse.
+The `optimizationRegression` task checks recipe matching and predicate call order,
+the original trigonometric expressions for 8-64 acoustic rays, render frame nesting
+and FIFO reuse.
 
 An isolated startup log from before the client launch restriction showed the three
 optimization Mixins applying without errors. Subsequent checks were offline; the client
