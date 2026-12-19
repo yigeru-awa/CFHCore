@@ -18,12 +18,16 @@ import net.neoforged.fml.loading.FMLPaths;
 
 /** Only local resources are available until the Minecraft language manager has been created. */
 final class BootText {
+	private static final Font DEFAULT = new Font(Font.DIALOG, Font.PLAIN, 14);
+	private static final Font SMALL = DEFAULT.deriveFont(12F);
 	private final JsonObject translations;
 	private final Font han;
+	private final Font smallHan;
 
 	private BootText(JsonObject translations, Font han) {
 		this.translations = translations;
-		this.han = han;
+		this.han = han == null ? null : han.deriveFont(14F);
+		this.smallHan = han == null ? null : han.deriveFont(12F);
 	}
 
 	static BootText load() {
@@ -65,10 +69,10 @@ final class BootText {
 		return arguments.length == 0 ? pattern : String.format(Locale.ROOT, pattern, arguments);
 	}
 
-	Font caption(String value) {
-		if (han != null && value.codePoints().allMatch(han::canDisplay)) {
-			return han.deriveFont(14F);
+	Font caption(String value, boolean small) {
+		if (han != null && han.canDisplayUpTo(value) == -1) {
+			return small ? smallHan : han;
 		}
-		return new Font(Font.DIALOG, Font.PLAIN, 14);
+		return small ? SMALL : DEFAULT;
 	}
 }

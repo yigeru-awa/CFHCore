@@ -18,8 +18,6 @@ import java.awt.image.BufferedImage;
 import java.util.Locale;
 import java.util.Random;
 
-import com.onehumanawa.cfhcore.earlywindow.client.BootDisplay.Progress;
-
 /** Artwork in FML's 854 by 480 design space. Cache the star field and planet for the length of a boot. */
 final class BootScene {
 	private static final int WIDTH = 854;
@@ -31,23 +29,41 @@ final class BootScene {
 	private static final Color MUTED = new Color(0x93B4CE);
 	private static final Font MONO = new Font(Font.MONOSPACED, Font.PLAIN, 12);
 	private static final Font TITLE = new Font(Font.SANS_SERIF, Font.BOLD, 38);
+	private static final Font PERCENT = MONO.deriveFont(Font.BOLD, 17F);
+	private static final Color MINOR_TICK = new Color(82, 182, 222, 128);
+	private static final Color SCALE = new Color(68, 112, 141);
+	private static final Color EMPTY_BAR = new Color(0x25475D);
+	private static final BasicStroke THIN = new BasicStroke(1F);
+	private static final Line2D[] DIAL = dial();
+
 	private final BootText text;
+	private final String title;
+	private final String prefix;
+	private final String suffix;
 	private final String systemVersion;
 	private final String baseVersion;
 	private BufferedImage sky;
+	private int lastSecond = -1;
+	private String timer;
 
 	BootScene(String minecraft, BootText text) {
 		this.text = text;
+		this.title = text.get("brand");
+		this.prefix = title.substring(0, title.length() - 2);
+		this.suffix = title.substring(title.length() - 2);
 		this.systemVersion = text.get("version");
 		this.baseVersion = text.get("base", minecraft == null || minecraft.isBlank() ? "1.21.1" : minecraft);
 	}
 
-	void draw(BufferedImage frame, double seconds, double elapsed, Progress progress, long used, long limit) {
-		if (sky == null) {
+	void draw(BufferedImage frame, double seconds, double elapsed, BootProgress progress, long used, long limit) {
+		if (sky == null || sky.getWidth() != frame.getWidth() || sky.getHeight() != frame.getHeight()) {
 			sky = new BufferedImage(frame.getWidth(), frame.getHeight(), BufferedImage.TYPE_INT_RGB);
 			Graphics2D background = graphics(sky);
-			landscape(background);
-			background.dispose();
+			try {
+				landscape(background);
+			} finally {
+				background.dispose();
+			}
 		}
 		Graphics2D g = graphics(frame);
 		try {
@@ -126,7 +142,7 @@ final class BootScene {
 		if (rise < 1) {
 			double distance = 427 * rise;
 			double y = 303 + 1440 - Math.sqrt(1440 * 1440 - distance * distance);
-			for (int direction : new int[]{-1, 1}) {
+			for (int direction = -1; direction <= 1; direction += 2) {
 				double x = CENTER + direction * distance;
 				glow(g, x, y, 32, 6, INK, (int) (240 * (1 - rise)));
 				glow(g, x, y, 20, 20, CYAN, (int) (200 * (1 - rise)));
@@ -143,6 +159,19 @@ final class BootScene {
 		}
 	}
 
+	/** Only the count of visible tick marks changes during the reveal. */
+	private static Line2D[] dial() {
+		var marks = new Line2D[72];
+		for (int i = 0; i < marks.length; i++) {
+			double angle = Math.toRadians(i * 5 - 90);
+			double x = Math.cos(angle);
+			double y = Math.sin(angle);
+			double radius = i % 9 == 0 ? 80 : 76;
+			marks[i] = new Line2D.Double(73 * x, 73 * y, radius * x, radius * y);
+		}
+		return marks;
+	}
+
 	private static void emblem(Graphics2D screen, double t) {
 		Graphics2D g = (Graphics2D) screen.create();
 		g.translate(CENTER, 146);
@@ -155,12 +184,10 @@ final class BootScene {
 		g.setColor(new Color(54, 161, 210, 95));
 		g.setStroke(new BasicStroke(.85F));
 		g.draw(new Ellipse2D.Double(-69, -69, 138, 138));
-		for (int i = 0; i < 72 * reveal; i++) {
-			double a = Math.toRadians(i * 5 - 90);
-			double c = Math.cos(a);
-			double s = Math.sin(a);
-			double r = i % 9 == 0 ? 80 : 76;
-			line(g, 73 * c, 73 * s, r * c, r * s, i % 9 == 0 ? CYAN : new Color(82, 182, 222, 128), 1);
+		g.setStroke(THIN);
+		for (int i = 0; i < DIAL.length * reveal; i++) {
+			g.setColor(i % 9 == 0 ? CYAN : MINOR_TICK);
+			g.draw(DIAL[i]);
 		}
 		for (int i = 0; i < 3; i++) {
 			double angle = 36 * t + i * 120;
@@ -206,24 +233,22 @@ final class BootScene {
 	private void wordmark(Graphics2D g, double t) {
 		double appear = ease((t - .52) / .88);
 		opacity(g, appear);
-		String title = text.get("brand");
-		int split = title.length() - 2;
 		g.setFont(TITLE);
 		int left = CENTER - g.getFontMetrics().stringWidth(title) / 2;
 		int y = 267 + (int) ((1 - appear) * 10);
 		g.setColor(INK);
-		g.drawString(title.substring(0, split), left, y);
+		g.drawString(prefix, left, y);
 		g.setColor(CYAN);
-		g.drawString(title.substring(split), left + g.getFontMetrics().stringWidth(title.substring(0, split)), y);
+		g.drawString(suffix, left + g.getFontMetrics().stringWidth(prefix), y);
 		opacity(g, 1);
 	}
 
-	private void status(Graphics2D g, Progress progress, double t) {
+	private void status(Graphics2D g, BootProgress progress, double t) {
 		int left = CENTER - 200;
 		int right = CENTER + 200;
 		int y = 380;
 		String caption = progress.caption(text);
-		g.setFont(text.caption(caption));
+		g.setFont(text.caption(caption, false));
 		g.setColor(INK);
 		boolean counted = progress.steps() > 0 && !progress.task().equals("Minecraft Progress");
 		g.setClip(left, y - 39, counted ? 217 : 313, 30);
@@ -245,7 +270,7 @@ final class BootScene {
 				g.setFont(MONO);
 				right(g, progress.current() + " / " + progress.steps(), right - 60, y - 15, MUTED);
 			}
-			g.setFont(MONO.deriveFont(Font.BOLD, 17F));
+			g.setFont(PERCENT);
 			right(g, 100L * progress.current() / progress.steps() + "%", right, y - 15, CYAN);
 		} else {
 			double pos = CENTER - 195 * Math.cos(t * 2.5);
@@ -259,7 +284,7 @@ final class BootScene {
 		}
 		for (int i = 0; i <= 20; i++) {
 			int x = left + i * 20;
-			line(g, x, y + 8, x, y + (i % 5 == 0 ? 13 : 10), new Color(68, 112, 141), 1);
+			line(g, x, y + 8, x, y + (i % 5 == 0 ? 13 : 10), SCALE, 1);
 		}
 	}
 
@@ -272,16 +297,19 @@ final class BootScene {
 		for (int i = 0; i < 3; i++) {
 			line(g, 28 + i * 5, 35, 32 + i * 5, 26, i == 2 ? GOLD : CYAN, 2);
 		}
-		String clock = String.format(Locale.ROOT, "%02d:%02d", (int) elapsed / 60, (int) elapsed % 60);
-		right(g, text.get("timer", clock), 826, 35, INK);
+		if ((int) elapsed != lastSecond) {
+			lastSecond = (int) elapsed;
+			timer = text.get("timer", String.format(Locale.ROOT, "%02d:%02d", lastSecond / 60, lastSecond % 60));
+		}
+		right(g, timer, 826, 35, INK);
 		g.setColor(CYAN);
 		g.fillOval(764, 28, 5, 5);
 		glow(g, 766, 30, 8, 8, CYAN, (int) (129 + 99 * Math.sin(t * 4)));
 		String heap = text.get("memory", used, limit);
-		g.setFont(text.caption(heap).deriveFont(12F));
+		g.setFont(text.caption(heap, true));
 		right(g, heap, 756, 455, MUTED);
 		for (int i = 0; i < 12; i++) {
-			g.setColor(i * limit < used * 12 ? CYAN : new Color(0x25475D));
+			g.setColor(i * limit < used * 12 ? CYAN : EMPTY_BAR);
 			g.fillRect(768 + i * 5, 447, 3, 8);
 		}
 		opacity(g, 1);
@@ -293,7 +321,7 @@ final class BootScene {
 	}
 
 	private static void line(Graphics2D g, double x, double y, double u, double v, Color color, float stroke) {
-		g.setStroke(new BasicStroke(stroke));
+		g.setStroke(stroke == 1F ? THIN : new BasicStroke(stroke));
 		g.setColor(color);
 		g.draw(new Line2D.Double(x, y, u, v));
 	}
