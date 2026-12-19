@@ -117,20 +117,6 @@ def optimizationRegression = tasks.register('optimizationRegression', JavaExec) 
         workingDir directory
     }
 }
-def workbenchRegression = tasks.register('workbenchRegression', JavaExec) {
-	group = 'verification'
-	description = 'Checks recipe field editing and bounded atomic persistence without launching Minecraft.'
-	dependsOn tasks.named(optimizationTest.classesTaskName)
-	classpath = optimizationTest.output + optimizationTest.compileClasspath
-	mainClass = 'com.onehumanawa.cfhcore.content.recipeworkbench.client.editor.WorkbenchRegression'
-	javaLauncher = javaToolchains.launcherFor(java.toolchain)
-	def regressionDir = layout.buildDirectory.dir('workbench-regression')
-	doFirst {
-		def directory = regressionDir.get().asFile
-		directory.mkdirs()
-		workingDir directory
-	}
-}
 def commandControlsRegression = tasks.register('commandControlsRegression', JavaExec) {
 	group = 'verification'
 	description = 'Checks procedural control states and native badge clearance without launching Minecraft.'
@@ -147,10 +133,12 @@ def miningRegression = tasks.register('miningRegression', JavaExec) {
 	mainClass = 'com.onehumanawa.cfhcore.content.ultimine.MiningRegression'
 	javaLauncher = javaToolchains.launcherFor(java.toolchain)
 }
-
-tasks.named('check') { dependsOn miningRegression, optimizationRegression, workbenchRegression, commandControlsRegression }
+tasks.named('check') {
+	dependsOn optimizationRegression, commandControlsRegression, miningRegression
+}
 
 dependencies {
+
     // Create
     implementation("com.simibubi.create:${createModule}:${create_version}:slim") { transitive = false }
     implementation("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}")

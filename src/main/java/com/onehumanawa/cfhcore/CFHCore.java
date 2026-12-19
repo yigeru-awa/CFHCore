@@ -23,9 +23,7 @@ import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
-import com.onehumanawa.cfhcore.content.recipeworkbench.client.RecipeWorkbenchClient;
 import com.onehumanawa.cfhcore.foundation.ctm.CTMClient;
-import com.onehumanawa.cfhcore.net.RecipeWorkbenchNetwork;
 import com.onehumanawa.cfhcore.content.ultimine.Ultimine;
 import com.onehumanawa.cfhcore.content.ultimine.client.UltimineClient;
 import com.onehumanawa.cfhcore.net.UltimineNetwork;
@@ -80,11 +78,9 @@ public class CFHCore {
 		RegistryUtilImpl.register(modEventBus);
 		CFHAllContentRegistries.register(modEventBus);
 
-		RecipeWorkbenchNetwork.register(modEventBus);
 		UltimineNetwork.register(modEventBus);
 		Ultimine.register(container);
 		if (FMLEnvironment.dist == Dist.CLIENT) {
-			RecipeWorkbenchNetwork.setReceiver(new RecipeWorkbenchClient());
 			UltimineClient.register(modEventBus);
 			CTMClient.init(modEventBus);
 		}
