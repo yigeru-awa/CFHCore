@@ -1,0 +1,9 @@
+{
+	"type": "cfhcore:exposure",
+	"ingredient": {
+		"item": "cfhcore:coated_film"
+	},
+	"result": {
+		"id": "cfhcore:sensitive_film"
+	}
+}

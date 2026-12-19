@@ -1,0 +1,18 @@
+{
+	"type": "create:deploying",
+	"ingredients": [
+		{
+			"item": "create:golden_sheet"
+		},
+		{
+			"item": "cfhcore:reference_archive"
+		}
+	],
+	"keep_held_item": true,
+	"results": [
+		{
+			"id": "cfhcore:calibrated_blank",
+			"count": 1
+		}
+	]
+}

@@ -1,0 +1,32 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"pattern": [
+		"BGB",
+		"THT",
+		"SPS"
+	],
+	"key": {
+		"B": {
+			"item": "create:brass_sheet"
+		},
+		"G": {
+			"item": "minecraft:glass_pane"
+		},
+		"H": {
+			"item": "create:brass_casing"
+		},
+		"P": {
+			"item": "create:precision_mechanism"
+		},
+		"S": {
+			"item": "create:iron_sheet"
+		},
+		"T": {
+			"item": "create:electron_tube"
+		}
+	},
+	"result": {
+		"id": "cfhcore:data_terminal",
+		"count": 1
+	}
+}

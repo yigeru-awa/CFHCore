@@ -1,0 +1,32 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"pattern": [
+		"BQB",
+		"TPT",
+		"CHC"
+	],
+	"key": {
+		"B": {
+			"item": "create:brass_sheet"
+		},
+		"C": {
+			"item": "create:copper_sheet"
+		},
+		"H": {
+			"item": "create:brass_casing"
+		},
+		"P": {
+			"item": "create:precision_mechanism"
+		},
+		"Q": {
+			"item": "minecraft:quartz"
+		},
+		"T": {
+			"item": "create:electron_tube"
+		}
+	},
+	"result": {
+		"id": "cfhcore:precision_scanner",
+		"count": 1
+	}
+}

@@ -1,0 +1,55 @@
+{
+	"type": "create:mechanical_crafting",
+	"accept_mirrored": false,
+	"pattern": [
+		"BITB",
+		"CPGH",
+		"BTAB"
+	],
+	"key": {
+		"B": {
+			"item": "create:brass_sheet"
+		},
+		"I": {
+			"type": "neoforge:components",
+			"items": "cfhcore:reference_disk",
+			"components": {
+				"cfhcore:reference_metal": "iron"
+			}
+		},
+		"C": {
+			"type": "neoforge:components",
+			"items": "cfhcore:reference_disk",
+			"components": {
+				"cfhcore:reference_metal": "copper"
+			}
+		},
+		"G": {
+			"type": "neoforge:components",
+			"items": "cfhcore:reference_disk",
+			"components": {
+				"cfhcore:reference_metal": "gold"
+			}
+		},
+		"A": {
+			"type": "neoforge:components",
+			"items": "cfhcore:reference_disk",
+			"components": {
+				"cfhcore:reference_metal": "brass"
+			}
+		},
+		"T": {
+			"item": "create:electron_tube"
+		},
+		"P": {
+			"item": "create:precision_mechanism"
+		},
+		"H": {
+			"item": "create:brass_casing"
+		}
+	},
+	"result": {
+		"id": "cfhcore:reference_archive",
+		"count": 1
+	}
+}

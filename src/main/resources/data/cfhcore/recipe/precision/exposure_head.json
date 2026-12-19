@@ -1,0 +1,32 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"pattern": [
+		"BSB",
+		"THT",
+		"GXG"
+	],
+	"key": {
+		"B": {
+			"item": "create:brass_sheet"
+		},
+		"S": {
+			"item": "create:shaft"
+		},
+		"T": {
+			"item": "create:electron_tube"
+		},
+		"H": {
+			"item": "create:brass_casing"
+		},
+		"G": {
+			"item": "minecraft:glass_pane"
+		},
+		"X": {
+			"item": "cfhcore:precision_scanner"
+		}
+	},
+	"result": {
+		"id": "cfhcore:exposure_head",
+		"count": 1
+	}
+}

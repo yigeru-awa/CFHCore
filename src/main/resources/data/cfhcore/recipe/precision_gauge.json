@@ -1,0 +1,32 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"pattern": [
+		"BGB",
+		"JPJ",
+		" RW"
+	],
+	"key": {
+		"B": {
+			"item": "create:brass_sheet"
+		},
+		"G": {
+			"item": "minecraft:glass_pane"
+		},
+		"J": {
+			"item": "cfhcore:journal_bearing"
+		},
+		"P": {
+			"item": "create:precision_mechanism"
+		},
+		"R": {
+			"item": "minecraft:redstone"
+		},
+		"W": {
+			"item": "cfhcore:steam_piston"
+		}
+	},
+	"result": {
+		"id": "cfhcore:precision_gauge",
+		"count": 1
+	}
+}

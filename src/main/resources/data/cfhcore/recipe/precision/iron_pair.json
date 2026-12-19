@@ -1,0 +1,20 @@
+{
+	"type": "create:mixing",
+	"ingredients": [
+		{
+			"item": "cfhcore:iron_ingot_trace"
+		},
+		{
+			"item": "cfhcore:iron_sheet_trace"
+		},
+		{
+			"item": "minecraft:redstone"
+		}
+	],
+	"results": [
+		{
+			"id": "cfhcore:iron_pair",
+			"count": 1
+		}
+	]
+}

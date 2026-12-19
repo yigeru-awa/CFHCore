@@ -1,0 +1,32 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"pattern": [
+		"BTB",
+		"GRG",
+		"CHC"
+	],
+	"key": {
+		"B": {
+			"item": "create:brass_sheet"
+		},
+		"C": {
+			"item": "create:copper_sheet"
+		},
+		"G": {
+			"item": "minecraft:glass_pane"
+		},
+		"H": {
+			"item": "create:brass_casing"
+		},
+		"R": {
+			"item": "minecraft:redstone"
+		},
+		"T": {
+			"item": "create:electron_tube"
+		}
+	},
+	"result": {
+		"id": "cfhcore:data_reader",
+		"count": 1
+	}
+}

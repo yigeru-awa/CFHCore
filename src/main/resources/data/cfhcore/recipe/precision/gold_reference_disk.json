@@ -1,0 +1,12 @@
+{
+	"type": "cfhcore:differential_analysis",
+	"ingredient": {
+		"item": "cfhcore:gold_pair"
+	},
+	"result": {
+		"id": "cfhcore:reference_disk",
+		"components": {
+			"cfhcore:reference_metal": "gold"
+		}
+	}
+}

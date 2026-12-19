@@ -1,0 +1,23 @@
+{
+	"type": "create:mixing",
+	"ingredients": [
+		{
+			"item": "minecraft:paper"
+		},
+		{
+			"item": "create:copper_sheet"
+		},
+		{
+			"item": "minecraft:redstone"
+		},
+		{
+			"item": "minecraft:quartz"
+		}
+	],
+	"results": [
+		{
+			"id": "cfhcore:coated_film",
+			"count": 4
+		}
+	]
+}

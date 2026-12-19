@@ -1,0 +1,29 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"pattern": [
+		"T T",
+		"BLB",
+		"CPC"
+	],
+	"key": {
+		"B": {
+			"item": "create:brass_sheet"
+		},
+		"C": {
+			"item": "create:copper_sheet"
+		},
+		"L": {
+			"item": "minecraft:comparator"
+		},
+		"P": {
+			"item": "create:precision_mechanism"
+		},
+		"T": {
+			"item": "create:electron_tube"
+		}
+	},
+	"result": {
+		"id": "cfhcore:data_comparator",
+		"count": 1
+	}
+}
