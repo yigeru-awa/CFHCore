@@ -125,6 +125,14 @@ def commandControlsRegression = tasks.register('commandControlsRegression', Java
 	mainClass = 'com.onehumanawa.cfhcore.content.interfaceui.client.CommandControlsRegression'
 	javaLauncher = javaToolchains.launcherFor(java.toolchain)
 }
+def questRegression = tasks.register('questRegression', JavaExec) {
+	group = 'verification'
+	description = 'Checks quest dependencies, team progress and reward ownership without launching Minecraft.'
+	dependsOn tasks.named(optimizationTest.classesTaskName)
+	classpath = optimizationTest.output + optimizationTest.compileClasspath
+	mainClass = 'com.onehumanawa.cfhcore.content.quest.QuestRegression'
+	javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}
 def miningRegression = tasks.register('miningRegression', JavaExec) {
 	group = 'verification'
 	description = 'Checks mining shapes, batch limits and denied positions.'
@@ -150,10 +158,36 @@ def irisRegression = tasks.register('irisRegression', JavaExec) {
 	javaLauncher = javaToolchains.launcherFor(java.toolchain)
 }
 tasks.named('check') {
-	dependsOn optimizationRegression, commandControlsRegression, miningRegression, campaignRegression, irisRegression
+	dependsOn optimizationRegression, commandControlsRegression, questRegression, miningRegression, campaignRegression, irisRegression
 }
 
+// FML excludes early service providers from game-layer mod discovery. Keep the two artifacts separate.
+def earlyWindow = sourceSets.create('earlyWindow') {
+	compileClasspath += configurations.compileClasspath
+}
+tasks.named(earlyWindow.processResourcesTaskName) {
+	from('src/main/resources/assets/cfhcore/lang') {
+		include 'en_us.json', 'zh_cn.json'
+		into 'META-INF/horizonos'
+	}
+	from('src/main/resources/assets/cfhcore/font') {
+		include 'orbit_han.ttf'
+		into 'META-INF/horizonos'
+	}
+	from('src/main/resources/META-INF/licenses') {
+		include 'NotoSansSC-OFL.txt'
+		into 'META-INF/licenses'
+	}
+}
+def earlyWindowJar = tasks.register('earlyWindowJar', Jar) {
+	archiveFileName = 'horizonos-earlywindow.jar'
+	from earlyWindow.output
+	manifest.attributes('Automatic-Module-Name': 'com.onehumanawa.horizonos.earlywindow')
+}
+tasks.named('assemble') { dependsOn earlyWindowJar }
+
 dependencies {
+	earlyWindowCompileOnly('net.neoforged.fancymodloader:earlydisplay:4.0.44') { transitive = false }
 
     // Create
     implementation("com.simibubi.create:${createModule}:${create_version}:slim") { transitive = false }
