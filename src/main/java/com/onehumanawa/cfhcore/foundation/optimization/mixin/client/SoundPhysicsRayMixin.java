@@ -1,4 +1,4 @@
-package com.onehumanawa.cfhcore.foundation.optimization.mixin;
+package com.onehumanawa.cfhcore.foundation.optimization.mixin.client;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;

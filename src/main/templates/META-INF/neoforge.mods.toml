@@ -44,6 +44,8 @@ config = "${mod_id}.modernui.mixins.json"
 [[mixins]]
 config = "${mod_id}.optimization.mixins.json"
 [[mixins]]
+config = "${mod_id}.sliceanddice.mixins.json"
+[[mixins]]
 config = "${mod_id}.iris.mixins.json"
 [[accessTransformers]]
 file = "META-INF/accesstransformer.cfg"

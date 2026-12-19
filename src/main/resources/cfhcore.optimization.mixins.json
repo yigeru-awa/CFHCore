@@ -1,31 +1,30 @@
 {
-  "required": false,
-  "minVersion": "0.8",
-  "package": "com.onehumanawa.cfhcore.foundation.optimization.mixin",
-  "plugin": "com.onehumanawa.cfhcore.foundation.optimization.OptimizationMixinPlugin",
-  "compatibilityLevel": "JAVA_21",
-  "mixins": [
-    "MixinTorquePropagator",
-    "CookingPotRecipeMixin",
-    "ChainConveyorRoutingMixin",
-    "KineticNetworkUpdateMixin",
-    "MachineRecipeTrieMixin",
-    "BeltInventoryMixin",
-    "BeltInteractionMixin",
-    "TrackGraphMixin",
-    "FluidNetworkMixin",
-    "FluidPropagationMixin",
-    "LogisticsRequestMixin",
-    "SlicerRecipeMixin",
-    "DyedContainerInventoryMixin"
-  ],
-  "client": [
-    "SoundPhysicsRayMixin",
-    "ContraptionVisualMixin",
-    "StellarKineticVboMixin",
-    "GogglesBeltThroughputMixin"
-  ],
-  "injectors": {
-    "defaultRequire": 1
-  }
+	"required": false,
+	"minVersion": "0.8",
+	"package": "com.onehumanawa.cfhcore.foundation.optimization.mixin",
+	"plugin": "com.onehumanawa.cfhcore.foundation.optimization.OptimizationMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"TorquePropagatorMixin",
+		"compat.CookingPotRecipeMixin",
+		"ChainConveyorRoutingMixin",
+		"KineticNetworkUpdateMixin",
+		"MachineRecipeTrieMixin",
+		"BeltInventoryMixin",
+		"BeltInteractionMixin",
+		"TrackGraphMixin",
+		"FluidNetworkMixin",
+		"FluidPropagationMixin",
+		"LogisticsRequestMixin",
+		"compat.DyedContainerInventoryMixin"
+	],
+	"client": [
+		"client.SoundPhysicsRayMixin",
+		"client.ContraptionVisualMixin",
+		"client.StellarKineticVboMixin",
+		"client.GogglesBeltThroughputMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
 }

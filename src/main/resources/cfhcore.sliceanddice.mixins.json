@@ -1,0 +1,13 @@
+{
+	"required": false,
+	"minVersion": "0.8",
+	"package": "com.onehumanawa.cfhcore.compat.sliceanddice.mixin",
+	"plugin": "com.onehumanawa.cfhcore.foundation.optimization.OptimizationMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"SlicerRecipeMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

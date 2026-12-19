@@ -1,6 +1,10 @@
 package com.onehumanawa.cfhcore.foundation.optimization;
 
 import java.util.Arrays;
+import java.util.List;
+import java.util.Random;
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
 
 import it.unimi.dsi.fastutil.longs.LongArraySet;
 import org.apache.commons.lang3.mutable.MutableInt;
@@ -9,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.item.ItemStack;
 
+import net.neoforged.neoforge.common.util.RecipeMatcher;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.wrapper.CombinedInvWrapper;
 
@@ -18,9 +23,10 @@ import com.onehumanawa.cfhcore.foundation.optimization.algorithm.ChainRouteBatch
 import com.onehumanawa.cfhcore.foundation.optimization.algorithm.ContraptionLightSections;
 import com.onehumanawa.cfhcore.foundation.optimization.algorithm.IndexedCombinedInventory;
 import com.onehumanawa.cfhcore.foundation.optimization.algorithm.PipeFrontier;
+import com.onehumanawa.cfhcore.foundation.optimization.algorithm.SmallRecipeMatcher;
 
-import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorRoutingTable.RoutingTableEntry;
 import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorRoutingTable;
+import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorRoutingTable.RoutingTableEntry;
 
 /** Offline comparisons against the untransformed Create routing code and the original hot paths. */
 public final class CreateHotPathRegression {
@@ -31,7 +37,39 @@ public final class CreateHotPathRegression {
 		renderContexts();
 		acousticRays();
 		splitQueue();
-		System.out.println("PASS: routing, light sections, inventory, model contexts, acoustic rays and track queues");
+		recipeAssignments();
+		System.out.println("PASS: routing, lighting, inventory, rendering, acoustics, track queues and recipe matching");
+	}
+
+	/** Compare all matches up to four slots, then sample the larger matrices with a fixed seed. */
+	private static void recipeAssignments() {
+		var random = new Random(0xCF1C0DEL);
+		for (int size = 0; size <= SmallRecipeMatcher.MAX_INPUTS; size++) {
+			List<Integer> inputs = IntStream.range(0, size).boxed().toList();
+			long limit = 1L << (size * size);
+			int trials = size <= 4 ? (int) limit : 4096;
+			for (int i = 0; i < trials; i++) {
+				long matrix = size <= 4 ? i : random.nextLong(limit);
+				compareAssignment(inputs, matrix);
+			}
+		}
+	}
+
+	private static void compareAssignment(List<Integer> inputs, long matrix) {
+		// Predicates supplied by other mods can observe which inputs have already been claimed.
+		var calls = new StringBuilder();
+		List<Predicate<Integer>> tests = inputs.stream().<Predicate<Integer>>map(test -> input -> {
+			int bit = test * inputs.size() + input;
+			calls.append((char) ('A' + bit));
+			return (matrix & (1L << bit)) != 0;
+		}).toList();
+		int[] expected = RecipeMatcher.findMatches(inputs, tests);
+		String expectedCalls = calls.toString();
+		calls.setLength(0);
+		int[] actual = SmallRecipeMatcher.findMatches(inputs, tests);
+		if (!Arrays.equals(expected, actual) || !expectedCalls.contentEquals(calls)) {
+			throw new AssertionError("Recipe match changed for " + inputs.size() + " slots and mask " + matrix);
+		}
 	}
 
 	private static void renderContexts() {
@@ -130,12 +168,35 @@ public final class CreateHotPathRegression {
 	}
 
 	private record Probe(int index, int getSlots) implements IItemHandlerModifiable {
-		@Override public int getSlotLimit(int slot) { return (index << 8) | slot; }
-		@Override public ItemStack getStackInSlot(int slot) { throw new UnsupportedOperationException(); }
-		@Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) { throw new UnsupportedOperationException(); }
-		@Override public ItemStack extractItem(int slot, int amount, boolean simulate) { throw new UnsupportedOperationException(); }
-		@Override public boolean isItemValid(int slot, ItemStack stack) { throw new UnsupportedOperationException(); }
-		@Override public void setStackInSlot(int slot, ItemStack stack) { throw new UnsupportedOperationException(); }
+		@Override
+		public int getSlotLimit(int slot) {
+			return (index << 8) | slot;
+		}
+
+		@Override
+		public ItemStack getStackInSlot(int slot) {
+			throw new UnsupportedOperationException();
+		}
+
+		@Override
+		public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+			throw new UnsupportedOperationException();
+		}
+
+		@Override
+		public ItemStack extractItem(int slot, int amount, boolean simulate) {
+			throw new UnsupportedOperationException();
+		}
+
+		@Override
+		public boolean isItemValid(int slot, ItemStack stack) {
+			throw new UnsupportedOperationException();
+		}
+
+		@Override
+		public void setStackInSlot(int slot, ItemStack stack) {
+			throw new UnsupportedOperationException();
+		}
 	}
 
 	private static void require(boolean condition, String message) {
