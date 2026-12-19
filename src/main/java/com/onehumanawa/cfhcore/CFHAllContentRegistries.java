@@ -30,6 +30,7 @@ import com.onehumanawa.cfhcore.content.processing.RetiredItems;
 
 import com.simibubi.create.AllItems;
 import com.simibubi.create.api.stress.BlockStressValues;
+import com.simibubi.create.content.processing.AssemblyOperatorBlockItem;
 import com.tterrag.registrate.Registrate;
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
 import com.tterrag.registrate.util.entry.BlockEntry;
@@ -70,7 +71,8 @@ public final class CFHAllContentRegistries {
 		return REGISTRATE.block(name, OpticalHeadBlock::new)
 			.properties(properties -> properties.strength(3).noOcclusion())
 			.onRegister(block -> BlockStressValues.IMPACTS.register(block, () -> impact))
-			.simpleItem().register();
+			.item(AssemblyOperatorBlockItem::new).build()
+			.register();
 	}
 
 	/** Visits this mod's registered items, including block items, after registry events have finished. */
