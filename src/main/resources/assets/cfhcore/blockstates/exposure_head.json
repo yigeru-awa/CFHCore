@@ -1,0 +1,20 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "cfhcore:block/exposure_head",
+			"y": 0
+		},
+		"facing=east": {
+			"model": "cfhcore:block/exposure_head",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "cfhcore:block/exposure_head",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "cfhcore:block/exposure_head",
+			"y": 270
+		}
+	}
+}

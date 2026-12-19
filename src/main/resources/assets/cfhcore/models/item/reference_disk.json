@@ -1,0 +1,26 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "cfhcore:item/iron_standard"
+	},
+	"overrides": [
+		{
+			"predicate": {
+				"cfhcore:reference_metal": 1
+			},
+			"model": "cfhcore:item/copper_standard"
+		},
+		{
+			"predicate": {
+				"cfhcore:reference_metal": 2
+			},
+			"model": "cfhcore:item/brass_standard"
+		},
+		{
+			"predicate": {
+				"cfhcore:reference_metal": 3
+			},
+			"model": "cfhcore:item/gold_standard"
+		}
+	]
+}

@@ -1,0 +1,7 @@
+{
+	"replace": false,
+	"values": [
+		"cfhcore:exposure_head",
+		"cfhcore:differential_analyzer"
+	]
+}

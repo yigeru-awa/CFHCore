@@ -1,0 +1,140 @@
+{
+	"parent": "minecraft:block/block",
+	"textures": {
+		"particle": "create:block/brass_casing",
+		"case": "create:block/brass_casing",
+		"shaft": "create:block/brass_gearbox",
+		"panel": "cfhcore:block/exposure_head",
+		"lens": "cfhcore:block/optical_lens"
+	},
+	"elements": [
+		{
+			"from": [
+				0,
+				3,
+				1
+			],
+			"to": [
+				16,
+				15,
+				15
+			],
+			"faces": {
+				"north": {
+					"texture": "#shaft"
+				},
+				"east": {
+					"texture": "#panel"
+				},
+				"south": {
+					"texture": "#shaft"
+				},
+				"west": {
+					"texture": "#panel"
+				},
+				"up": {
+					"texture": "#case"
+				},
+				"down": {
+					"texture": "#case"
+				}
+			}
+		},
+		{
+			"from": [
+				1,
+				15,
+				2
+			],
+			"to": [
+				15,
+				16,
+				14
+			],
+			"faces": {
+				"north": {
+					"texture": "#case"
+				},
+				"east": {
+					"texture": "#case"
+				},
+				"south": {
+					"texture": "#case"
+				},
+				"west": {
+					"texture": "#case"
+				},
+				"up": {
+					"texture": "#case"
+				},
+				"down": {
+					"texture": "#case"
+				}
+			}
+		},
+		{
+			"from": [
+				2,
+				2,
+				2
+			],
+			"to": [
+				14,
+				3,
+				14
+			],
+			"faces": {
+				"north": {
+					"texture": "#case"
+				},
+				"east": {
+					"texture": "#case"
+				},
+				"south": {
+					"texture": "#case"
+				},
+				"west": {
+					"texture": "#case"
+				},
+				"up": {
+					"texture": "#case"
+				},
+				"down": {
+					"texture": "#case"
+				}
+			}
+		},
+		{
+			"from": [
+				4,
+				0,
+				4
+			],
+			"to": [
+				12,
+				2,
+				12
+			],
+			"faces": {
+				"north": {
+					"texture": "#shaft"
+				},
+				"east": {
+					"texture": "#shaft"
+				},
+				"south": {
+					"texture": "#shaft"
+				},
+				"west": {
+					"texture": "#shaft"
+				},
+				"up": {
+					"texture": "#case"
+				},
+				"down": {
+					"texture": "#lens"
+				}
+			}
+		}
+	]
+}
