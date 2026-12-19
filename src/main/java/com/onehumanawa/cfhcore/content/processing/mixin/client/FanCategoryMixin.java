@@ -1,4 +1,4 @@
-package com.onehumanawa.cfhcore.content.processing.mixin;
+package com.onehumanawa.cfhcore.content.processing.mixin.client;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;

@@ -1,7 +1,11 @@
 package com.onehumanawa.cfhcore.content.processing;
 
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,10 +15,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.item.trading.MerchantOffer;
 
 /** Shared exclusions for the Overworld campaign. Keep ordinary materials such as quartz and obsidian. */
 public final class RetiredItems {
-	private static final Set<String> EXCLUDED = Set.of(
+	private static final Set<ResourceLocation> EXCLUDED = Stream.of(
 		"minecraft:blast_furnace", "minecraft:smithing_table", "minecraft:ancient_debris", "minecraft:lodestone",
 		"minecraft:respawn_anchor", "minecraft:recovery_compass", "minecraft:echo_shard", "minecraft:elytra",
 		"minecraft:phantom_membrane", "minecraft:dragon_breath", "minecraft:dragon_egg", "minecraft:dragon_head",
@@ -32,7 +37,12 @@ public final class RetiredItems {
 		"minecraft:structure_block", "minecraft:jigsaw", "minecraft:command_block_minecart",
 		"create:empty_blaze_burner", "create:blaze_burner", "create:blaze_cake_base", "create:blaze_cake",
 		"create:creative_blaze_cake", "create:cinder_flour", "create:haunted_bell", "create:experience_nugget",
-		"create:experience_block", "farmersdelight:nether_salad");
+		"create:experience_block", "farmersdelight:nether_salad")
+		.map(ResourceLocation::parse)
+		.collect(Collectors.toUnmodifiableSet());
+
+	// Only runtime registry IDs are cached. Never retain arbitrary recipe IDs or stack components across reloads.
+	private static final Map<ResourceLocation, Boolean> REGISTRY_RULES = new ConcurrentHashMap<>();
 
 	private static final Pattern FAMILIES = Pattern.compile(
 		"(^|[/_])(smithing_template|netherite|netherrack|nether|ender|shulker|chorus|purpur|sculk|wither|command_block|"
@@ -48,7 +58,7 @@ public final class RetiredItems {
 			return false;
 		}
 		String path = id.getPath();
-		return EXCLUDED.contains(id.toString()) || FAMILIES.matcher(path).find()
+		return EXCLUDED.contains(id) || FAMILIES.matcher(path).find()
 			|| id.getNamespace().equals("minecraft") && VANILLA.matcher(path).find();
 	}
 
@@ -59,10 +69,31 @@ public final class RetiredItems {
 		if (stack.is(Items.POTION)) {
 			return !stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER);
 		}
-		return blocked(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+		return blockedRegistryEntry(BuiltInRegistries.ITEM.getKey(stack.getItem()));
 	}
 
-	public static void stripMagic(ItemStack stack) {
+	static boolean blockedRegistryEntry(ResourceLocation id) {
+		return id != null && REGISTRY_RULES.computeIfAbsent(id, RetiredItems::blocked);
+	}
+
+	/** For use with removeIf on generated loot. Existing player inventories are never passed here. */
+	static boolean discardLoot(ItemStack stack) {
+		if (blocked(stack)) {
+			return true;
+		}
+		stripMagic(stack);
+		return false;
+	}
+
+	public static boolean discardTrade(MerchantOffer offer) {
+		if (blocked(offer.getResult()) || blocked(offer.getBaseCostA()) || blocked(offer.getCostB())) {
+			return true;
+		}
+		stripMagic(offer.getResult());
+		return false;
+	}
+
+	private static void stripMagic(ItemStack stack) {
 		if (!stack.isEmpty()) {
 			if (stack.has(DataComponents.TRIM)) {
 				stack.remove(DataComponents.TRIM);

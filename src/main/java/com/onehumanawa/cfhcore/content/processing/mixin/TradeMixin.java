@@ -15,9 +15,6 @@ abstract class TradeMixin {
 	/** At AbstractVillager.getOffers RETURN, filter generated and restored offers before sending them to players. */
 	@Inject(method = "getOffers", at = @At("RETURN"))
 	private void cfhcore$offers(CallbackInfoReturnable<MerchantOffers> result) {
-		var offers = result.getReturnValue();
-		offers.removeIf(offer -> RetiredItems.blocked(offer.getResult()) || RetiredItems.blocked(offer.getBaseCostA())
-			|| RetiredItems.blocked(offer.getCostB()));
-		offers.forEach(offer -> RetiredItems.stripMagic(offer.getResult()));
+		result.getReturnValue().removeIf(RetiredItems::discardTrade);
 	}
 }

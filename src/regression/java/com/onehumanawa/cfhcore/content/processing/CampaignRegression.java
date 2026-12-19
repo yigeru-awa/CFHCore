@@ -4,9 +4,11 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Set;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
@@ -17,6 +19,7 @@ public final class CampaignRegression {
 
 	public static void main(String[] args) throws IOException {
 		checkArchive();
+		checkResultFiltering();
 		for (String path : List.of("spire_armor_trim_smithing_template", "netherite_upgrade_smithing_template",
 				"ender_pearl", "enchanted_book", "totem_of_undying", "purple_shulker_box")) {
 			if (!RetiredItems.blocked(ResourceLocation.withDefaultNamespace(path))) {
@@ -36,6 +39,38 @@ public final class CampaignRegression {
 					{"type":"minecraft:crafting_shaped","key":{"A":{"item":"minecraft:ender_pearl"}}}
 					"""))) {
 			throw new AssertionError("Recipe filtering changed");
+		}
+	}
+
+	private static void checkResultFiltering() {
+		var first = ResourceLocation.parse("test:first");
+		var removed = ResourceLocation.parse("test:removed");
+		var last = ResourceLocation.parse("test:last");
+		var source = new LinkedHashMap<ResourceLocation, JsonElement>();
+		source.put(first, JsonParser.parseString("""
+			{"type":"create:crushing","results":[{"id":"minecraft:iron_ingot"},{"id":"create:experience_nugget"},
+			{"id":"minecraft:enchanted_book"},{"id":"minecraft:gold_ingot","chance":0.25}]}
+			"""));
+		source.put(removed, JsonParser.parseString("""
+			{"type":"create:crushing","results":[{"id":"minecraft:ender_pearl"},{"id":"minecraft:quartz"}]}
+			"""));
+		source.put(last, JsonParser.parseString("""
+			{"type":"create:milling","results":[]}
+			"""));
+		var filtered = CampaignRecipes.filter(source);
+		if (!List.copyOf(filtered.keySet()).equals(List.of(first, last)) || !source.containsKey(removed)) {
+			throw new AssertionError("Recipe filtering changed the source keys, iteration order or primary result rule");
+		}
+		var expected = JsonParser.parseString("""
+			[{"id":"minecraft:iron_ingot"},{"id":"minecraft:gold_ingot","chance":0.25}]
+			""");
+		if (!expected.equals(filtered.get(first).getAsJsonObject().get("results"))) {
+			throw new AssertionError("Byproduct removal changed a surviving output or skipped an adjacent exclusion");
+		}
+		if (!CampaignRecipes.discard(JsonParser.parseString("""
+				{"type":"create:milling","results":[{"id":"minecraft:gold_ingot"}],"ingredients":[{"tag":"c:ores/netherite"}]}
+				"""))) {
+			throw new AssertionError("Checking Create outputs skipped the banned ingredient");
 		}
 	}
 

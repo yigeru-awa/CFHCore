@@ -1,65 +1,85 @@
 package com.onehumanawa.cfhcore.content.processing;
 
-import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import net.minecraft.resources.ResourceLocation;
 
-/** Remove obsolete production paths before recipe decoding, retaining usable secondary ore outputs. */
+/** Filter prepared JSON before decoding. Create byproducts can be removed without losing the primary product. */
 public final class CampaignRecipes {
 	private CampaignRecipes() {}
+
+	/** Keep source iteration order. As in the original reload hook, surviving recipe objects are edited in place. */
+	public static Map<ResourceLocation, JsonElement> filter(Map<ResourceLocation, JsonElement> source) {
+		Map<ResourceLocation, JsonElement> recipes = LinkedHashMap.newLinkedHashMap(source.size());
+		source.forEach((id, json) -> {
+			if (!discard(json)) {
+				recipes.put(id, json);
+			}
+		});
+		return recipes;
+	}
 
 	public static boolean discard(JsonElement json) {
 		if (!json.isJsonObject()) {
 			return false;
 		}
 		var recipe = json.getAsJsonObject();
-		String type = text(recipe, "type");
+		var typeField = recipe.get("type");
+		String type = typeField != null && typeField.isJsonPrimitive() ? typeField.getAsString() : "";
 		if (type.startsWith("minecraft:smithing_") || type.equals("create:haunting")) {
 			return true;
 		}
-		if (type.startsWith("create:") && recipe.has("results") && recipe.get("results").isJsonArray()) {
-			var outputs = recipe.getAsJsonArray("results");
-			if (!outputs.isEmpty() && forbidden(outputs.get(0))) {
+		var results = recipe.get("results");
+		if (type.startsWith("create:") && results instanceof JsonArray outputs) {
+			var entries = outputs.iterator();
+			if (entries.hasNext() && forbidden(entries.next())) {
 				return true;
 			}
-			Iterator<JsonElement> entries = outputs.iterator();
 			while (entries.hasNext()) {
 				if (forbidden(entries.next())) {
 					entries.remove();
 				}
 			}
+			return forbiddenFields(recipe, outputs);
 		}
-		return forbidden(recipe);
-	}
-
-	private static String text(JsonObject object, String field) {
-		return object.has(field) && object.get(field).isJsonPrimitive() ? object.get(field).getAsString() : "";
+		return forbiddenFields(recipe, null);
 	}
 
 	private static boolean forbidden(JsonElement value) {
-		if (value.isJsonArray()) {
-			for (var entry : value.getAsJsonArray()) {
+		if (value instanceof JsonObject object) {
+			return forbiddenFields(object, null);
+		}
+		if (value instanceof JsonArray array) {
+			for (var entry : array) {
 				if (forbidden(entry)) {
 					return true;
 				}
 			}
-		} else if (value.isJsonObject()) {
-			for (var field : value.getAsJsonObject().entrySet()) {
-				var child = field.getValue();
-				if (child.isJsonPrimitive()) {
-					switch (field.getKey()) {
-						case "item", "id", "result", "ingredient", "tag" -> {
-							if (RetiredItems.blocked(ResourceLocation.tryParse(child.getAsString()))) {
-								return true;
-							}
+		}
+		return false;
+	}
+
+	private static boolean forbiddenFields(JsonObject object, JsonArray checkedOutputs) {
+		for (var field : object.entrySet()) {
+			var child = field.getValue();
+			if (child == checkedOutputs) {
+				continue;
+			}
+			if (child.isJsonPrimitive()) {
+				switch (field.getKey()) {
+					case "item", "id", "result", "ingredient", "tag" -> {
+						if (RetiredItems.blocked(ResourceLocation.tryParse(child.getAsString()))) {
+							return true;
 						}
 					}
-				} else if (forbidden(child)) {
-					return true;
 				}
+			} else if (forbidden(child)) {
+				return true;
 			}
 		}
 		return false;

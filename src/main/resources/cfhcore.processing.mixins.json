@@ -10,7 +10,7 @@
 		"TradeMixin"
 	],
 	"client": [
-		"FanCategoryMixin"
+		"client.FanCategoryMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
