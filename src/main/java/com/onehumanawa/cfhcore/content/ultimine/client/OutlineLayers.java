@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.RenderType;
 final class OutlineLayers extends RenderType {
 	private static final RenderType SURFACE = layer("cfhcore_selection", LEQUAL_DEPTH_TEST);
 	private static final RenderType FAINT = layer("cfhcore_selection_faint", NO_DEPTH_TEST);
+	private static final RenderType[] LAYERS = {SURFACE, FAINT};
 
 	private OutlineLayers() {
 		super("cfhcore_outline", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.DEBUG_LINES,
@@ -33,7 +34,7 @@ final class OutlineLayers extends RenderType {
 	}
 
 	static void draw(MultiBufferSource.BufferSource buffers, Matrix4f pose, List<SelectionOutline.Edge> edges) {
-		for (var layer : List.of(SURFACE, FAINT)) {
+		for (var layer : LAYERS) {
 			int alpha = layer == SURFACE ? 255 : 45;
 			var vertices = buffers.getBuffer(layer);
 			for (var edge : edges) {

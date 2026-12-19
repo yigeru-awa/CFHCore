@@ -1,8 +1,6 @@
 package com.onehumanawa.cfhcore.content.ultimine.client;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import org.lwjgl.glfw.GLFW;
 
@@ -10,9 +8,9 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -23,19 +21,22 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import com.onehumanawa.cfhcore.content.ultimine.MiningSelection;
 import com.onehumanawa.cfhcore.content.ultimine.MiningShape;
-import com.onehumanawa.cfhcore.content.ultimine.Ultimine;
 import com.onehumanawa.cfhcore.net.UltimineInput;
 
 /** Local estimates never authorize a block break. */
 public final class UltimineClient {
 	private static final String PREFIX = "cfhcore.ultimine.";
-	private static final KeyMapping HOLD = new KeyMapping(PREFIX + "hold", GLFW.GLFW_KEY_GRAVE_ACCENT, "key.categories.gameplay");
+	private static final KeyMapping HOLD = new KeyMapping(PREFIX + "hold", GLFW.GLFW_KEY_GRAVE_ACCENT,
+		"key.categories.gameplay");
 	private static final KeyMapping NEXT = new KeyMapping(PREFIX + "next", GLFW.GLFW_KEY_UP, "key.categories.gameplay");
-	private static final KeyMapping PREV = new KeyMapping(PREFIX + "previous", GLFW.GLFW_KEY_DOWN, "key.categories.gameplay");
-	private static final MiningShape[] SHAPES = MiningShape.values();
-	private static final List<BlockPos> PREVIEW = new ArrayList<>();
-	private static List<BlockPos> outlined = List.of();
+	private static final KeyMapping PREV =
+		new KeyMapping(PREFIX + "previous", GLFW.GLFW_KEY_DOWN, "key.categories.gameplay");
+	private static final int OUTLINE_LIMIT = 256;
+	private static final List<KeyMapping> CYCLE_KEYS = List.of(NEXT, PREV);
+	private static int selected;
+	private static List<BlockPos> preview = List.of();
 	private static List<SelectionOutline.Edge> outline = List.of();
 	private static int mode, heartbeat;
 	private static double scroll;
@@ -72,31 +73,29 @@ public final class UltimineClient {
 		scroll -= delta;
 		int steps = (int) scroll;
 		scroll -= steps;
-		mode = Math.floorMod(mode + steps, SHAPES.length);
+		mode = Math.floorMod(mode + steps, MiningShape.MODES.size());
 	}
 
 	private static void highlight(RenderHighlightEvent.Block event) {
-		if (PREVIEW.isEmpty() || !active(Minecraft.getInstance())
-				|| !event.getTarget().getBlockPos().equals(PREVIEW.getFirst())) {
+		if (preview.isEmpty() || !active(Minecraft.getInstance())
+				|| !event.getTarget().getBlockPos().equals(preview.getFirst())) {
 			return;
 		}
 		event.setCanceled(true);
 	}
 
 	private static void renderOutline(RenderLevelStageEvent event) {
-		if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || PREVIEW.isEmpty()) {
+		if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || preview.isEmpty()) {
 			return;
 		}
 		var mc = Minecraft.getInstance();
-		var anchor = PREVIEW.getFirst();
+		var anchor = preview.getFirst();
 		if (!active(mc) || mc.options.hideGui || !(mc.hitResult instanceof BlockHitResult hit)
 				|| hit.getType() != HitResult.Type.BLOCK || !hit.getBlockPos().equals(anchor)) {
 			return;
 		}
-		var visible = PREVIEW.subList(0, Math.min(256, PREVIEW.size()));
-		if (!outlined.equals(visible)) {
-			outlined = List.copyOf(visible);
-			outline = SelectionOutline.edges(outlined);
+		if (outline.isEmpty()) {
+			outline = SelectionOutline.edges(preview);
 		}
 		var camera = event.getCamera().getPosition();
 		var stack = event.getPoseStack();
@@ -112,11 +111,9 @@ public final class UltimineClient {
 	private static void tick(ClientTickEvent.Pre event) {
 		var mc = Minecraft.getInstance();
 		var player = mc.player;
-		PREVIEW.clear();
 		if (player == null || mc.level == null || !player.connection.hasChannel(UltimineInput.TYPE)) {
 			sent = -1;
-			outlined = List.of();
-			outline = List.of();
+			updatePreview(List.of());
 			scroll = 0;
 			return;
 		}
@@ -124,14 +121,10 @@ public final class UltimineClient {
 		if (!held || !menu()) {
 			scroll = 0;
 		}
-		if (!held) {
-			outlined = List.of();
-			outline = List.of();
-		}
-		for (var binding : List.of(NEXT, PREV)) {
+		for (var binding : CYCLE_KEYS) {
 			while (binding.consumeClick()) {
 				if (held && menu()) {
-					mode = Math.floorMod(mode + (binding == NEXT ? 1 : -1), SHAPES.length);
+					mode = Math.floorMod(mode + (binding == NEXT ? 1 : -1), MiningShape.MODES.size());
 				}
 			}
 		}
@@ -142,7 +135,20 @@ public final class UltimineClient {
 			heartbeat = 10;
 		}
 		if (held && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
-			PREVIEW.addAll(Ultimine.select(player, hit.getBlockPos(), hit.getDirection().getOpposite(), SHAPES[mode]));
+			updatePreview(MiningSelection.select(player, hit.getBlockPos(), hit.getDirection().getOpposite(),
+				MiningShape.MODES.get(mode)));
+		} else {
+			updatePreview(List.of());
+		}
+	}
+
+	/** Compare only on game ticks, retain only the portion that can be drawn, and build edges on demand. */
+	private static void updatePreview(List<BlockPos> positions) {
+		selected = positions.size();
+		var visible = selected > OUTLINE_LIMIT ? positions.subList(0, OUTLINE_LIMIT) : positions;
+		if (!preview.equals(visible)) {
+			preview = List.copyOf(visible);
+			outline = List.of();
 		}
 	}
 
@@ -159,40 +165,6 @@ public final class UltimineClient {
 		if (!active(mc) || mc.options.hideGui) {
 			return;
 		}
-		var g = event.getGuiGraphics();
-		var font = mc.font;
-		boolean valid = !PREVIEW.isEmpty();
-		var status = Component.translatable(PREFIX + (valid ? "active" : "inactive"), PREVIEW.size());
-		int range = menu() ? 2 : 0;
-		var hint = Component.translatable(PREFIX + "hint", shiftBound() ? "Ctrl" : "Shift");
-		int indent = range == 0 ? 0 : 12;
-		int width = Math.max(font.width(status), range == 0 ? font.width(hint) : 0);
-		var labels = new ArrayList<Component>();
-		for (int i = -range; i <= range; i++) {
-			var shape = SHAPES[Math.floorMod(mode + i, SHAPES.length)];
-			var label = Component.translatable(PREFIX + shape.name().toLowerCase(Locale.ROOT));
-			labels.add(label);
-			width = Math.max(width, indent + font.width(label));
-		}
-
-		// Reserve the first HUD row for the performance overlay.
-		int step = font.lineHeight + 2;
-		int left = 3, top = step + 4;
-		int rows = range == 0 ? 3 : 1 + labels.size();
-		int height = rows * step + 6;
-		g.fill(left, top, left + width + 12, top + height, 0xC0181818);
-		g.renderOutline(left, top, width + 12, height, 0xCC999999);
-		int x = left + 6, y = top + 4;
-		g.drawString(font, status, x, y, valid ? 0xFF80FF80 : 0xFFFF8080);
-		for (int i = 0; i < labels.size(); i++) {
-			y += step;
-			g.drawString(font, labels.get(i), x + indent, y, i == range ? 0xFFFFFF55 : 0xFFAAAAAA);
-			if (range > 0 && i == range) {
-				g.drawString(font, ">", x, y, 0xFFFFFF55);
-			}
-		}
-		if (range == 0) {
-			g.drawString(font, hint, x, y + step, 0xFFAAAAAA);
-		}
+		UltimineHud.draw(event.getGuiGraphics(), mc.font, mode, selected, menu(), shiftBound());
 	}
 }
