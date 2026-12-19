@@ -1,0 +1,20 @@
+{
+	"slate.settings.section.inventory": "物品栏",
+	"slate.settings.quick_actions": "快捷操作按钮",
+	"slate.settings.quick_actions.tip": "在物品栏左上角显示三个小按钮，可一键更改时间、游戏模式和天气。按钮会执行原版命令，仅对有相应权限的玩家（管理员）显示。",
+	"slate.quick.time": "时间：%s",
+	"slate.quick.time.day": "白天",
+	"slate.quick.time.day.go": "点击切换到白天",
+	"slate.quick.time.noon": "正午",
+	"slate.quick.time.noon.go": "点击切换到正午",
+	"slate.quick.time.night": "夜晚",
+	"slate.quick.time.night.go": "点击切换到夜晚",
+	"slate.quick.gamemode": "游戏模式：%s",
+	"slate.quick.gamemode.go": "点击切换到%s",
+	"slate.quick.weather": "天气：%s",
+	"slate.quick.weather.clear": "晴天",
+	"slate.quick.weather.clear.go": "点击停止降雨",
+	"slate.quick.weather.rain": "下雨",
+	"slate.quick.weather.rain.go": "点击开始降雨",
+	"slate.quick.weather.thunder": "雷暴"
+}

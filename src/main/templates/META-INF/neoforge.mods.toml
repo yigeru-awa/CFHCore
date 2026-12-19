@@ -8,6 +8,10 @@ displayName = "${mod_name}"
 authors = "${mod_authors}"
 description = '''${mod_description}'''
 [[mixins]]
+config = "slate.mixins.json"
+[[mixins]]
+config = "slate.neoforge.mixins.json"
+[[mixins]]
 config = "${mod_id}.processing.mixins.json"
 [[mixins]]
 config = "${mod_id}.ctm.mixins.json"
