@@ -33,8 +33,8 @@ public final class SlateRegression {
 				}
 			}
 		}
-		if (keys.size() != (args.length > 1 ? 67 : 55) || deps.isEmpty() || !keys.containsAll(deps)
-				|| signals.size() != (args.length > 1 ? 5 : 0))
+		if (keys.size() != (args.length > 1 ? 67 : 93) || deps.isEmpty() || !keys.containsAll(deps)
+				|| signals.size() != (args.length > 1 ? 5 : 6))
 			throw new AssertionError(keys.size() + " quests, signals: " + signals);
 		Path head = book.resolve("book.json");
 		String edit = Files.readString(head) + "\n";

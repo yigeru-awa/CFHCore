@@ -13,6 +13,9 @@ These files take precedence over the original campaign.
 
 The quest graph and editor preview draw connections without arrowheads.
 
+Precision instruments call `QuestsApi.progress` for `custom` objectives with a
+`value` of `cfhcore:precision/<action>`.
+
 ## Progress migration
 
 On the first migration, CFHCore reads the world's `data/cfhcore_quests.dat` and writes

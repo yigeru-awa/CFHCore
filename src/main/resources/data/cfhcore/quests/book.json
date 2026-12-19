@@ -1641,6 +1641,1060 @@
 				}
 			],
 			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_start",
+			"chapter": "precision",
+			"title": "@log.precision_start",
+			"description": "@notes.precision_start",
+			"icon": "create:precision_mechanism",
+			"x": 0,
+			"y": 0,
+			"requires": [
+				"steam24"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:precision_mechanism",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:precision_mechanism",
+					"count": 3
+				},
+				{
+					"item": "create:brass_sheet",
+					"count": 16
+				}
+			],
+			"frame": "DIAMOND"
+		},
+		{
+			"id": "precision_gauge",
+			"chapter": "precision",
+			"title": "@log.precision_gauge",
+			"description": "",
+			"icon": "cfhcore:precision_gauge",
+			"x": 1,
+			"y": 0,
+			"requires": [
+				"precision_start"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:precision_gauge",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "minecraft:redstone",
+					"count": 32
+				},
+				{
+					"item": "minecraft:iron_ingot",
+					"count": 8
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_measure",
+			"chapter": "precision",
+			"title": "@log.precision_measure",
+			"description": "@notes.precision_measure",
+			"icon": "cfhcore:precision_gauge",
+			"x": 2,
+			"y": 0,
+			"requires": [
+				"precision_gauge"
+			],
+			"goals": [
+				{
+					"type": "SIGNAL",
+					"target": "cfhcore:precision/measure",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:electron_tube",
+					"count": 8
+				}
+			],
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "precision_disk",
+			"chapter": "precision",
+			"title": "@log.precision_disk",
+			"description": "@notes.precision_disk",
+			"icon": "cfhcore:data_disk",
+			"x": 3,
+			"y": -1,
+			"requires": [
+				"precision_measure"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:data_disk",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "cfhcore:data_disk",
+					"count": 1
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_scanner",
+			"chapter": "precision",
+			"title": "@log.precision_scanner",
+			"description": "",
+			"icon": "cfhcore:precision_scanner",
+			"x": 3,
+			"y": 1,
+			"requires": [
+				"precision_measure"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:precision_scanner",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "minecraft:quartz",
+					"count": 16
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_scan",
+			"chapter": "precision",
+			"title": "@log.precision_scan",
+			"description": "@notes.precision_scan",
+			"icon": "cfhcore:precision_scanner",
+			"x": 4,
+			"y": 0,
+			"requires": [
+				"precision_disk",
+				"precision_scanner"
+			],
+			"goals": [
+				{
+					"type": "SIGNAL",
+					"target": "cfhcore:precision/scan",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:copper_sheet",
+					"count": 12
+				},
+				{
+					"item": "create:iron_sheet",
+					"count": 12
+				}
+			],
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "precision_reader",
+			"chapter": "precision",
+			"title": "@log.precision_reader",
+			"description": "",
+			"icon": "cfhcore:data_reader",
+			"x": 4,
+			"y": -2,
+			"requires": [
+				"precision_disk"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:data_reader",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "minecraft:redstone",
+					"count": 16
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_decode",
+			"chapter": "precision",
+			"title": "@log.precision_decode",
+			"description": "@notes.precision_decode",
+			"icon": "cfhcore:data_reader",
+			"x": 5,
+			"y": -1,
+			"requires": [
+				"precision_scan",
+				"precision_reader"
+			],
+			"goals": [
+				{
+					"type": "SIGNAL",
+					"target": "cfhcore:precision/decode",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "minecraft:comparator",
+					"count": 2
+				}
+			],
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "precision_comparator",
+			"chapter": "precision",
+			"title": "@log.precision_comparator",
+			"description": "",
+			"icon": "cfhcore:data_comparator",
+			"x": 5,
+			"y": 1,
+			"requires": [
+				"precision_scan"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:data_comparator",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:precision_mechanism",
+					"count": 2
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_compare",
+			"chapter": "precision",
+			"title": "@log.precision_compare",
+			"description": "@notes.precision_compare",
+			"icon": "cfhcore:data_comparator",
+			"x": 6,
+			"y": 0,
+			"requires": [
+				"precision_decode",
+				"precision_comparator"
+			],
+			"goals": [
+				{
+					"type": "SIGNAL",
+					"target": "cfhcore:precision/compare",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:brass_casing",
+					"count": 4
+				}
+			],
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "precision_terminal",
+			"chapter": "precision",
+			"title": "@log.precision_terminal",
+			"description": "",
+			"icon": "cfhcore:data_terminal",
+			"x": 7,
+			"y": 0,
+			"requires": [
+				"precision_compare"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:data_terminal",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "minecraft:redstone",
+					"count": 32
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_verify",
+			"chapter": "precision",
+			"title": "@log.precision_verify",
+			"description": "@notes.precision_verify",
+			"icon": "cfhcore:data_terminal",
+			"x": 8,
+			"y": 0,
+			"requires": [
+				"precision_terminal"
+			],
+			"goals": [
+				{
+					"type": "SIGNAL",
+					"target": "cfhcore:precision/verify",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:precision_mechanism",
+					"count": 8
+				},
+				{
+					"item": "create:electron_tube",
+					"count": 16
+				},
+				{
+					"item": "cfhcore:data_disk",
+					"count": 1
+				}
+			],
+			"frame": "DIAMOND"
+		},
+		{
+			"id": "precision_depot",
+			"chapter": "precision",
+			"title": "@log.precision_depot",
+			"description": "",
+			"icon": "create:depot",
+			"x": 1,
+			"y": 2,
+			"requires": [
+				"precision_start"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:depot",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:depot",
+					"count": 3
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_speed",
+			"chapter": "precision",
+			"title": "@log.precision_speed",
+			"description": "@notes.precision_speed",
+			"icon": "create:rotation_speed_controller",
+			"x": 0,
+			"y": 2,
+			"requires": [
+				"precision_depot"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:rotation_speed_controller",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:shaft",
+					"count": 32
+				},
+				{
+					"item": "create:large_cogwheel",
+					"count": 8
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_deployer",
+			"chapter": "precision",
+			"title": "@log.precision_deployer",
+			"description": "",
+			"icon": "create:deployer",
+			"x": 2,
+			"y": 2,
+			"requires": [
+				"precision_depot"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:deployer",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:deployer",
+					"count": 3
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_split",
+			"chapter": "precision",
+			"title": "@log.precision_split",
+			"description": "@notes.precision_split",
+			"icon": "create:brass_tunnel",
+			"x": 2,
+			"y": 3,
+			"requires": [
+				"precision_deployer"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:brass_tunnel",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:brass_tunnel",
+					"count": 6
+				},
+				{
+					"item": "create:belt_connector",
+					"count": 8
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_chute",
+			"chapter": "precision",
+			"title": "@log.precision_chute",
+			"description": "",
+			"icon": "create:smart_chute",
+			"x": 1,
+			"y": 4,
+			"requires": [
+				"precision_split"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:smart_chute",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:smart_chute",
+					"count": 4
+				},
+				{
+					"item": "create:filter",
+					"count": 4
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_arm",
+			"chapter": "precision",
+			"title": "@log.precision_arm",
+			"description": "@notes.precision_arm",
+			"icon": "create:mechanical_arm",
+			"x": 0,
+			"y": 4,
+			"requires": [
+				"precision_chute"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:mechanical_arm",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:mechanical_arm",
+					"count": 1
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_film",
+			"chapter": "precision",
+			"title": "@log.precision_film",
+			"description": "@notes.precision_film",
+			"icon": "cfhcore:coated_film",
+			"x": 3,
+			"y": 2,
+			"requires": [
+				"precision_scanner"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:coated_film",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "minecraft:paper",
+					"count": 32
+				},
+				{
+					"item": "create:copper_sheet",
+					"count": 12
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_exposure",
+			"chapter": "precision",
+			"title": "@log.precision_exposure",
+			"description": "@notes.precision_exposure",
+			"icon": "cfhcore:exposure_head",
+			"x": 4,
+			"y": 2,
+			"requires": [
+				"precision_scan"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:exposure_head",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:shaft",
+					"count": 16
+				},
+				{
+					"item": "create:gearbox",
+					"count": 4
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_sensitive",
+			"chapter": "precision",
+			"title": "@log.precision_sensitive",
+			"description": "@notes.precision_sensitive",
+			"icon": "cfhcore:sensitive_film",
+			"x": 4,
+			"y": 3,
+			"requires": [
+				"precision_film",
+				"precision_exposure"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:sensitive_film",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "minecraft:redstone",
+					"count": 32
+				}
+			],
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "precision_analyzer",
+			"chapter": "precision",
+			"title": "@log.precision_analyzer",
+			"description": "@notes.precision_analyzer",
+			"icon": "cfhcore:differential_analyzer",
+			"x": 6,
+			"y": 2,
+			"requires": [
+				"precision_compare"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:differential_analyzer",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:electron_tube",
+					"count": 8
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_trace",
+			"chapter": "precision",
+			"title": "@log.precision_trace",
+			"description": "@notes.precision_trace",
+			"icon": "cfhcore:iron_ingot_trace",
+			"x": 3,
+			"y": 3,
+			"requires": [
+				"precision_sensitive",
+				"precision_deployer"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:iron_ingot_trace",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:deployer",
+					"count": 2
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_sheet",
+			"chapter": "precision",
+			"title": "@log.precision_sheet",
+			"description": "@notes.precision_sheet",
+			"icon": "cfhcore:iron_sheet_trace",
+			"x": 3,
+			"y": 4,
+			"requires": [
+				"precision_trace"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:iron_sheet_trace",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:brass_funnel",
+					"count": 6
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_pair",
+			"chapter": "precision",
+			"title": "@log.precision_pair",
+			"description": "@notes.precision_pair",
+			"icon": "cfhcore:iron_pair",
+			"x": 4,
+			"y": 4,
+			"requires": [
+				"precision_sheet"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:iron_pair",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:basin",
+					"count": 2
+				},
+				{
+					"item": "create:mechanical_mixer",
+					"count": 1
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_iron",
+			"chapter": "precision",
+			"title": "@log.precision_iron",
+			"description": "@notes.precision_iron",
+			"icon": "cfhcore:reference_disk[cfhcore:reference_metal=iron]",
+			"x": 5,
+			"y": 4,
+			"requires": [
+				"precision_pair",
+				"precision_analyzer"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:reference_disk[cfhcore:reference_metal=iron]",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:deployer",
+					"count": 4
+				},
+				{
+					"item": "create:brass_tunnel",
+					"count": 4
+				}
+			],
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "precision_copper",
+			"chapter": "precision",
+			"title": "@log.precision_copper",
+			"description": "@notes.precision_copper",
+			"icon": "cfhcore:reference_disk[cfhcore:reference_metal=copper]",
+			"x": 4,
+			"y": 5,
+			"requires": [
+				"precision_iron"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:reference_disk[cfhcore:reference_metal=copper]",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:copper_sheet",
+					"count": 24
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_brass",
+			"chapter": "precision",
+			"title": "@log.precision_brass",
+			"description": "@notes.precision_brass",
+			"icon": "cfhcore:reference_disk[cfhcore:reference_metal=brass]",
+			"x": 5,
+			"y": 5,
+			"requires": [
+				"precision_iron"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:reference_disk[cfhcore:reference_metal=brass]",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:brass_sheet",
+					"count": 24
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_gold",
+			"chapter": "precision",
+			"title": "@log.precision_gold",
+			"description": "@notes.precision_gold",
+			"icon": "cfhcore:reference_disk[cfhcore:reference_metal=gold]",
+			"x": 6,
+			"y": 5,
+			"requires": [
+				"precision_iron"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:reference_disk[cfhcore:reference_metal=gold]",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:golden_sheet",
+					"count": 12
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_crafter",
+			"chapter": "precision",
+			"title": "@log.precision_crafter",
+			"description": "@notes.precision_crafter",
+			"icon": "create:mechanical_crafter",
+			"x": 7,
+			"y": 6,
+			"requires": [
+				"precision_analyzer"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:mechanical_crafter",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:mechanical_crafter",
+					"count": 12
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_library",
+			"chapter": "precision",
+			"title": "@log.precision_library",
+			"description": "@notes.precision_library",
+			"icon": "cfhcore:reference_archive",
+			"x": 5,
+			"y": 6,
+			"requires": [
+				"precision_copper",
+				"precision_brass",
+				"precision_gold",
+				"precision_crafter"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:reference_archive",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:precision_mechanism",
+					"count": 4
+				}
+			],
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "precision_archive",
+			"chapter": "precision",
+			"title": "@log.precision_archive",
+			"description": "@notes.precision_archive",
+			"icon": "cfhcore:data_terminal",
+			"x": 8,
+			"y": 7,
+			"requires": [
+				"precision_library",
+				"precision_verify"
+			],
+			"goals": [
+				{
+					"type": "SIGNAL",
+					"target": "cfhcore:precision/archive",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "minecraft:redstone",
+					"count": 32
+				}
+			],
+			"frame": "DIAMOND"
+		},
+		{
+			"id": "precision_blank",
+			"chapter": "precision",
+			"title": "@log.precision_blank",
+			"description": "@notes.precision_blank",
+			"icon": "cfhcore:calibrated_blank",
+			"x": 5,
+			"y": 7,
+			"requires": [
+				"precision_archive"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:calibrated_blank",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:cogwheel",
+					"count": 32
+				},
+				{
+					"item": "create:golden_sheet",
+					"count": 16
+				}
+			],
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "precision_observer",
+			"chapter": "precision",
+			"title": "@log.precision_observer",
+			"description": "@notes.precision_observer",
+			"icon": "create:content_observer",
+			"x": 3,
+			"y": 7,
+			"requires": [
+				"precision_blank"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:content_observer",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:content_observer",
+					"count": 3
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_link",
+			"chapter": "precision",
+			"title": "@log.precision_link",
+			"description": "",
+			"icon": "create:display_link",
+			"x": 2,
+			"y": 6,
+			"requires": [
+				"precision_observer"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:display_link",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:display_link",
+					"count": 3
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_board",
+			"chapter": "precision",
+			"title": "@log.precision_board",
+			"description": "@notes.precision_board",
+			"icon": "create:display_board",
+			"x": 1,
+			"y": 6,
+			"requires": [
+				"precision_link"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:display_board",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:display_board",
+					"count": 12
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_buffer",
+			"chapter": "precision",
+			"title": "@log.precision_buffer",
+			"description": "@notes.precision_buffer",
+			"icon": "create:stockpile_switch",
+			"x": 2,
+			"y": 8,
+			"requires": [
+				"precision_observer"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:stockpile_switch",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:clutch",
+					"count": 4
+				},
+				{
+					"item": "create:item_vault",
+					"count": 8
+				}
+			],
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "precision_linkwire",
+			"chapter": "precision",
+			"title": "@log.precision_linkwire",
+			"description": "",
+			"icon": "create:redstone_link",
+			"x": 1,
+			"y": 8,
+			"requires": [
+				"precision_buffer"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:redstone_link",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "create:redstone_link",
+					"count": 8
+				}
+			],
+			"frame": "CIRCLE"
 		}
 	]
 }
