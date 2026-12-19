@@ -4,6 +4,91 @@ Environment: Minecraft 1.21.1, Java 21, NeoForge 21.1.250 for development and Ne
 21.1.268 for the test instance. These changes were made against verified versions.
 Mod sizes and Mixin counts are not treated as measures of performance.
 
+## Iris renderer (2026-12-15)
+
+CFHCore injects client-only Mixins into Iris 1.8.14-beta.1+mc1.21.1. Other versions
+keep their original implementation. The build contains no shader pack. Install
+[Complementary Unbound r5.10.1 by EminGTR](https://modrinth.com/shader/complementary-unbound/version/6R8q1g3h)
+through Modrinth and select the original ZIP in Iris. Keep the default HIGH settings
+to use all three optimizations.
+
+- A depth copy is skipped when every getter call was made for a rejected sampler.
+  Missing usage information, active samplers and direct reads preserve the copy.
+  Unbound uses depthtex1 and leaves depthtex2 unused.
+- Each linked program receives custom uniforms once per Iris update. Assigning or
+  remapping uniform locations invalidates this cache. Per-draw inputs remain live.
+- The history optimization requires the original ZIP digest, no option overrides,
+  the world0 program set, all three expected outputs and GL direct state access.
+  The composite pass overwrites colortex7 and colortex1, and composite6 overwrites
+  colortex2. After final, their old inputs become the next frame's write targets.
+  The shared terrain buffer colortex4 keeps its copy. The log message
+  `CFHCore enabled Iris history rotation` identifies the active path.
+
+At 1920 by 1080 this avoids copying 5,184,000 texels per frame, including the
+unused depth copy. Both physical textures in each pair remain allocated.
+
+### Offline verification
+
+Sponge Mixin transformed the nine target classes from the installed Iris JAR in a
+standalone harness with client-side hooks selected. Iris loaded the original ZIP.
+The Intel Arc GL 4.6 driver linked the transformed terrain, water, shadow, deferred,
+composite and final programs. A synthetic changing scene exercised the eight
+full-screen passes. Readbacks of the final output and three histories agreed for
+six frames, including a resize to 720p and back. A separate check exercised two
+programs, repeated uniform uploads, a snapshot change and location reassignment.
+
+| 1080p comparison | Original median | Optimized median | Faster paired samples |
+| --- | ---: | ---: | ---: |
+| First run | 7.081 ms | 6.405 ms | 41 of 41 |
+| Repeat after resize | 6.878 ms | 6.250 ms | 39 of 41 |
+
+Each run alternated 41 pairs of four-frame GPU timer queries. The harness supplied
+synthetic buffers and uniforms and drove the passes outside Minecraft. Other GPU
+workloads caused timing spikes and an earlier shorter run showed a slowdown.
+These timings cover the full-screen passes and buffer transfers only. In-game
+FPS, shadow geometry, mod interactions and the 1/2/4 GB targets remain unverified.
+
+## Factory and rendering changes (2026-12-13)
+
+Create 6.0.10 belt inventories reuse segment coordinates for the same origin, block
+state and length. The cache includes both endpoints and bypasses custom controllers
+and belts over 128 segments. Funnel, processing and crusher checks still read the
+world every time. Fluid networks avoid empty traversal iterators and size the temporary
+identity map from the number of targets. Track graph splits use a FIFO and successful
+path lookups no longer create an empty fallback map.
+
+Quest definitions compile progress keys and parent indices once per book. Every event
+reads a fresh completion snapshot before applying objectives in book order. Inventory
+checks resolve an item or tag once per scan. No team or inventory results survive the event.
+
+Connected textures reuse render frames per worker and precompute the 256 possible tile
+layouts. Neighbour queries stay live. Direct vanilla simple models bypass the context
+stack.
+The existing rolling average and sound ray tables also support Create Cyber Goggles
+8.11.0 and Sound Physics Remastered 1.21.1-1.5.5.
+
+### Isolated measurements
+
+CPU values are medians of seven warmed batches on Java 21. The belt case uses the
+transformed Create classes in a NeoForge JUnit fixture. The remaining CPU cases isolate
+the named operation. The wide queue case stresses head removal on a synthetic workload.
+
+| Operation | Before | After |
+| --- | ---: | ---: |
+| One coordinate lookup on a warm 32-segment belt | 22.94 ns | 6.68 ns |
+| One inventory event on 256 synthetic quests, excluding slot reads | 27.72 us | 5.48 us |
+| Render frame push, lookup and pop | 108.1 ns | 46.4 ns |
+| Direction math for 32 rays, excluding world traversal | 2.38 us | 0.10 us |
+| Enqueue and drain 2,048 entries | 352.54 us | 21.23 us |
+
+Per-thread allocations fell from 40,880 to 272 bytes for the quest event and from
+168 to zero bytes for the warmed render frame operation. The GPU test used the bundled
+survey texture, a 960 x 540 offscreen framebuffer and Intel Arc Graphics. A clear and
+horizon draw took 42.75 us before and 32.15 us after, using the median of nine batches
+of 32 draws. All 7,776,000 blended pixels matched across 15 camera and time combinations.
+The Minecraft client and saved worlds were never opened. Whole-pack FPS and MSPT remain
+unmeasured.
+
 ## Create and Add-on Hot Paths (2026-12-04)
 
 CFHCore ships the patches without modifying third-party JARs, game settings, graphics
@@ -39,7 +124,7 @@ Add-on patches are gated to their own tested versions.
   Create Cyber Goggles 8.8.5 and 8.8.12 use a rolling sum, preserving the 60-sample window
   and the original smoothing formula.
 
-**Verification:** The build passed. `optimizationRegression` runs three fixed cases for
+**Verification:** The build passed. At the time, `optimizationRegression` ran three fixed cases for
 routing, light sections, and inventory boundaries. An isolated NeoForge entry point
 checked five more cases for stress, machine candidates, fluid queues, package links, and
 goggle throughput. Earlier bytecode checks covered the Create lighting and Stellar
@@ -107,8 +192,8 @@ world was opened. New startup, early-tick, and frame times were not measured.
 ## Verification Limits
 
 An earlier standalone regression compared NeoForge recipe matching results and predicate
-call order and confirmed bit-for-bit output for 8-64 acoustic rays. Those cases are not
-part of the current `optimizationRegression` task.
+call order. The current `optimizationRegression` task also checks the original trigonometric
+expressions for 8-64 acoustic rays, render frame nesting and FIFO reuse.
 
 An isolated startup log from before the client launch restriction showed the three
 optimization Mixins applying without errors. Subsequent checks were offline; the client

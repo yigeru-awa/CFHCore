@@ -18,11 +18,13 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.LockIconButton;
 import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.screens.AlertScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.sounds.SoundSource;
 
+import com.onehumanawa.cfhcore.compat.iris.IrisShaderMenu;
 import com.onehumanawa.cfhcore.content.interfaceui.client.DSPCanvasScaler.Box;
 
 /** Five live option pages. The game owns each value, its tooltip, persistence and its advanced settings screen. */
@@ -142,6 +144,14 @@ public final class DSPOptionWindow {
 		Options o = client.options;
 		quick(Page.DISPLAY, o.gamma().createButton(o), register);
 		quick(Page.DISPLAY, o.enableVsync().createButton(o), register);
+		if (IrisShaderMenu.isAvailable()) {
+			Component packs = Component.translatable("cfhcore.lighting.iris");
+			quick(Page.DISPLAY, Button.builder(packs, button -> {
+				Screen selector = IrisShaderMenu.create(screen);
+				client.setScreen(selector != null ? selector : new AlertScreen(() -> client.setScreen(screen),
+						packs, Component.translatable("cfhcore.lighting.iris_unavailable")));
+			}).build(), register);
+		}
 		quick(Page.AUDIO, o.showSubtitles().createButton(o), register);
 		quick(Page.AUDIO, o.getSoundSourceOptionInstance(SoundSource.MUSIC).createButton(o), register);
 		quick(Page.AUDIO, o.getSoundSourceOptionInstance(SoundSource.MASTER).createButton(o), register);
@@ -229,7 +239,10 @@ public final class DSPOptionWindow {
 		DSPButton.label(g, font, screen.getTitle(), well.x(), (ruleY - tabs.get(selected).getHeight()) / 2F,
 			well.width(), Math.max(1.15F, ruleY / 33F), DSPStyle.TEXT, false);
 		int x = well.x() + Math.round(indicator * tabWidth);
-		g.fill(well.x(), ruleY, well.right(), ruleY + 1, DSPStyle.TAB_RULE);
-		g.fill(x, ruleY, x + tabWidth, ruleY + Math.max(2, ruleY / 34), DSPStyle.SIGNAL);
+		var light = OrbitalGeometry.widget(g, 0);
+		light.beam(well.x(), ruleY, well.width(), 1, DSPStyle.TAB_RULE);
+		light.glow(x + tabWidth * .5F, ruleY, tabWidth * .53F, 6, 0x4381F6FF);
+		light.beam(x, ruleY, tabWidth, 1.5F, DSPStyle.SIGNAL);
+		light.finish();
 	}
 }

@@ -87,5 +87,7 @@
 	"cfhcore.ultimine.up": "Escape Tunnel",
 	"cfhcore.ultimine.active": "Ultimine active · %s blocks",
 	"cfhcore.ultimine.inactive": "Ultimine inactive",
-	"cfhcore.ultimine.hint": "%s + scroll to change shape"
+	"cfhcore.ultimine.hint": "%s + scroll to change shape",
+  "cfhcore.lighting.iris": "Iris Shader Packs...",
+  "cfhcore.lighting.iris_unavailable": "Could not open the Iris shader pack selector."
 }

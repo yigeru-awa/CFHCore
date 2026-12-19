@@ -7,6 +7,10 @@
 > previous KubeJS and FTB files. The findings below describe the earlier 1.0.8 snapshot.
 > The 1.0.9 build passed its regression checks. A client launch is still unverified.
 
+> **15 December 2026 rendering update.** Iris handles world rendering. CFHCore provides a
+> shortcut to its pack selector and [optional pipeline optimizations](PERFORMANCE_ANALYSIS.md).
+> Complementary Unbound is installed locally as an independent, unmodified shader pack.
+
 [Build](#which-build-was-inspected) | [Survival](#from-the-first-quarry-to-the-first-railway) |
 [Compatibility](#compatibility-and-performance) | [Release checks](#release-checks-in-order) |
 [Mod inventory](#inventory-by-role)
@@ -184,7 +188,7 @@ remain without corresponding installed mods. The best initial guide would show h
 power a press, improve the alloy yield and obtain basin heat. Each step can be verified by a craft.
 
 **Interface and language.** The installed core includes custom menus, loading transitions, inventory artwork,
-tooltips, connected textures and a galactic sky. Its [sky renderer][sky] yields when Iris has an active shader
+tooltips, connected textures and a galactic sky. Its original sky renderer yields when Iris has an active shader
 pack. The instance selects `zh_cn`. The two CFHCore language files share 106 keys with matching `%s` and `%d`
 placeholder sequences. The archive also carries Simplified Chinese files for 21 other namespaces.
 
@@ -298,5 +302,4 @@ Some build suffixes are shortened. Embedded dependencies are excluded from this 
 
 [burner]: src/main/java/com/onehumanawa/cfhcore/content/burner/BurnerBlock.java
 [store]: src/main/java/com/onehumanawa/cfhcore/content/recipeworkbench/storage/RecipeStore.java
-[sky]: src/main/java/com/onehumanawa/cfhcore/content/sky/client/GalacticSky.java
 [optimization]: src/main/java/com/onehumanawa/cfhcore/foundation/optimization/OptimizationMixinPlugin.java
