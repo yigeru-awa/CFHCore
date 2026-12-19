@@ -1,12 +1,12 @@
 package com.onehumanawa.cfhcore.foundation.ctm;
 
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
-
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 
 /**
  * Ported from LDLib2's {@code Connections}. The eight-way connection state of one block
@@ -29,6 +29,23 @@ public class Connections {
 	protected final int[] submapIndices = new int[] { 18, 19, 17, 16 };
 
 	private byte connections = 0;
+
+	// CFH: only internal model cache keys may share these tiles. Public callers get mutable copies.
+	private static final Connection[] DIRECTIONS = Connection.values();
+	private static final Connections[] TILES = buildTiles();
+
+	private static Connections[] buildTiles() {
+		Connections[] tiles = new Connections[256];
+		for (int mask = 0; mask < tiles.length; mask++) {
+			Connections tile = new Connections();
+			tile.connections = (byte) mask;
+			for (int corner = 0; corner < 4; corner++) {
+				tile.fillSubmaps(corner);
+			}
+			tiles[mask] = tile;
+		}
+		return tiles;
+	}
 
 	private Connections(Connection... connections) {
 		for (Connection connection : connections) {
@@ -58,22 +75,29 @@ public class Connections {
 
 	public static Connections checkConnections(BlockAndTintGetter level, BlockPos pos, @Nonnull BlockState state,
 			@Nullable Direction side) {
-		Connections connections = Connections.of();
-		if (side != null) {
-			pos = pos.immutable();
-			for (Connection connection : Connection.values()) {
-				BlockPos offset = connection.transform(pos, side);
-				BlockState adjacent = level.getBlockState(offset);
-				if (ICTMPredicate.getPredicate(state).isConnected(level, state, pos, adjacent, offset, side)) {
-					connections.add(connection);
-				}
+		Connections tile = modelKey(level, pos, state, side);
+		Connections result = Connections.of();
+		result.connections = tile.connections;
+		System.arraycopy(tile.submapIndices, 0, result.submapIndices, 0, 4);
+		return result;
+	}
+
+	// CFH: always query the live neighbours, even on a cache hit.
+	static Connections modelKey(BlockAndTintGetter level, BlockPos pos, BlockState state, @Nullable Direction side) {
+		if (side == null) {
+			return TILES[0];
+		}
+		pos = pos.immutable();
+		ICTMPredicate predicate = ICTMPredicate.getPredicate(state);
+		int mask = 0;
+		for (Connection connection : DIRECTIONS) {
+			BlockPos offset = connection.transform(pos, side);
+			BlockState adjacent = level.getBlockState(offset);
+			if (predicate.isConnected(level, state, pos, adjacent, offset, side)) {
+				mask |= 1 << connection.ordinal();
 			}
 		}
-		// Map connections to submap indices
-		for (int i = 0; i < 4; i++) {
-			connections.fillSubmaps(i);
-		}
-		return connections;
+		return TILES[mask];
 	}
 
 	/**

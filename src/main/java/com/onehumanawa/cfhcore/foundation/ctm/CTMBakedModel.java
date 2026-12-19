@@ -1,5 +1,12 @@
 package com.onehumanawa.cfhcore.foundation.ctm;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
@@ -10,12 +17,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
-
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
 
 /**
  * Ported from LDLib2's {@code CustomBakedModel}. A {@link BakedModel} wrapper that
@@ -52,7 +53,8 @@ public class CTMBakedModel implements BakedModel {
 	@Nonnull
 	public List<BakedQuad> getCustomQuads(BlockAndTintGetter level, BlockPos pos, @Nonnull BlockState state,
 			@Nullable Direction side, RandomSource rand) {
-		Connections connections = Connections.checkConnections(level, pos, state, side);
+		// CFH: reuse the eight-bit mask's key and avoid capturing a lambda on cache hits.
+		Connections connections = Connections.modelKey(level, pos, state, side);
 		if (side == null) {
 			synchronized (noSideCache) {
 				if (noSideCache.isEmpty()) {
@@ -61,9 +63,13 @@ public class CTMBakedModel implements BakedModel {
 			}
 			return noSideCache;
 		}
-		return sideCache
-				.computeIfAbsent(side, key -> new ConcurrentHashMap<>())
-				.computeIfAbsent(connections, key -> buildCustomQuads(key, parent.getQuads(state, side, rand), 0.0f));
+		ConcurrentMap<Connections, List<BakedQuad>> cache = sideCache
+				.computeIfAbsent(side, key -> new ConcurrentHashMap<>());
+		List<BakedQuad> cached = cache.get(connections);
+		if (cached != null) {
+			return cached;
+		}
+		return cache.computeIfAbsent(connections, key -> buildCustomQuads(key, parent.getQuads(state, side, rand), 0.0f));
 	}
 
 	/**
@@ -72,11 +78,11 @@ public class CTMBakedModel implements BakedModel {
 	 */
 	public static List<BakedQuad> rebuildQuads(List<BakedQuad> quads, BlockAndTintGetter level, BlockPos pos,
 			@Nonnull BlockState state, @Nullable Direction side, float offset) {
-		return buildCustomQuads(Connections.checkConnections(level, pos, state, side), quads, offset);
+		return buildCustomQuads(Connections.modelKey(level, pos, state, side), quads, offset);
 	}
 
 	public static List<BakedQuad> buildCustomQuads(Connections connections, List<BakedQuad> base, float offset) {
-		List<BakedQuad> result = new LinkedList<>();
+		List<BakedQuad> result = new ArrayList<>(base.size());
 		for (BakedQuad bakedQuad : base) {
 			CTMMetadataSection section = CTMMetadataSection.getMetadata(bakedQuad.getSprite());
 			TextureAtlasSprite connection = section.connection == null ? null
@@ -100,7 +106,11 @@ public class CTMBakedModel implements BakedModel {
 							Submap.uvs[ctm[ctmid]]);
 				}
 			}
-			Arrays.stream(quads).filter(Objects::nonNull).map(Quad::rebake).forEach(result::add);
+			for (Quad q : quads) {
+				if (q != null) {
+					result.add(q.rebake());
+				}
+			}
 		}
 		return result;
 	}
@@ -110,9 +120,9 @@ public class CTMBakedModel implements BakedModel {
 	@Deprecated
 	public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand) {
 		// While a block is being rendered, the block's neighbourhood decides the tiles
-		CTMRenderState.Context renderState = CTMRenderState.current();
+		CTMRenderState.Frame renderState = CTMRenderState.frame();
 		if (renderState != null && state != null)
-			return getCustomQuads(renderState.level(), renderState.pos(), state, side, rand);
+			return getCustomQuads(renderState.level, renderState.pos, state, side, rand);
 		return parent.getQuads(state, side, rand);
 	}
 
