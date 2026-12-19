@@ -1,0 +1,1275 @@
+{
+	"version": 1,
+	"chapters": [
+		{
+			"id": "arrival",
+			"title": "@arrival",
+			"subtitle": "@ash",
+			"icon": "minecraft:compass"
+		},
+		{
+			"id": "steam",
+			"title": "@steam",
+			"subtitle": "@pressure",
+			"icon": "create:steam_engine"
+		},
+		{
+			"id": "precision",
+			"title": "@precision",
+			"subtitle": "@measure",
+			"icon": "create:precision_mechanism"
+		}
+	],
+	"quests": [
+		{
+			"id": "arrival0",
+			"chapter": "arrival",
+			"title": "@log.arrival0",
+			"description": "@notes.arrival0",
+			"icon": "minecraft:book",
+			"x": 0,
+			"y": 0,
+			"requires": [],
+			"goals": [
+				{
+					"type": "CHECK",
+					"target": "",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "DIAMOND"
+		},
+		{
+			"id": "arrival1",
+			"chapter": "arrival",
+			"title": "@log.arrival1",
+			"description": "@notes.arrival1",
+			"icon": "minecraft:compass",
+			"x": 1,
+			"y": 0,
+			"requires": [
+				"arrival0"
+			],
+			"goals": [
+				{
+					"type": "CHECK",
+					"target": "",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "minecraft:bread",
+					"count": 3
+				}
+			],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "arrival2",
+			"chapter": "arrival",
+			"title": "@log.arrival2",
+			"description": "@notes.arrival2",
+			"icon": "minecraft:clock",
+			"x": 2,
+			"y": 0,
+			"requires": [
+				"arrival1"
+			],
+			"goals": [
+				{
+					"type": "CHECK",
+					"target": "",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "minecraft:stick",
+					"count": 4
+				}
+			],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "arrival3",
+			"chapter": "arrival",
+			"title": "@log.arrival3",
+			"description": "",
+			"icon": "minecraft:crafting_table",
+			"x": 3,
+			"y": 1,
+			"requires": [
+				"arrival2"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "minecraft:crafting_table",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "arrival4",
+			"chapter": "arrival",
+			"title": "@log.arrival4",
+			"description": "",
+			"icon": "minecraft:stone_pickaxe",
+			"x": 4,
+			"y": 1,
+			"requires": [
+				"arrival3"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "minecraft:stone_pickaxe",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "arrival5",
+			"chapter": "arrival",
+			"title": "@log.arrival5",
+			"description": "",
+			"icon": "minecraft:furnace",
+			"x": 5,
+			"y": 1,
+			"requires": [
+				"arrival4"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "minecraft:furnace",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "arrival6",
+			"chapter": "arrival",
+			"title": "@log.arrival6",
+			"description": "",
+			"icon": "minecraft:iron_ingot",
+			"x": 6,
+			"y": 0,
+			"requires": [
+				"arrival5"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "minecraft:iron_ingot",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "arrival7",
+			"chapter": "arrival",
+			"title": "@log.arrival7",
+			"description": "",
+			"icon": "minecraft:andesite",
+			"x": 7,
+			"y": 0,
+			"requires": [
+				"arrival6"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "minecraft:andesite",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "arrival8",
+			"chapter": "arrival",
+			"title": "@log.arrival8",
+			"description": "",
+			"icon": "create:andesite_alloy",
+			"x": 8,
+			"y": 0,
+			"requires": [
+				"arrival7"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:andesite_alloy",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "arrival9",
+			"chapter": "arrival",
+			"title": "@log.arrival9",
+			"description": "",
+			"icon": "create:shaft",
+			"x": 9,
+			"y": -1,
+			"requires": [
+				"arrival8"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:shaft",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "arrival10",
+			"chapter": "arrival",
+			"title": "@log.arrival10",
+			"description": "",
+			"icon": "create:water_wheel",
+			"x": 10,
+			"y": -1,
+			"requires": [
+				"arrival9"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:water_wheel",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "arrival11",
+			"chapter": "arrival",
+			"title": "@log.arrival11",
+			"description": "@notes.arrival11",
+			"icon": "create:cogwheel",
+			"x": 11,
+			"y": 0,
+			"requires": [
+				"arrival10"
+			],
+			"goals": [
+				{
+					"type": "CHECK",
+					"target": "",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "minecraft:torch",
+					"count": 8
+				}
+			],
+			"xp": 5,
+			"frame": "DIAMOND"
+		},
+		{
+			"id": "journal0",
+			"chapter": "arrival",
+			"title": "@log.journal0",
+			"description": "@notes.journal0",
+			"icon": "minecraft:writable_book",
+			"x": 0,
+			"y": -1,
+			"requires": [
+				"arrival0"
+			],
+			"goals": [
+				{
+					"type": "CHECK",
+					"target": "",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "journal1",
+			"chapter": "arrival",
+			"title": "@log.journal1",
+			"description": "@notes.journal1",
+			"icon": "minecraft:spyglass",
+			"x": 1,
+			"y": -2,
+			"requires": [
+				"journal0"
+			],
+			"goals": [
+				{
+					"type": "CHECK",
+					"target": "",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "journal2",
+			"chapter": "arrival",
+			"title": "@log.journal2",
+			"description": "@notes.journal2",
+			"icon": "minecraft:map",
+			"x": 2,
+			"y": -2,
+			"requires": [
+				"journal1"
+			],
+			"goals": [
+				{
+					"type": "CHECK",
+					"target": "",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "journal3",
+			"chapter": "arrival",
+			"title": "@log.journal3",
+			"description": "@notes.journal3",
+			"icon": "minecraft:name_tag",
+			"x": 3,
+			"y": -2,
+			"requires": [
+				"journal2"
+			],
+			"goals": [
+				{
+					"type": "CHECK",
+					"target": "",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "camp0",
+			"chapter": "arrival",
+			"title": "@log.camp0",
+			"description": "",
+			"icon": "minecraft:chest",
+			"x": 3,
+			"y": 2,
+			"requires": [
+				"arrival3"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "minecraft:chest",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "camp1",
+			"chapter": "arrival",
+			"title": "@log.camp1",
+			"description": "",
+			"icon": "minecraft:torch",
+			"x": 4,
+			"y": 3,
+			"requires": [
+				"camp0"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "minecraft:torch",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "camp2",
+			"chapter": "arrival",
+			"title": "@log.camp2",
+			"description": "",
+			"icon": "minecraft:shield",
+			"x": 5,
+			"y": 3,
+			"requires": [
+				"camp1"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "minecraft:shield",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "camp3",
+			"chapter": "arrival",
+			"title": "@log.camp3",
+			"description": "",
+			"icon": "minecraft:bucket",
+			"x": 6,
+			"y": 2,
+			"requires": [
+				"camp2"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "minecraft:bucket",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "steam0",
+			"chapter": "steam",
+			"title": "@log.steam0",
+			"description": "@notes.steam0",
+			"icon": "create:andesite_casing",
+			"x": 0,
+			"y": 0,
+			"requires": [
+				"arrival11"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:andesite_casing",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "DIAMOND"
+		},
+		{
+			"id": "steam1",
+			"chapter": "steam",
+			"title": "@log.steam1",
+			"description": "",
+			"icon": "create:cogwheel",
+			"x": 1,
+			"y": 0,
+			"requires": [
+				"steam0"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:cogwheel",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "steam2",
+			"chapter": "steam",
+			"title": "@log.steam2",
+			"description": "",
+			"icon": "create:large_cogwheel",
+			"x": 2,
+			"y": -1,
+			"requires": [
+				"steam1"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:large_cogwheel",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "steam4",
+			"chapter": "steam",
+			"title": "@log.steam4",
+			"description": "",
+			"icon": "create:mechanical_press",
+			"x": 2,
+			"y": 1,
+			"requires": [
+				"steam1"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:mechanical_press",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "DIAMOND"
+		},
+		{
+			"id": "steam9",
+			"chapter": "steam",
+			"title": "@log.steam9",
+			"description": "",
+			"icon": "create:basin",
+			"x": 3,
+			"y": -1,
+			"requires": [
+				"steam2"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:basin",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "steam8",
+			"chapter": "steam",
+			"title": "@log.steam8",
+			"description": "",
+			"icon": "create:whisk",
+			"x": 3,
+			"y": 0,
+			"requires": [
+				"steam4"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:whisk",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "steam7",
+			"chapter": "steam",
+			"title": "@log.steam7",
+			"description": "@notes.steam7",
+			"icon": "cfhcore:journal_bearing",
+			"x": 3,
+			"y": 1,
+			"requires": [
+				"steam4"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:journal_bearing",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "steam10",
+			"chapter": "steam",
+			"title": "@log.steam10",
+			"description": "",
+			"icon": "create:mechanical_mixer",
+			"x": 4,
+			"y": 0,
+			"requires": [
+				"steam9",
+				"steam8",
+				"steam7"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:mechanical_mixer",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "minecraft:charcoal",
+					"count": 2
+				}
+			],
+			"xp": 5,
+			"frame": "DIAMOND"
+		},
+		{
+			"id": "steam13",
+			"chapter": "steam",
+			"title": "@log.steam13",
+			"description": "@notes.steam13",
+			"icon": "cfhcore:brass_charge",
+			"x": 5,
+			"y": 0,
+			"requires": [
+				"steam10"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:brass_charge",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "steam14",
+			"chapter": "steam",
+			"title": "@log.steam14",
+			"description": "@notes.steam14",
+			"icon": "create:encased_fan",
+			"x": 5,
+			"y": 1,
+			"requires": [
+				"steam7"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:encased_fan",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "steam15",
+			"chapter": "steam",
+			"title": "@log.steam15",
+			"description": "@notes.steam15",
+			"icon": "create:brass_ingot",
+			"x": 6,
+			"y": 0,
+			"requires": [
+				"steam13",
+				"steam14"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:brass_ingot",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "DIAMOND"
+		},
+		{
+			"id": "steam16",
+			"chapter": "steam",
+			"title": "@log.steam16",
+			"description": "@notes.steam16",
+			"icon": "create:brass_sheet",
+			"x": 7,
+			"y": 0,
+			"requires": [
+				"steam15"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:brass_sheet",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "steam17",
+			"chapter": "steam",
+			"title": "@log.steam17",
+			"description": "@notes.steam17",
+			"icon": "create:fluid_pipe",
+			"x": 7,
+			"y": -1,
+			"requires": [
+				"steam15"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:fluid_pipe",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "steam18",
+			"chapter": "steam",
+			"title": "@log.steam18",
+			"description": "@notes.steam18",
+			"icon": "create:mechanical_pump",
+			"x": 8,
+			"y": -2,
+			"requires": [
+				"steam17"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:mechanical_pump",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "steam19",
+			"chapter": "steam",
+			"title": "@log.steam19",
+			"description": "@notes.steam19",
+			"icon": "cfhcore:tube_bundle",
+			"x": 8,
+			"y": -1,
+			"requires": [
+				"steam17",
+				"steam16"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:tube_bundle",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "steam20",
+			"chapter": "steam",
+			"title": "@log.steam20",
+			"description": "@notes.steam20",
+			"icon": "cfhcore:steam_piston",
+			"x": 8,
+			"y": 0,
+			"requires": [
+				"steam16"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "cfhcore:steam_piston",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "steam22",
+			"chapter": "steam",
+			"title": "@log.steam22",
+			"description": "@notes.steam22",
+			"icon": "create:fluid_tank",
+			"x": 8,
+			"y": 1,
+			"requires": [
+				"steam16"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:fluid_tank",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "steam23",
+			"chapter": "steam",
+			"title": "@log.steam23",
+			"description": "@notes.steam23",
+			"icon": "create:steam_engine",
+			"x": 9,
+			"y": 0,
+			"requires": [
+				"steam19",
+				"steam20",
+				"steam22"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:steam_engine",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "DIAMOND"
+		},
+		{
+			"id": "steam24",
+			"chapter": "steam",
+			"title": "@log.steam24",
+			"description": "@notes.steam24",
+			"icon": "create:steam_engine",
+			"x": 10,
+			"y": 0,
+			"requires": [
+				"steam23",
+				"steam18"
+			],
+			"goals": [
+				{
+					"type": "ADVANCEMENT",
+					"target": "create:steam_engine",
+					"count": 1
+				},
+				{
+					"type": "CHECK",
+					"target": "",
+					"count": 1
+				}
+			],
+			"rewards": [
+				{
+					"item": "minecraft:coal",
+					"count": 8
+				}
+			],
+			"xp": 5,
+			"frame": "HEXAGON"
+		},
+		{
+			"id": "steam25",
+			"chapter": "steam",
+			"title": "@log.steam25",
+			"description": "@notes.steam25",
+			"icon": "create:stressometer",
+			"x": 11,
+			"y": 0,
+			"requires": [
+				"steam24"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:iron_sheet",
+					"count": 8
+				},
+				{
+					"type": "CHECK",
+					"target": "",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 5,
+			"frame": "DIAMOND"
+		},
+		{
+			"id": "power1",
+			"chapter": "steam",
+			"title": "@log.power1",
+			"description": "",
+			"icon": "create:gearbox",
+			"x": 1,
+			"y": -2,
+			"requires": [
+				"steam2"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:gearbox",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "power4",
+			"chapter": "steam",
+			"title": "@log.power4",
+			"description": "",
+			"icon": "create:clutch",
+			"x": 0,
+			"y": -2,
+			"requires": [
+				"power1"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:clutch",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "instruments2",
+			"chapter": "steam",
+			"title": "@log.instruments2",
+			"description": "",
+			"icon": "create:wrench",
+			"x": 1,
+			"y": 2,
+			"requires": [
+				"steam4"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:wrench",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "instruments3",
+			"chapter": "steam",
+			"title": "@log.instruments3",
+			"description": "",
+			"icon": "create:goggles",
+			"x": 2,
+			"y": 2,
+			"requires": [
+				"steam4"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:goggles",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "instruments4",
+			"chapter": "steam",
+			"title": "@log.instruments4",
+			"description": "",
+			"icon": "create:speedometer",
+			"x": 3,
+			"y": 3,
+			"requires": [
+				"instruments3"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:speedometer",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "instruments5",
+			"chapter": "steam",
+			"title": "@log.instruments5",
+			"description": "",
+			"icon": "create:stressometer",
+			"x": 4,
+			"y": 3,
+			"requires": [
+				"instruments4"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:stressometer",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "belt2",
+			"chapter": "steam",
+			"title": "@log.belt2",
+			"description": "",
+			"icon": "create:belt_connector",
+			"x": 4,
+			"y": -2,
+			"requires": [
+				"steam10"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:belt_connector",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "belt4",
+			"chapter": "steam",
+			"title": "@log.belt4",
+			"description": "",
+			"icon": "create:andesite_funnel",
+			"x": 5,
+			"y": -3,
+			"requires": [
+				"belt2"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:andesite_funnel",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "belt6",
+			"chapter": "steam",
+			"title": "@log.belt6",
+			"description": "",
+			"icon": "create:item_vault",
+			"x": 6,
+			"y": -3,
+			"requires": [
+				"belt4"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:item_vault",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "fan2",
+			"chapter": "steam",
+			"title": "@log.fan2",
+			"description": "",
+			"icon": "minecraft:water_bucket",
+			"x": 5,
+			"y": 2,
+			"requires": [
+				"steam14"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "minecraft:water_bucket",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "control2",
+			"chapter": "steam",
+			"title": "@log.control2",
+			"description": "@notes.control2",
+			"icon": "minecraft:quartz",
+			"x": 6,
+			"y": 2,
+			"requires": [
+				"steam15"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "minecraft:quartz",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "control3",
+			"chapter": "steam",
+			"title": "@log.control3",
+			"description": "",
+			"icon": "create:electron_tube",
+			"x": 7,
+			"y": 3,
+			"requires": [
+				"control2"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:electron_tube",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "control4",
+			"chapter": "steam",
+			"title": "@log.control4",
+			"description": "",
+			"icon": "create:brass_funnel",
+			"x": 8,
+			"y": 3,
+			"requires": [
+				"control3"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:brass_funnel",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "water3",
+			"chapter": "steam",
+			"title": "@log.water3",
+			"description": "",
+			"icon": "create:fluid_valve",
+			"x": 9,
+			"y": -3,
+			"requires": [
+				"steam18"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:fluid_valve",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		},
+		{
+			"id": "water4",
+			"chapter": "steam",
+			"title": "@log.water4",
+			"description": "",
+			"icon": "create:hose_pulley",
+			"x": 10,
+			"y": -3,
+			"requires": [
+				"water3"
+			],
+			"goals": [
+				{
+					"type": "HAVE",
+					"target": "create:hose_pulley",
+					"count": 1
+				}
+			],
+			"rewards": [],
+			"xp": 2,
+			"frame": "CIRCLE"
+		}
+	]
+}

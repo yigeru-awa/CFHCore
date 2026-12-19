@@ -13,6 +13,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import com.onehumanawa.cfhcore.client.CFHClient;
 import com.onehumanawa.cfhcore.content.ultimine.Ultimine;
 import com.onehumanawa.cfhcore.content.worldgen.WorldgenModule;
+import com.onehumanawa.cfhcore.net.QuestNetwork;
 import com.onehumanawa.cfhcore.net.UltimineNetwork;
 
 @Mod(CFHCore.MOD_ID)
@@ -24,6 +25,7 @@ public class CFHCore {
 	public CFHCore(IEventBus modEventBus, ModContainer container) {
 		WorldgenModule.register(modEventBus);
 		CFHAllContentRegistries.register(modEventBus);
+		QuestNetwork.register(modEventBus);
 		UltimineNetwork.register(modEventBus);
 		Ultimine.register(container);
 		if (FMLEnvironment.dist == Dist.CLIENT) {

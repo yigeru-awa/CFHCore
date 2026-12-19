@@ -17,6 +17,8 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 
+import com.onehumanawa.cfhcore.content.quest.client.QuestClient;
+
 /** Escape menu and its secondary action page. Native buttons still own disconnect, reports, LAN and external links. */
 public final class DSPEscapeMenu {
 	private final Map<AbstractWidget, DSPButton.Skin> skins = new IdentityHashMap<>();
@@ -64,6 +66,11 @@ public final class DSPEscapeMenu {
 		if (resume == null || options == null || leave == null || caption == null || secondary.isEmpty()) {
 			secondary.clear();
 			return;
+		}
+		if (QuestClient.available()) {
+			Button book = Button.builder(Component.translatable("cfhcore.quests.title"), b -> QuestClient.open()).build();
+			register.accept(book);
+			secondary.addFirst(book);
 		}
 		DSPCanvasScaler canvas = DSPCanvasScaler.of(width, height, displayHeight);
 		buttonWidth = Math.min(width - 20, Math.max(128, canvas.px(280)));
@@ -143,6 +150,10 @@ public final class DSPEscapeMenu {
 
 	public void render(GuiGraphics g, Font font, int height) {
 		DSPWindow.escape(g, width, height);
+		float base = Math.min(height - 7, rowTop + pitch * (more ? secondary.size() : primary.size()) + 4);
+		OrbitalGeometry light = OrbitalGeometry.widget(g, 0);
+		Projection.emitter(light, width * .5F, base, buttonWidth, base - rowTop, 1F);
+		light.finish();
 		OrbitalTitle.logo(g, (width - logoWidth) / 2, logoY, logoWidth, .94F, 1F);
 		DSPButton.label(g, font, Component.translatable(more ? "cfhcore.menu.more" : "cfhcore.menu.paused"), 4, captionY,
 			width - 8, Math.max(.95F, rowHeight / 18F), DSPStyle.SIGNAL, true);
