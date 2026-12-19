@@ -1,0 +1,22 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"pattern": [
+		" G ",
+		"PBP"
+	],
+	"key": {
+		"G": {
+			"item": "create:cogwheel"
+		},
+		"P": {
+			"item": "create:fluid_pipe"
+		},
+		"B": {
+			"item": "cfhcore:journal_bearing"
+		}
+	},
+	"result": {
+		"id": "create:mechanical_pump",
+		"count": 1
+	}
+}

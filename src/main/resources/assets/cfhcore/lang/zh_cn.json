@@ -53,16 +53,6 @@
   "cfhcore.menu.tab.game": "游戏",
   "cfhcore.menu.tab.interface": "界面",
   "cfhcore.menu.back": "返回",
-  "block.cfhcore.burner": "燃烧室",
-  "cfhcore.burner.fuel": "右击添加燃料，也可用漏斗或动力臂供料。",
-  "cfhcore.burner.cake": "使用烈焰蛋糕可提供超级加热。",
-  "cfhcore.gui.goggles.burner.state": "燃烧状态",
-  "cfhcore.gui.goggles.burner.state.smouldering": "余烬",
-  "cfhcore.gui.goggles.burner.state.fading": "加热（即将熄灭）",
-  "cfhcore.gui.goggles.burner.state.kindled": "加热",
-  "cfhcore.gui.goggles.burner.state.seething": "超级加热",
-  "cfhcore.gui.goggles.burner.remaining": "剩余燃烧时间",
-  "cfhcore.gui.goggles.burner.creative": "创造模式热源（不消耗燃料）",
   "itemGroup.cfhcore.core": "CFH 核心",
   "cfhcore.interface.operations": "主控台",
   "cfhcore.interface.recipe.page": "%s / %s",
@@ -89,5 +79,9 @@
 	"cfhcore.ultimine.inactive": "连锁采掘未激活",
 	"cfhcore.ultimine.hint": "%s + 滚轮切换形状",
   "cfhcore.lighting.iris": "Iris 光影包…",
-  "cfhcore.lighting.iris_unavailable": "无法打开 Iris 光影包选择界面。"
+  "cfhcore.lighting.iris_unavailable": "无法打开 Iris 光影包选择界面。",
+	"item.cfhcore.journal_bearing": "滑动轴承",
+	"item.cfhcore.brass_charge": "黄铜炉料",
+	"item.cfhcore.tube_bundle": "换热管束",
+	"item.cfhcore.steam_piston": "蒸汽活塞"
 }

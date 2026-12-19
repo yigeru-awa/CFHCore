@@ -1,0 +1,23 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"pattern": [
+		"PPP",
+		"ISI",
+		"PPP"
+	],
+	"key": {
+		"P": {
+			"item": "create:fluid_pipe"
+		},
+		"I": {
+			"item": "create:iron_sheet"
+		},
+		"S": {
+			"item": "create:brass_sheet"
+		}
+	},
+	"result": {
+		"id": "cfhcore:tube_bundle",
+		"count": 1
+	}
+}

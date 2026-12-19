@@ -1,0 +1,23 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"pattern": [
+		" I ",
+		"CAC",
+		" I "
+	],
+	"key": {
+		"I": {
+			"item": "create:iron_sheet"
+		},
+		"C": {
+			"item": "create:copper_sheet"
+		},
+		"A": {
+			"item": "create:andesite_alloy"
+		}
+	},
+	"result": {
+		"id": "cfhcore:journal_bearing",
+		"count": 2
+	}
+}

@@ -1,0 +1,26 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"pattern": [
+		" P ",
+		"TCT",
+		" B "
+	],
+	"key": {
+		"P": {
+			"item": "cfhcore:steam_piston"
+		},
+		"T": {
+			"item": "cfhcore:tube_bundle"
+		},
+		"C": {
+			"item": "create:copper_casing"
+		},
+		"B": {
+			"item": "minecraft:copper_block"
+		}
+	},
+	"result": {
+		"id": "create:steam_engine",
+		"count": 1
+	}
+}

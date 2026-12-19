@@ -1,0 +1,18 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "com.onehumanawa.cfhcore.content.processing.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"CookingTypeMixin",
+		"FanProcessingMixin",
+		"CampaignRecipesMixin",
+		"TradeMixin"
+	],
+	"client": [
+		"FanCategoryMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

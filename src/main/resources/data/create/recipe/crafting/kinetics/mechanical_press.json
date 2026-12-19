@@ -1,0 +1,29 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"pattern": [
+		"ASA",
+		"ICI",
+		" B "
+	],
+	"key": {
+		"A": {
+			"item": "create:andesite_alloy"
+		},
+		"S": {
+			"item": "create:shaft"
+		},
+		"I": {
+			"item": "minecraft:iron_ingot"
+		},
+		"C": {
+			"item": "create:andesite_casing"
+		},
+		"B": {
+			"item": "minecraft:iron_block"
+		}
+	},
+	"result": {
+		"id": "create:mechanical_press",
+		"count": 1
+	}
+}

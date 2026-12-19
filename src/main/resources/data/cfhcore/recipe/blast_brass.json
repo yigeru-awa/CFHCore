@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:blasting",
+	"ingredient": {
+		"item": "cfhcore:brass_charge"
+	},
+	"result": {
+		"id": "create:brass_ingot",
+		"count": 2
+	},
+	"experience": 0.7,
+	"cookingtime": 200
+}

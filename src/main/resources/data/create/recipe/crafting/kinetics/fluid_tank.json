@@ -1,0 +1,23 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"pattern": [
+		"CCC",
+		"IBI",
+		"CCC"
+	],
+	"key": {
+		"C": {
+			"item": "create:copper_sheet"
+		},
+		"I": {
+			"item": "create:iron_sheet"
+		},
+		"B": {
+			"item": "minecraft:barrel"
+		}
+	},
+	"result": {
+		"id": "create:fluid_tank",
+		"count": 1
+	}
+}

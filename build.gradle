@@ -133,6 +133,14 @@ def miningRegression = tasks.register('miningRegression', JavaExec) {
 	mainClass = 'com.onehumanawa.cfhcore.content.ultimine.MiningRegression'
 	javaLauncher = javaToolchains.launcherFor(java.toolchain)
 }
+def campaignRegression = tasks.register('campaignRegression', JavaExec) {
+	group = 'verification'
+	description = 'Checks campaign item and recipe exclusions.'
+	dependsOn tasks.named(optimizationTest.classesTaskName)
+	classpath = optimizationTest.output + optimizationTest.compileClasspath
+	mainClass = 'com.onehumanawa.cfhcore.content.processing.CampaignRegression'
+	javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}
 def irisRegression = tasks.register('irisRegression', JavaExec) {
 	group = 'verification'
 	description = 'Checks texture handoff and fallback without Iris or a game client.'
@@ -142,7 +150,7 @@ def irisRegression = tasks.register('irisRegression', JavaExec) {
 	javaLauncher = javaToolchains.launcherFor(java.toolchain)
 }
 tasks.named('check') {
-	dependsOn optimizationRegression, commandControlsRegression, miningRegression, irisRegression
+	dependsOn optimizationRegression, commandControlsRegression, miningRegression, campaignRegression, irisRegression
 }
 
 dependencies {

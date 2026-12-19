@@ -8,6 +8,8 @@ displayName = "${mod_name}"
 authors = "${mod_authors}"
 description = '''${mod_description}'''
 [[mixins]]
+config = "${mod_id}.processing.mixins.json"
+[[mixins]]
 config = "${mod_id}.ctm.mixins.json"
 [[mixins]]
 config = "${mod_id}.ctm.sodium.mixins.json"
@@ -45,5 +47,5 @@ side = "BOTH"
 modId="create"
 type="required"
 versionRange="[6.0.10,6.1.0)"
-ordering="NONE"
+ordering="AFTER"
 side="BOTH"

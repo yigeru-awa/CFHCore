@@ -1,0 +1,19 @@
+{
+	"type": "create:mixing",
+	"ingredients": [
+		{
+			"item": "minecraft:copper_ingot"
+		},
+		{
+			"item": "create:zinc_ingot"
+		},
+		{
+			"item": "minecraft:charcoal"
+		}
+	],
+	"results": [
+		{
+			"id": "cfhcore:brass_charge"
+		}
+	]
+}

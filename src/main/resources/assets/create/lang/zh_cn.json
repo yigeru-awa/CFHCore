@@ -1,7 +1,4 @@
 {
-  "advancement.create.arm_blaze_burner.desc": "让动力臂为 CFHCore 燃烧室添加燃料",
-  "advancement.create.burner": "炉火初燃",
-  "advancement.create.burner.desc": "获得 CFHCore 燃烧室",
   "create.gui.stock_keeper.click_to_cycle": "单击以切换",
   "create.gui.stock_keeper.jei_sync.none": "不同步",
   "create.gui.stock_keeper.jei_sync.none.description": "仓库管理员和配方查看器的搜索互不影响。",
@@ -14,19 +11,5 @@
   "create.keyinfo.alt_modifier": "Alt 修饰键",
   "create.keyinfo.ctrl_modifier": "Ctrl 修饰键",
   "create.keyinfo.shift_modifier": "Shift 修饰键",
-  "create.ponder.blaze_burner.header": "为燃烧室添加燃料",
-  "create.ponder.blaze_burner.text_1": "把燃烧室放在工作盆正下方，即可为盆内的材料供热。",
-  "create.ponder.blaze_burner.text_2": "加入普通熔炉燃料，燃烧室就会开始加热。",
-  "create.ponder.blaze_burner.text_3": "烈焰蛋糕可以提供超级加热。蛋糕耗尽后，燃烧室会转为普通加热。",
-  "create.ponder.blaze_burner.text_4": "使用机械手、动力臂或漏斗可以自动添加燃料。",
-  "create.ponder.mechanical_mixer.text_3": "部分搅拌配方需要在工作盆下方放置 CFHCore 燃烧室。",
-  "create.ponder.mechanical_press_compacting.text_3": "部分压缩配方需要在工作盆下方放置 CFHCore 燃烧室。",
-  "create.ponder.steam_engine.text_6": "给储罐下方的 CFHCore 燃烧室添加燃料，即可提高蒸汽产量。",
-  "item.create.blaze_cake.tooltip.summary": "对 _CFHCore 燃烧室_ 使用，使其进入 _超级加热_ 状态。蛋糕耗尽后仍能继续普通加热。",
-  "item.create.creative_blaze_cake.tooltip.behaviour1": "在余烬、加热和超级加热之间 _循环切换_。",
-  "item.create.creative_blaze_cake.tooltip.condition1": "右击 CFHCore 燃烧室时",
-  "item.create.creative_blaze_cake.tooltip.summary": "让 _CFHCore 燃烧室_ 保持选定的温度，无需消耗燃料。",
-  "tag.item.c.foods.dough.wheat": "小麦面团",
-  "tag.item.create.blaze_burner_fuel.regular": "燃烧室普通燃料",
-  "tag.item.create.blaze_burner_fuel.special": "燃烧室超级加热燃料"
+  "tag.item.c.foods.dough.wheat": "小麦面团"
 }

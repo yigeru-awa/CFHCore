@@ -1,0 +1,26 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"pattern": [
+		"BBB",
+		"ISI",
+		" G "
+	],
+	"key": {
+		"B": {
+			"item": "create:brass_sheet"
+		},
+		"I": {
+			"item": "cfhcore:journal_bearing"
+		},
+		"S": {
+			"item": "create:shaft"
+		},
+		"G": {
+			"item": "create:golden_sheet"
+		}
+	},
+	"result": {
+		"id": "cfhcore:steam_piston",
+		"count": 1
+	}
+}
