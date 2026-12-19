@@ -4,13 +4,16 @@ import java.util.List;
 import java.util.Optional;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 import com.onehumanawa.cfhcore.CFHAllContentRegistries;
 import com.onehumanawa.cfhcore.content.precision.OpticalRecipe.Operation;
@@ -26,6 +29,8 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 /** The belt owns the batch throughout exposure. A stalled shaft never releases unfinished work. */
 public final class OpticalHeadEntity extends KineticBlockEntity {
 	private int work;
+	private int activeTarget;
+	private long lastProcessingTick;
 
 	public OpticalHeadEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -37,7 +42,69 @@ public final class OpticalHeadEntity extends KineticBlockEntity {
 		behaviours.add(new BeltProcessingBehaviour(this).whenItemEnters(this::begin).whileItemHeld(this::expose));
 	}
 
-	private boolean isComparator() {
+	@Override
+	protected AABB createRenderBoundingBox() {
+		return super.createRenderBoundingBox().expandTowards(0, -2, 0);
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (activeTarget == 0) {
+			return;
+		}
+		if (level.isClientSide) {
+			work = Math.min(activeTarget, work + workRate());
+		} else if (level.getGameTime() - lastProcessingTick > 1 || workRate() == 0) {
+			// Removed items and stopped belts can silently stop calling whileItemHeld in either tick order.
+			setActiveTarget(0);
+		}
+	}
+
+	private int workRate() {
+		int rpm = (int) Math.abs(getSpeed());
+		return rpm >= OpticalRecipe.MIN_RPM ? rpm : 0;
+	}
+
+	private void setActiveTarget(int target) {
+		if (target > 0) {
+			lastProcessingTick = level.getGameTime();
+		}
+		// A replacement stack can start before the missed-callback check sees the old stack leave.
+		if (activeTarget != target || (target > 0 && work == 0)) {
+			activeTarget = target;
+			sendData();
+		}
+	}
+
+	/** The client interpolates between belt events. Only the server can convert a held stack. */
+	public float workProgress(float partialTicks) {
+		if (activeTarget == 0) {
+			return 0;
+		}
+		int rate = workRate();
+		return rate == 0 ? 0 : Math.min(1, (work + partialTicks * rate) / activeTarget);
+	}
+
+	@Override
+	protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+		super.write(tag, registries, clientPacket);
+		if (clientPacket && activeTarget > 0) {
+			tag.putInt("OpticalWork", work);
+			tag.putInt("OpticalTarget", activeTarget);
+		}
+	}
+
+	@Override
+	protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+		super.read(tag, registries, clientPacket);
+		if (clientPacket) {
+			work = tag.getInt("OpticalWork");
+			activeTarget = tag.getInt("OpticalTarget");
+		}
+	}
+
+	public boolean isAnalyzer() {
 		return getBlockState().is(CFHAllContentRegistries.DIFFERENTIAL_ANALYZER.get());
 	}
 
@@ -45,28 +112,40 @@ public final class OpticalHeadEntity extends KineticBlockEntity {
 		if (level == null) {
 			return Optional.empty();
 		}
-		var operation = isComparator() ? Operation.ANALYSIS : Operation.EXPOSURE;
+		var operation = isAnalyzer() ? Operation.ANALYSIS : Operation.EXPOSURE;
 		return level.getRecipeManager().getRecipeFor(operation.type, new SingleRecipeInput(stack), level);
 	}
 
 	private ProcessingResult begin(TransportedItemStack batch, TransportedItemStackHandlerBehaviour belt) {
 		work = 0;
-		return recipe(batch.stack).isPresent() ? ProcessingResult.HOLD : ProcessingResult.PASS;
+		boolean matches = recipe(batch.stack).isPresent();
+		setActiveTarget(matches && workRate() > 0 ? requiredWork(batch) : 0);
+		return matches ? ProcessingResult.HOLD : ProcessingResult.PASS;
+	}
+
+	private static int requiredWork(TransportedItemStack batch) {
+		return 640 + 32 * batch.stack.getCount();
 	}
 
 	private ProcessingResult expose(TransportedItemStack batch, TransportedItemStackHandlerBehaviour belt) {
 		var recipe = recipe(batch.stack);
 		if (recipe.isEmpty()) {
+			setActiveTarget(0);
 			return ProcessingResult.PASS;
 		}
-		if (!(level instanceof ServerLevel server) || Math.abs(getSpeed()) < OpticalRecipe.MIN_RPM) {
+		int rate = workRate();
+		if (!(level instanceof ServerLevel server) || rate == 0) {
+			setActiveTarget(0);
 			return ProcessingResult.HOLD;
 		}
-		work += (int) Math.abs(getSpeed());
-		if (work < 640 + 32 * batch.stack.getCount()) {
+		work += rate;
+		int target = requiredWork(batch);
+		if (work < target) {
+			setActiveTarget(target);
 			return ProcessingResult.HOLD;
 		}
 		work = 0;
+		setActiveTarget(0);
 		var processed = batch.copy();
 		processed.stack = recipe.get().value().output();
 		processed.stack.setCount(batch.stack.getCount());

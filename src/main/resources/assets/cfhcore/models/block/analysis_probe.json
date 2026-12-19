@@ -1,0 +1,34 @@
+{
+	"parent": "minecraft:block/block",
+	"textures": {
+		"particle": "#trim",
+		"trim": "cfhcore:block/optical_trim",
+		"lens": "cfhcore:block/optical_lens"
+	},
+	"elements": [
+		{
+			"name": "Analysis Sleeve",
+			"from": [7, 2, 7],
+			"to": [9, 7, 9],
+			"faces": {
+				"north": {"uv": [5, 8, 7, 13], "texture": "#trim"},
+				"east": {"uv": [5, 8, 7, 13], "texture": "#trim"},
+				"south": {"uv": [5, 8, 7, 13], "texture": "#trim"},
+				"west": {"uv": [5, 8, 7, 13], "texture": "#trim"}
+			}
+		},
+		{
+			"name": "Analysis Lens",
+			"from": [6, 0, 6],
+			"to": [10, 2, 10],
+			"faces": {
+				"north": {"uv": [3, 0, 7, 2], "texture": "#trim"},
+				"east": {"uv": [3, 0, 7, 2], "texture": "#trim"},
+				"south": {"uv": [3, 0, 7, 2], "texture": "#trim"},
+				"west": {"uv": [3, 0, 7, 2], "texture": "#trim"},
+				"up": {"uv": [4, 8, 8, 12], "texture": "#trim"},
+				"down": {"uv": [2, 2, 14, 14], "texture": "#lens"}
+			}
+		}
+	]
+}
