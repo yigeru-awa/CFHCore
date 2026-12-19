@@ -15,6 +15,7 @@ import net.minecraft.data.registries.RegistriesDatapackGenerator;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.world.BiomeModifier;
@@ -25,6 +26,9 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import com.onehumanawa.cfhcore.content.recipeworkbench.client.RecipeWorkbenchClient;
 import com.onehumanawa.cfhcore.foundation.ctm.CTMClient;
 import com.onehumanawa.cfhcore.net.RecipeWorkbenchNetwork;
+import com.onehumanawa.cfhcore.content.ultimine.Ultimine;
+import com.onehumanawa.cfhcore.content.ultimine.client.UltimineClient;
+import com.onehumanawa.cfhcore.net.UltimineNetwork;
 import com.onehumanawa.cfhcore.content.worldgen.biome.modifier.BiomeModifiers;
 import com.onehumanawa.cfhcore.content.worldgen.biome.modifier.AddModifier;
 import com.onehumanawa.cfhcore.content.worldgen.biome.modifier.ReplaceModifier;
@@ -58,7 +62,7 @@ public class CFHCore {
 	public static final String MOD_ID = "cfhcore";
 	public static final Logger LOGGER = LogManager.getLogger("CFHCore");
 
-	public CFHCore(IEventBus modEventBus) {
+	public CFHCore(IEventBus modEventBus, ModContainer container) {
 		bootstrap();
 
 		// Register CFH's biome modifier codec types into NeoForge's own serialiser
@@ -77,8 +81,11 @@ public class CFHCore {
 		CFHAllContentRegistries.register(modEventBus);
 
 		RecipeWorkbenchNetwork.register(modEventBus);
+		UltimineNetwork.register(modEventBus);
+		Ultimine.register(container);
 		if (FMLEnvironment.dist == Dist.CLIENT) {
 			RecipeWorkbenchNetwork.setReceiver(new RecipeWorkbenchClient());
+			UltimineClient.register(modEventBus);
 			CTMClient.init(modEventBus);
 		}
 	}

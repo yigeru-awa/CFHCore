@@ -197,5 +197,17 @@
   "cfhcore.workbench.net.unchanged": "%s is unchanged; no update needed.",
   "cfhcore.workbench.net.invalid": "Recipe validation failed: %s",
   "cfhcore.workbench.net.io": "Cannot access the server recipe file. See the server log.",
-  "cfhcore.workbench.net.failed": "Recipe operation failed. See the server log."
+  "cfhcore.workbench.net.failed": "Recipe operation failed. See the server log.",
+	"cfhcore.ultimine.hold": "Ultimine",
+	"cfhcore.ultimine.next": "Next shape",
+	"cfhcore.ultimine.previous": "Previous shape",
+	"cfhcore.ultimine.vein": "Shapeless",
+	"cfhcore.ultimine.line": "1×1 Tunnel",
+	"cfhcore.ultimine.plane": "3×3 Square",
+	"cfhcore.ultimine.tunnel": "3×3 Tunnel",
+	"cfhcore.ultimine.down": "Mining Tunnel",
+	"cfhcore.ultimine.up": "Escape Tunnel",
+	"cfhcore.ultimine.active": "Ultimine active · %s blocks",
+	"cfhcore.ultimine.inactive": "Ultimine inactive",
+	"cfhcore.ultimine.hint": "%s + scroll to change shape"
 }

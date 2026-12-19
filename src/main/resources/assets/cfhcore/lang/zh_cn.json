@@ -197,5 +197,17 @@
   "cfhcore.workbench.net.unchanged": "%s 没有变化，无需更新。",
   "cfhcore.workbench.net.invalid": "配方未通过校验：%s",
   "cfhcore.workbench.net.io": "无法访问服务器上的配方文件，请查看服务端日志。",
-  "cfhcore.workbench.net.failed": "配方操作失败，请查看服务端日志。"
+  "cfhcore.workbench.net.failed": "配方操作失败，请查看服务端日志。",
+	"cfhcore.ultimine.hold": "连锁采掘",
+	"cfhcore.ultimine.next": "下一种形状",
+	"cfhcore.ultimine.previous": "上一种形状",
+	"cfhcore.ultimine.vein": "无形状",
+	"cfhcore.ultimine.line": "1×1 隧道",
+	"cfhcore.ultimine.plane": "3×3 方形",
+	"cfhcore.ultimine.tunnel": "3×3 隧道",
+	"cfhcore.ultimine.down": "向下采矿隧道",
+	"cfhcore.ultimine.up": "向上逃生隧道",
+	"cfhcore.ultimine.active": "连锁采掘已激活 · %s 个方块",
+	"cfhcore.ultimine.inactive": "连锁采掘未激活",
+	"cfhcore.ultimine.hint": "%s + 滚轮切换形状"
 }

@@ -139,7 +139,16 @@ def commandControlsRegression = tasks.register('commandControlsRegression', Java
 	mainClass = 'com.onehumanawa.cfhcore.content.interfaceui.client.CommandControlsRegression'
 	javaLauncher = javaToolchains.launcherFor(java.toolchain)
 }
-tasks.named('check') { dependsOn optimizationRegression, workbenchRegression, commandControlsRegression }
+def miningRegression = tasks.register('miningRegression', JavaExec) {
+	group = 'verification'
+	description = 'Checks mining shapes, batch limits and denied positions.'
+	dependsOn tasks.named(optimizationTest.classesTaskName)
+	classpath = optimizationTest.output + optimizationTest.compileClasspath
+	mainClass = 'com.onehumanawa.cfhcore.content.ultimine.MiningRegression'
+	javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}
+
+tasks.named('check') { dependsOn miningRegression, optimizationRegression, workbenchRegression, commandControlsRegression }
 
 dependencies {
     // Create
