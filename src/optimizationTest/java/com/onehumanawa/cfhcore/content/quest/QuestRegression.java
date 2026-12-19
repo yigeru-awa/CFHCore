@@ -20,8 +20,11 @@ public final class QuestRegression {
 	public static void main(String[] args) throws IOException {
 		try (var in = QuestRegression.class.getResourceAsStream("/data/cfhcore/quests/book.json")) {
 			var book = QuestBook.parse(new String(Objects.requireNonNull(in).readAllBytes(), StandardCharsets.UTF_8));
-			check(book.chapters().size() == 3 && book.chapter("arrival") != null
-				&& book.chapter("steam") != null && book.chapter("precision") != null, "Unexpected campaign chapters");
+			check(book.chapters().stream().map(QuestBook.Chapter::id).toList().equals(List.of(
+				"arrival", "steam", "precision", "data", "programming", "reality", "transcendence")),
+				"Unexpected campaign chapters");
+			check(book.chapters().stream().skip(3).allMatch(c -> c.icon().equals("minecraft:book")),
+				"Unexpected placeholder chapter icon");
 			check(book.get("steam24").requires().containsAll(List.of("steam18", "steam23")),
 				"Commissioning requires both feed water and an engine");
 			check(book.get("steam25").requires().equals(List.of("steam24")), "Shift report must follow commissioning");

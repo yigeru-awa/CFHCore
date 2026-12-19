@@ -41,6 +41,8 @@ final class QuestScreen extends QuestPage {
 	private final QuestDetails details = new QuestDetails(this);
 	private List<Quest> chapter = List.of();
 
+	private final QuestBookmark bookmark = new QuestBookmark(Minecraft.getInstance());
+	private QuestBookmark.Position resume;
 	private String selected, moving;
 	private boolean carrying;
 	private final Set<String> batch = new LinkedHashSet<>();
@@ -65,6 +67,24 @@ final class QuestScreen extends QuestPage {
 	QuestScreen(Screen parent) {
 		super(parent, "title");
 		selected = view().pin();
+		resume = bookmark.load();
+		if (resume != null && book().chapter(resume.chapter()) != null) {
+			section = resume.chapter();
+			var last = book().get(resume.quest());
+			selected = last != null && section.equals(last.chapter()) ? last.id() : "";
+			names = resume.labels();
+		} else {
+			resume = null;
+		}
+	}
+
+	@Override
+	public void removed() {
+		if (placed && !section.isEmpty()) {
+			bookmark.save(new QuestBookmark.Position(section, selected, zoom, names,
+				(mapW * .5 - originX) / pitch(), (centerY() - originY) / rise()));
+		}
+		super.removed();
 	}
 
 	private static QuestBook book() {
@@ -141,6 +161,13 @@ final class QuestScreen extends QuestPage {
 		}
 		chapter = all.stream().filter(entry -> entry.chapter().equals(section)).toList();
 		contents.layout(left, top, bottom - top, section, all);
+		if (resume != null) {
+			zoom = Math.clamp(resume.zoom(), 0, SCALES.length - 1);
+			originX = mapW * .5 - resume.x() * pitch();
+			originY = centerY() - resume.y() * rise();
+			placed = true;
+			resume = null;
+		}
 		if (!placed) {
 			fit();
 			if (q != null) {

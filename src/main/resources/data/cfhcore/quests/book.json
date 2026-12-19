@@ -18,6 +18,30 @@
 			"title": "@precision",
 			"subtitle": "@measure",
 			"icon": "create:precision_mechanism"
+		},
+		{
+			"id": "data",
+			"title": "@data",
+			"subtitle": "@data.subtitle",
+			"icon": "minecraft:book"
+		},
+		{
+			"id": "programming",
+			"title": "@programming",
+			"subtitle": "@programming.subtitle",
+			"icon": "minecraft:book"
+		},
+		{
+			"id": "reality",
+			"title": "@reality",
+			"subtitle": "@reality.subtitle",
+			"icon": "minecraft:book"
+		},
+		{
+			"id": "transcendence",
+			"title": "@transcendence",
+			"subtitle": "@transcendence.subtitle",
+			"icon": "minecraft:book"
 		}
 	],
 	"quests": [
@@ -118,16 +142,7 @@
 					"count": 1
 				}
 			],
-			"rewards": [
-				{
-					"item": "create:hand_crank",
-					"count": 1
-				},
-				{
-					"item": "create:water_wheel",
-					"count": 4
-				}
-			],
+			"rewards": [],
 			"frame": "HEXAGON"
 		},
 		{
@@ -148,7 +163,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
+			"rewards": [
+				{
+					"item": "minecraft:cobblestone",
+					"count": 64
+				},
+				{
+					"item": "minecraft:coal",
+					"count": 16
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -171,12 +195,12 @@
 			],
 			"rewards": [
 				{
-					"item": "minecraft:cobblestone",
-					"count": 64
+					"item": "minecraft:furnace",
+					"count": 3
 				},
 				{
-					"item": "minecraft:coal",
-					"count": 16
+					"item": "minecraft:coal_block",
+					"count": 4
 				}
 			],
 			"frame": "HEXAGON"
@@ -201,12 +225,8 @@
 			],
 			"rewards": [
 				{
-					"item": "minecraft:furnace",
-					"count": 3
-				},
-				{
-					"item": "minecraft:coal_block",
-					"count": 4
+					"item": "minecraft:iron_block",
+					"count": 10
 				}
 			],
 			"frame": "HEXAGON"
@@ -231,8 +251,8 @@
 			],
 			"rewards": [
 				{
-					"item": "minecraft:iron_block",
-					"count": 10
+					"item": "minecraft:andesite",
+					"count": 64
 				}
 			],
 			"frame": "HEXAGON"
@@ -257,8 +277,8 @@
 			],
 			"rewards": [
 				{
-					"item": "minecraft:andesite",
-					"count": 64
+					"item": "create:andesite_alloy_block",
+					"count": 16
 				}
 			],
 			"frame": "HEXAGON"
@@ -283,8 +303,12 @@
 			],
 			"rewards": [
 				{
-					"item": "create:andesite_alloy_block",
-					"count": 16
+					"item": "create:andesite_alloy",
+					"count": 32
+				},
+				{
+					"item": "create:shaft",
+					"count": 32
 				}
 			],
 			"frame": "HEXAGON"
@@ -309,12 +333,12 @@
 			],
 			"rewards": [
 				{
-					"item": "create:andesite_alloy",
-					"count": 32
+					"item": "create:hand_crank",
+					"count": 1
 				},
 				{
-					"item": "create:shaft",
-					"count": 32
+					"item": "create:water_wheel",
+					"count": 4
 				}
 			],
 			"frame": "HEXAGON"
@@ -367,16 +391,7 @@
 					"count": 1
 				}
 			],
-			"rewards": [
-				{
-					"item": "minecraft:bucket",
-					"count": 4
-				},
-				{
-					"item": "minecraft:copper_block",
-					"count": 8
-				}
-			],
+			"rewards": [],
 			"frame": "CIRCLE"
 		},
 		{
@@ -460,7 +475,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
+			"rewards": [
+				{
+					"item": "minecraft:chest",
+					"count": 16
+				},
+				{
+					"item": "minecraft:barrel",
+					"count": 8
+				}
+			],
 			"frame": "CIRCLE"
 		},
 		{
@@ -483,12 +507,12 @@
 			],
 			"rewards": [
 				{
-					"item": "minecraft:chest",
-					"count": 16
+					"item": "minecraft:cooked_beef",
+					"count": 32
 				},
 				{
-					"item": "minecraft:barrel",
-					"count": 8
+					"item": "minecraft:torch",
+					"count": 32
 				}
 			],
 			"frame": "CIRCLE"
@@ -513,12 +537,12 @@
 			],
 			"rewards": [
 				{
-					"item": "minecraft:cooked_beef",
-					"count": 32
+					"item": "minecraft:iron_chestplate",
+					"count": 1
 				},
 				{
-					"item": "minecraft:torch",
-					"count": 32
+					"item": "minecraft:iron_boots",
+					"count": 1
 				}
 			],
 			"frame": "CIRCLE"
@@ -543,12 +567,12 @@
 			],
 			"rewards": [
 				{
-					"item": "minecraft:iron_chestplate",
-					"count": 1
+					"item": "minecraft:bucket",
+					"count": 4
 				},
 				{
-					"item": "minecraft:iron_boots",
-					"count": 1
+					"item": "minecraft:copper_block",
+					"count": 8
 				}
 			],
 			"frame": "CIRCLE"
@@ -599,8 +623,12 @@
 			],
 			"rewards": [
 				{
-					"item": "create:fluid_tank",
-					"count": 35
+					"item": "create:encased_chain_drive",
+					"count": 16
+				},
+				{
+					"item": "create:cogwheel",
+					"count": 32
 				}
 			],
 			"frame": "HEXAGON"
@@ -625,12 +653,12 @@
 			],
 			"rewards": [
 				{
-					"item": "create:encased_chain_drive",
+					"item": "create:large_cogwheel",
 					"count": 16
 				},
 				{
-					"item": "create:cogwheel",
-					"count": 32
+					"item": "create:gearshift",
+					"count": 8
 				}
 			],
 			"frame": "HEXAGON"
@@ -689,11 +717,11 @@
 			],
 			"rewards": [
 				{
-					"item": "create:large_cogwheel",
-					"count": 16
+					"item": "create:basin",
+					"count": 7
 				},
 				{
-					"item": "create:gearshift",
+					"item": "create:depot",
 					"count": 8
 				}
 			],
@@ -717,16 +745,7 @@
 					"count": 1
 				}
 			],
-			"rewards": [
-				{
-					"item": "create:basin",
-					"count": 7
-				},
-				{
-					"item": "create:depot",
-					"count": 8
-				}
-			],
+			"rewards": [],
 			"frame": "HEXAGON"
 		},
 		{
@@ -747,7 +766,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
+			"rewards": [
+				{
+					"item": "cfhcore:journal_bearing",
+					"count": 16
+				},
+				{
+					"item": "create:copper_sheet",
+					"count": 32
+				}
+			],
 			"frame": "HEXAGON"
 		},
 		{
@@ -806,12 +834,8 @@
 			],
 			"rewards": [
 				{
-					"item": "cfhcore:journal_bearing",
+					"item": "cfhcore:brass_charge",
 					"count": 16
-				},
-				{
-					"item": "create:copper_sheet",
-					"count": 32
 				}
 			],
 			"frame": "HEXAGON"
@@ -836,8 +860,16 @@
 			],
 			"rewards": [
 				{
-					"item": "cfhcore:brass_charge",
+					"item": "create:encased_fan",
+					"count": 7
+				},
+				{
+					"item": "create:depot",
 					"count": 16
+				},
+				{
+					"item": "minecraft:iron_bars",
+					"count": 32
 				}
 			],
 			"frame": "HEXAGON"
@@ -893,16 +925,12 @@
 			],
 			"rewards": [
 				{
-					"item": "create:encased_fan",
-					"count": 7
-				},
-				{
-					"item": "create:depot",
+					"item": "create:brass_sheet",
 					"count": 16
 				},
 				{
-					"item": "minecraft:iron_bars",
-					"count": 32
+					"item": "minecraft:gold_ingot",
+					"count": 8
 				}
 			],
 			"frame": "HEXAGON"
@@ -927,12 +955,12 @@
 			],
 			"rewards": [
 				{
-					"item": "create:brass_sheet",
-					"count": 16
+					"item": "create:fluid_pipe",
+					"count": 48
 				},
 				{
-					"item": "minecraft:gold_ingot",
-					"count": 8
+					"item": "create:copper_sheet",
+					"count": 32
 				}
 			],
 			"frame": "HEXAGON"
@@ -957,11 +985,11 @@
 			],
 			"rewards": [
 				{
-					"item": "create:fluid_pipe",
-					"count": 48
+					"item": "create:mechanical_pump",
+					"count": 7
 				},
 				{
-					"item": "create:copper_sheet",
+					"item": "create:fluid_pipe",
 					"count": 32
 				}
 			],
@@ -988,12 +1016,8 @@
 			],
 			"rewards": [
 				{
-					"item": "create:mechanical_pump",
+					"item": "cfhcore:tube_bundle",
 					"count": 7
-				},
-				{
-					"item": "create:fluid_pipe",
-					"count": 32
 				}
 			],
 			"frame": "HEXAGON"
@@ -1018,8 +1042,8 @@
 			],
 			"rewards": [
 				{
-					"item": "cfhcore:tube_bundle",
-					"count": 7
+					"item": "cfhcore:steam_piston",
+					"count": 3
 				}
 			],
 			"frame": "HEXAGON"
@@ -1044,8 +1068,8 @@
 			],
 			"rewards": [
 				{
-					"item": "cfhcore:steam_piston",
-					"count": 3
+					"item": "create:fluid_tank",
+					"count": 35
 				}
 			],
 			"frame": "HEXAGON"
@@ -1185,12 +1209,12 @@
 			],
 			"rewards": [
 				{
-					"item": "create:fluid_valve",
-					"count": 8
+					"item": "create:gearbox",
+					"count": 16
 				},
 				{
-					"item": "create:fluid_pipe",
-					"count": 32
+					"item": "create:vertical_gearbox",
+					"count": 8
 				}
 			],
 			"frame": "CIRCLE"
@@ -1215,12 +1239,16 @@
 			],
 			"rewards": [
 				{
-					"item": "create:gearbox",
+					"item": "create:clutch",
+					"count": 8
+				},
+				{
+					"item": "minecraft:lever",
 					"count": 16
 				},
 				{
-					"item": "create:vertical_gearbox",
-					"count": 8
+					"item": "minecraft:redstone_block",
+					"count": 4
 				}
 			],
 			"frame": "CIRCLE"
@@ -1245,16 +1273,16 @@
 			],
 			"rewards": [
 				{
-					"item": "create:clutch",
-					"count": 8
+					"item": "create:shaft",
+					"count": 64
 				},
 				{
-					"item": "minecraft:lever",
+					"item": "create:cogwheel",
+					"count": 32
+				},
+				{
+					"item": "create:encased_chain_drive",
 					"count": 16
-				},
-				{
-					"item": "minecraft:redstone_block",
-					"count": 4
 				}
 			],
 			"frame": "CIRCLE"
@@ -1279,15 +1307,11 @@
 			],
 			"rewards": [
 				{
-					"item": "create:shaft",
+					"item": "minecraft:glass",
 					"count": 64
 				},
 				{
-					"item": "create:cogwheel",
-					"count": 32
-				},
-				{
-					"item": "create:encased_chain_drive",
+					"item": "minecraft:gold_ingot",
 					"count": 16
 				}
 			],
@@ -1311,16 +1335,7 @@
 					"count": 1
 				}
 			],
-			"rewards": [
-				{
-					"item": "minecraft:glass",
-					"count": 64
-				},
-				{
-					"item": "minecraft:gold_ingot",
-					"count": 16
-				}
-			],
+			"rewards": [],
 			"frame": "CIRCLE"
 		},
 		{
@@ -1341,7 +1356,16 @@
 					"count": 1
 				}
 			],
-			"rewards": [],
+			"rewards": [
+				{
+					"item": "create:speedometer",
+					"count": 4
+				},
+				{
+					"item": "create:stressometer",
+					"count": 4
+				}
+			],
 			"frame": "CIRCLE"
 		},
 		{
@@ -1364,12 +1388,12 @@
 			],
 			"rewards": [
 				{
-					"item": "create:speedometer",
-					"count": 4
+					"item": "minecraft:dried_kelp_block",
+					"count": 16
 				},
 				{
-					"item": "create:stressometer",
-					"count": 4
+					"item": "create:belt_connector",
+					"count": 32
 				}
 			],
 			"frame": "CIRCLE"
@@ -1394,11 +1418,11 @@
 			],
 			"rewards": [
 				{
-					"item": "minecraft:dried_kelp_block",
-					"count": 16
+					"item": "create:chute",
+					"count": 32
 				},
 				{
-					"item": "create:belt_connector",
+					"item": "create:andesite_funnel",
 					"count": 32
 				}
 			],
@@ -1424,12 +1448,12 @@
 			],
 			"rewards": [
 				{
-					"item": "create:chute",
-					"count": 32
+					"item": "create:item_vault",
+					"count": 27
 				},
 				{
-					"item": "create:andesite_funnel",
-					"count": 32
+					"item": "minecraft:barrel",
+					"count": 16
 				}
 			],
 			"frame": "CIRCLE"
@@ -1454,12 +1478,12 @@
 			],
 			"rewards": [
 				{
-					"item": "create:item_vault",
-					"count": 27
+					"item": "minecraft:gravel",
+					"count": 64
 				},
 				{
-					"item": "minecraft:barrel",
-					"count": 16
+					"item": "create:encased_fan",
+					"count": 4
 				}
 			],
 			"frame": "CIRCLE"
@@ -1484,12 +1508,12 @@
 			],
 			"rewards": [
 				{
-					"item": "minecraft:gravel",
-					"count": 64
+					"item": "minecraft:quartz",
+					"count": 32
 				},
 				{
-					"item": "create:encased_fan",
-					"count": 4
+					"item": "minecraft:redstone_block",
+					"count": 16
 				}
 			],
 			"frame": "CIRCLE"
@@ -1514,11 +1538,11 @@
 			],
 			"rewards": [
 				{
-					"item": "minecraft:quartz",
+					"item": "create:polished_rose_quartz",
 					"count": 32
 				},
 				{
-					"item": "minecraft:redstone_block",
+					"item": "create:electron_tube",
 					"count": 16
 				}
 			],
@@ -1544,12 +1568,12 @@
 			],
 			"rewards": [
 				{
-					"item": "create:polished_rose_quartz",
-					"count": 32
+					"item": "create:brass_funnel",
+					"count": 16
 				},
 				{
-					"item": "create:electron_tube",
-					"count": 16
+					"item": "create:filter",
+					"count": 8
 				}
 			],
 			"frame": "CIRCLE"
@@ -1574,12 +1598,12 @@
 			],
 			"rewards": [
 				{
-					"item": "create:brass_funnel",
-					"count": 16
+					"item": "create:fluid_valve",
+					"count": 8
 				},
 				{
-					"item": "create:filter",
-					"count": 8
+					"item": "create:fluid_pipe",
+					"count": 32
 				}
 			],
 			"frame": "CIRCLE"
