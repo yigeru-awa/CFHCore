@@ -19,7 +19,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import com.onehumanawa.cfhcore.content.interfaceui.client.OrbitalGeometry;
-import com.onehumanawa.cfhcore.content.interfaceui.client.Projection;
 import com.onehumanawa.cfhcore.content.quest.QuestBook;
 import com.onehumanawa.cfhcore.content.quest.QuestBook.Chapter;
 import com.onehumanawa.cfhcore.content.quest.QuestBook.Frame;
@@ -201,7 +200,8 @@ final class QuestScreen extends QuestPage {
 			int x = getX(), y = getY(), w = getWidth();
 			if (hot || symbol == null) {
 				var face = OrbitalGeometry.widget(g, 0);
-				Projection.selection(face, x, y, w, height, hot ? QuestArt.ACCENT : 0x8281B3E2);
+				face.rounded(x, y, w, height, 2, 1, hot ? QuestArt.ACCENT : 0xFF3A4B60,
+					hot ? 0xFF24384D : 0xFF1A2431, 0xFF111823);
 				face.finish();
 			}
 			int ink = !active ? 0xFF626874 : hot ? QuestArt.WHITE : color;
@@ -853,7 +853,7 @@ final class QuestScreen extends QuestPage {
 			for (int i = 0; i < menu.size(); i++) {
 				int y = menuY + i * 18;
 				if (i == hover) {
-					g.fill(menuX, y, menuX + menuWidth, y + 18, 0xFF805A32);
+					g.fill(menuX, y, menuX + menuWidth, y + 18, 0x60999999);
 				}
 				line(g, menu.get(i).label, menuX + 7, y + 5, menuWidth - 12, i == hover ? GOLD : TEXT);
 			}
@@ -957,7 +957,7 @@ final class QuestScreen extends QuestPage {
 	private Quest at(double mx, double my) {
 		if (map(mx, my)) {
 			for (Quest q : chapter) {
-				if (matches(q) && Math.abs(mx - x(q)) <= radius(q) && Math.abs(my - y(q)) <= radius(q)) {
+				if (matches(q) && QuestArt.contains(q.frame(), radius(q), mx - x(q), my - y(q))) {
 					return q;
 				}
 			}
@@ -982,13 +982,14 @@ final class QuestScreen extends QuestPage {
 			contents.scroll(dy > 0 ? -1 : 1);
 		} else if (map(mx, my)) {
 			double delta = dy == 0 ? dx : dy;
+			if (delta == 0) {
+				return true;
+			}
+			// FTB-style navigation: the wheel zooms at the pointer, Shift + wheel pans sideways.
 			if (hasShiftDown()) {
 				originX += delta * 15;
-			} else if (hasControlDown() && delta != 0) {
-				scale(delta > 0 ? 1 : -1, mx - mapX, my - mapY);
 			} else {
-				originX += dx * 15;
-				originY += dy * 15;
+				scale(delta > 0 ? 1 : -1, mx - mapX, my - mapY);
 			}
 		}
 		return true;
@@ -1366,8 +1367,9 @@ final class QuestScreen extends QuestPage {
 				var from = book().get(id);
 				if (from != null && section.equals(from.chapter()) && inRange(from, q)) {
 					boolean focus = q == hover || from == hover || batch.contains(q.id()) || batch.contains(id);
-					int ink = focus ? GOLD : !matches(q) ? 0x61473F38 : done(q) ? 0xFF90BE91
-						: done(from) ? 0xFFF6C173 : 0xFFA28B70;
+					int ink = focus ? QuestArt.LINE_FOCUS : !matches(q) ? QuestArt.LINE_LOCKED
+						: done(q) && done(from) ? QuestArt.LINE_DONE : done(from) ? QuestArt.LINE_OPEN
+						: QuestArt.LINE_LOCKED;
 					QuestArt.route(geo, x(from), y(from), x(q), y(q), ink, radius(from), radius(q), focus);
 				}
 			}
@@ -1379,8 +1381,7 @@ final class QuestScreen extends QuestPage {
 		for (Quest q : chapter) {
 			if (onscreen(q)) {
 				if (editing && (batch.contains(q.id()) || marquee && enclosed(q, mx, my))) {
-					int r = radius(q) + 3;
-					geo.rounded(x(q) - r, y(q) - r, r * 2, r * 2, 5, 1.3F, GOLD, 0x35FFC75E, 0x16FFC75E);
+					QuestArt.selection(geo, q.frame(), x(q), y(q), radius(q) + 3, GOLD);
 				}
 				QuestArt.node(geo, q, x(q), y(q), radius(q), q == hover || q.id().equals(moving), !matches(q));
 			}
@@ -1440,7 +1441,7 @@ final class QuestScreen extends QuestPage {
 
 	private void paintItem(GuiGraphics g, Quest q, boolean hover) {
 		int x = x(q), y = y(q);
-		int offset = Math.clamp(Math.round(radius() * .58F), 5, 18);
+		int offset = Math.round(radius() * 2F / 3F);
 		g.pose().pushPose();
 		g.pose().translate(x - offset, y - offset, 0);
 		float size = offset / 8F;
@@ -1449,9 +1450,13 @@ final class QuestScreen extends QuestPage {
 		g.pose().popPose();
 		g.pose().pushPose();
 		g.pose().translate(0, 0, 180);
-		if (!matches(q)) {
-			g.fill(x - offset, y - offset, x + offset, y + offset, 0xCA26323C);
-		} else {
+		boolean dim = !matches(q);
+		if (dim || hover || !open(q)) {
+			var overlay = OrbitalGeometry.widget(g, 0);
+			QuestArt.overlay(overlay, q, x, y, radius(q), dim, hover);
+			overlay.finish();
+		}
+		if (!dim) {
 			QuestArt.badge(g, q, x, y, radius(q));
 		}
 		g.pose().popPose();
@@ -1482,7 +1487,8 @@ final class QuestScreen extends QuestPage {
 	private void drawCaption(GuiGraphics g, String text, int ink) {
 		int x = -font.width(text) / 2;
 		var plate = OrbitalGeometry.widget(g, 0);
-		plate.plate(x - 2, -1, font.width(text) + 4, 10, 3, 0xEA2D2622, 0xF01D1919);
+		plate.rounded(x - 2, -1, font.width(text) + 4, 10, 3, 1, QuestArt.BORDER,
+			0xE8222526, 0xF0131516);
 		plate.finish();
 		g.drawString(font, text, x, 0, ink);
 	}
@@ -1494,7 +1500,7 @@ final class QuestScreen extends QuestPage {
 			int x = Math.clamp(mx + 14 + w <= width - 3 ? mx + 14 : mx - w - 12, 3, width - w - 3);
 			int y = Math.clamp(my - 13, 2, height - 19);
 			var geo = OrbitalGeometry.widget(g, 390);
-			geo.rounded(x, y, w, 16, 2, 1, QuestArt.BORDER, 0xFF504338, QuestArt.BAR);
+			geo.rounded(x, y, w, 16, 2, 1, QuestArt.BORDER, 0xFF222526, 0xFF121415);
 			geo.finish();
 			g.pose().pushPose();
 			g.pose().translate(0, 0, 395);

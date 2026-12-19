@@ -149,8 +149,8 @@ final class QuestDetails {
 		QuestArt.panel(g, left, top, width, height);
 		var headings = OrbitalGeometry.widget(g, 0);
 		headings.beam(left + 3, y, width - 6, 1, QuestArt.BORDER);
-		headings.glow(left + width * .25F, y + 7, width * .24F, 9, 0x235CEEFF);
-		headings.glow(left + width * .75F, y + 7, width * .24F, 9, 0x24FFBF76);
+		headings.glow(left + width * .25F, y + 7, width * .24F, 9, 0x235555FF);
+		headings.glow(left + width * .75F, y + 7, width * .24F, 9, 0x24FFAA00);
 		headings.beam(left + 3, base, width - 6, 1, QuestArt.BORDER);
 		headings.finish();
 		g.renderItem(icon(q.icon()), left + 2, top + 1);
@@ -161,8 +161,8 @@ final class QuestDetails {
 			tips = List.of(label(q.title()), status);
 		}
 		int a = (left + center) / 2, b = (center + right) / 2;
-		g.drawCenteredString(font, t("tasks.tab"), a, y + 5, QuestArt.ACCENT);
-		g.drawCenteredString(font, t("rewards.tab"), b, y + 5, GOLD);
+		g.drawCenteredString(font, t("tasks.tab"), a, y + 5, 0xFF5555FF);
+		g.drawCenteredString(font, t("rewards.tab"), b, y + 5, 0xFFFFAA00);
 		navigate(g, parents, left + 8, y + 9, true);
 		navigate(g, children, right - 8, y + 9, false);
 		y += 17;
@@ -241,7 +241,7 @@ final class QuestDetails {
 		edits.add(hit);
 		if (index < 0) {
 			hits.add(hit);
-			g.fill(x, y, x + 16, y + 16, hit.contains(mx, my) ? 0x6077EEFF : 0x303C9EB5);
+			g.fill(x, y, x + 16, y + 16, hit.contains(mx, my) ? 0x60609999 : 0x30555599);
 			g.drawCenteredString(Minecraft.getInstance().font, "+", x + 8, y + 4, QuestArt.ACCENT);
 		}
 		if (hit.contains(mx, my)) {
@@ -324,8 +324,8 @@ final class QuestDetails {
 		if (ready) {
 			hits.add(hit);
 		}
+		QuestArt.slot(g, x, y, hit.contains(mx, my), paid, ready);
 		if (hit.contains(mx, my)) {
-			g.fill(x - 2, y - 2, x + 18, y + 18, 0x3877EEFF);
 			tips = List.of(name, t(paid ? "claimed" : ready ? "reward.claim" : "personal"));
 		}
 		g.renderItem(stack, x, y);
@@ -351,8 +351,8 @@ final class QuestDetails {
 		if (action || recipe) {
 			hits.add(hit);
 		}
+		QuestArt.slot(g, x, y, hit.contains(mx, my), complete, action);
 		if (hit.contains(mx, my)) {
-			g.fill(x - 2, y - 2, x + 18, y + 18, 0x3877EEFF);
 			var kind = t(action ? "do." + QuestPage.kind(goal.type()) : QuestPage.kind(goal.type()));
 			var name = check ? t("check") : QuestPage.target(goal);
 			tips = new ArrayList<>();

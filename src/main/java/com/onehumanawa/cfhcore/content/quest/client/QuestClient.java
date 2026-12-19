@@ -93,10 +93,10 @@ public final class QuestClient {
 			position();
 			int x = getX(), y = getY();
 			boolean hot = active && isHoveredOrFocused();
-			int ink = !active ? 0xFF908C86 : hot ? QuestArt.WHITE : QuestArt.ACCENT;
+			int ink = !active ? QuestArt.LOCKED : hot ? QuestArt.WHITE : QuestArt.ACCENT;
 			var mesh = OrbitalGeometry.widget(g, 0);
 			mesh.rounded(x, y + 1, width, 14, 3, 1, hot ? ink : QuestArt.BORDER,
-				hot ? 0xFF785A39 : 0xFF463D35, QuestArt.BAR);
+				hot ? QuestArt.FACE : QuestArt.FACE_DEEP, QuestArt.BAR);
 			if (team) {
 				QuestArt.symbol(mesh, QuestArt.Mark.TEAM, x + 9, y + 8, ink);
 			}

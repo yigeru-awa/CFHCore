@@ -11,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 import com.onehumanawa.cfhcore.content.interfaceui.client.OrbitalGeometry;
-import com.onehumanawa.cfhcore.content.interfaceui.client.Projection;
 import com.onehumanawa.cfhcore.content.quest.QuestBook.Quest;
 
 /** The unpinned drawer overlays the map without changing the camera or its hit coordinates. */
@@ -155,18 +154,30 @@ final class QuestRail {
 			int ink = entry.size > 0 && entry.complete == entry.size ? QuestArt.CHECK : active ? QuestArt.ACCENT : QuestPage.DIM;
 			if (i == hover || active) {
 				geo = OrbitalGeometry.widget(g, 0);
-				Projection.selection(geo, x + 2, row, w - 4, STEP, i == hover ? QuestArt.ACCENT : 0xA07CDCF2);
+				geo.rounded(x + 2, row, w - 4, STEP, 2, 1,
+					i == hover ? QuestArt.ACCENT : 0x60999999,
+					i == hover ? 0x28999999 : 0x60999999, 0x101212);
 				geo.finish();
 			}
-			g.renderItem(entry.icon, x + 2, row + 1);
+			g.pose().pushPose();
+			g.pose().translate(x + 4, row + 3, 0);
+			g.pose().scale(.75F, .75F, 1);
+			g.renderItem(entry.icon, 0, 0);
+			g.pose().popPose();
+			if (entry.size > 0) {
+				int start = x + 20;
+				int length = w - 38;
+				g.fill(start, row + 15, start + length, row + 16, QuestArt.BAR);
+				g.fill(start, row + 15, start + length * entry.complete / entry.size, row + 16, QuestArt.CHECK);
+			}
 			var name = QuestPage.chapterName(entry.name);
 			screen.line(g, name, x + 21, row + 5, w - 40, ink);
-			if (entry.ready || active) {
+			if (entry.ready || entry.size == 0) {
 				geo = OrbitalGeometry.widget(g, 0);
 				if (entry.ready) {
 					QuestArt.alert(geo, x + w - 10, row + 9);
 				} else {
-					QuestArt.arrow(geo, x + w - 10, row + 9, true, QuestArt.WHITE);
+					QuestArt.symbol(geo, QuestArt.Mark.CLOSE, x + w - 10, row + 9, QuestArt.LOCKED);
 				}
 				geo.finish();
 			}

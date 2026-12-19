@@ -16,23 +16,32 @@ final class QuestArt {
 	}
 
 	static void compass(OrbitalGeometry g, int x, int y, int ink) {
-		g.rounded(x - 10, y - 10, 20, 20, 10, 1, tint(ink, 160), 0xFF0B1729, 0xFF153749);
+		g.rounded(x - 10, y - 10, 20, 20, 10, 1, tint(ink, 160), FACE_DEEP, 0xFF111C28);
 		for (int sign = -1; sign <= 1; sign += 2) {
 			g.line(x + sign * 5, y - 5, x + sign * 7, y - 7, 1, ink);
 			g.line(x + sign * 5, y + 5, x + sign * 7, y + 7, 1, ink);
 		}
-		g.ribbon(x - 13, x, y, y - 3, y, y + 3, ink, 0xFF3C718D);
-		g.ribbon(x, x + 13, y - 3, y, y + 3, y, ink, 0xFF3C718D);
-		g.ribbon(x - 3, x, y, y - 13, y, y + 13, 0xFFFFE7A5, QuestPage.GOLD);
-		g.ribbon(x, x + 3, y - 13, y, y + 13, y, QuestPage.GOLD, 0xFFAC5E3B);
+		g.ribbon(x - 13, x, y, y - 3, y, y + 3, ink, 0xFF2B5877);
+		g.ribbon(x, x + 13, y - 3, y, y + 3, y, ink, 0xFF2B5877);
+		g.ribbon(x - 3, x, y, y - 13, y, y + 13, 0xFFD9F0FF, ACCENT);
+		g.ribbon(x, x + 3, y - 13, y, y + 13, y, ACCENT, 0xFF2D6691);
 		g.plate(x - 1.5F, y - 1.5F, 3, 3, 1.5F, QuestPage.BASE, QuestPage.BASE);
 	}
 
-	static final int BORDER = 0xFF99734B;
-	static final int BAR = 0xFF292626;
-	static final int ACCENT = 0xFFFFCB78;
-	static final int CHECK = 0xFF9CD997;
+	/* State and dependency colors copied from FTB Quests' ftb_quests_theme.txt default theme. */
+	static final int BORDER = 0xFF1B1D1E;
+	static final int BAR = 0xFF101213;
+	static final int ACCENT = 0xFF00FFFF;
+	static final int CHECK = 0xFF56FF56;
 	static final int WHITE = DSPStyle.TEXT;
+	static final int FACE = 0xFF1E2122;
+	static final int FACE_DEEP = 0xFF0E1011;
+	static final int LOCKED = 0xFF999999;
+	static final int NOT_STARTED = 0x96FFFFFF;
+	static final int LINE_DONE = 0xFF64DC64;
+	static final int LINE_OPEN = 0xB4CCA3A3;
+	static final int LINE_LOCKED = 0x64CCA3A3;
+	static final int LINE_FOCUS = 0xFF00C8C8;
 
 	enum Mark {
 		PIN, CLAIM, INFO, EDIT, SEARCH, FILTER, FIT, CLOSE, TEAM, LABELS, ADD, UNDO, REDO
@@ -40,31 +49,38 @@ final class QuestArt {
 
 	static void panel(GuiGraphics g, int x, int y, int w, int h) {
 		var mesh = OrbitalGeometry.widget(g, 0);
-		mesh.rounded(x, y, w, h, 3, 1, 0xFF181518, 0xFFB68A55, 0xFF785336);
-		mesh.rounded(x + 2, y + 2, w - 4, h - 4, 2, 1, 0xFF302723, 0xFF49423E, 0xFF2B282A);
+		mesh.rounded(x, y, w, h, 4, 1, BORDER, 0xFF222526, 0xFF151818);
+		mesh.rounded(x + 1, y + 1, w - 2, h - 2, 3, 0, 0, 0xFF242728, 0xFF181A1B);
+		mesh.rect(x + 3, y + 1, w - 6, 1, 0x25FFFFFF);
 		mesh.finish();
+	}
+
+	static void slot(GuiGraphics graphics, int x, int y, boolean hot, boolean complete, boolean available) {
+		var g = OrbitalGeometry.widget(graphics, 0);
+		int rim = hot ? WHITE : complete ? CHECK : available ? QuestPage.GOLD : 0xFF555859;
+		g.rect(x - 2, y - 2, 20, 20, rim);
+		g.rect(x - 1, y - 1, 18, 18, hot ? 0xFF46494A : FACE_DEEP);
+		g.finish();
 	}
 
 	static void rail(GuiGraphics graphics, int x, int y, int width, int height) {
 		var g = OrbitalGeometry.widget(graphics, 0);
-		g.rounded(x, y, width, height, 2, 1, 0xFF1B1716, 0xFF524840, BAR);
-		for (int side : new int[]{x + 1, x + width - 3}) {
-			g.rect(side, y + 1, 2, height - 2, BORDER);
-			g.rect(side, y + 2, 1, height - 4, 0xFFDBAC67);
-		}
+		g.rounded(x, y, width, height, 2, 1, BORDER, 0xFF1B1D1E, 0xFF101212);
+		g.rect(x + width - 2, y + 2, 1, height - 4, 0x60999999);
+		g.rect(x + 1, y + 2, 1, height - 4, 0x28FFFFFF);
 		g.finish();
 	}
 
 	static void draftingTable(OrbitalGeometry g, int width, int height, int ox, int oy) {
-		g.plate(0, 0, width, height, 0, 0xFF332F2D, 0xFF211F21);
+		g.plate(0, 0, width, height, 0, 0xFF1B1D1E, 0xFF131516);
 		for (int x = Math.floorMod(ox, 32); x < width; x += 32) {
-			g.rect(x, 0, 1, height, 0x0DFAD59E);
+			g.rect(x, 0, 1, height, 0x10FFFFFF);
 		}
 		for (int y = Math.floorMod(oy, 32); y < height; y += 32) {
-			g.rect(0, y, width, 1, 0x0DFAD59E);
+			g.rect(0, y, width, 1, 0x10FFFFFF);
 			for (int x = Math.floorMod(ox, 128); x < width && Math.floorMod(y - oy, 128) == 0; x += 128) {
-				g.rect(x - 3, y, 7, 1, 0x528E745B);
-				g.rect(x, y - 3, 1, 7, 0x528E745B);
+				g.rect(x - 3, y, 7, 1, 0x28FFFFFF);
+				g.rect(x, y - 3, 1, 7, 0x28FFFFFF);
 			}
 		}
 	}
@@ -151,7 +167,7 @@ final class QuestArt {
 		}
 	}
 
-	/** A dark keyline keeps the directional shafts distinct from the drafting grid. */
+	/** Dependency shafts use a plain line; direction is conveyed by the graph's left-to-right order. */
 	static void route(OrbitalGeometry g, int x, int y, int ex, int ey, int ink, int start, int end, boolean focus) {
 		float dx = ex - x;
 		float dy = ey - y;
@@ -170,40 +186,23 @@ final class QuestArt {
 		float bx = ax + ux * span;
 		float by = ay + uy * span;
 		float stroke = focus ? 2.5F : 1.5F;
-		g.line(ax, ay, bx, by, stroke + 2, 0xFF191619);
+		g.line(ax, ay, bx, by, stroke + 3, 0xAA080D14);
 		g.line(ax, ay, bx, by, stroke, ink);
-		if (span > 8) {
-			float size = Math.min(4, span * .23F);
-			float cx = ax + ux * (span + size) * .5F;
-			float cy = ay + uy * (span + size) * .5F;
-			g.line(cx - size * (ux + uy), cy - size * (uy - ux), cx, cy, stroke, ink);
-			g.line(cx - size * (ux - uy), cy - size * (uy + ux), cx, cy, stroke, ink);
-		}
 	}
 
 	static void node(OrbitalGeometry g, Quest q, int x, int y, int r, boolean hover, boolean dim) {
-		boolean done = QuestScreen.done(q);
-		boolean open = QuestScreen.open(q);
 		Frame shape = q.frame() == Frame.AUTO ? Frame.CIRCLE : q.frame();
-		boolean brass = shape == Frame.DIAMOND || shape == Frame.HEXAGON;
-		int edge = dim ? 0xFF6A6058 : hover ? 0xFFFFEDAE : done ? CHECK : open ? ACCENT
-			: brass ? 0xFFBF8B53 : 0xFF948B81;
-		int shadow = done ? 0xFF436651 : brass ? 0xFF80502D : 0xFF504A4A;
-		int top = hover ? 0xFF846543 : done ? 0xFF415447 : open ? 0xFF554437 : 0xFF38363A;
-		float bevel = r >= 12 ? 3 : 2;
-		frame(g, shape, x, y + 1, r + 1, 0xFF171416, 0xFF171416);
-		frame(g, shape, x, y, r, edge, shadow);
-		frame(g, shape, x, y, r - bevel, 0xFF211E20, 0xFF716050);
-		frame(g, shape, x, y, r - bevel - 1, top, 0xFF282426);
-		if (r >= 12 && brass) {
-			for (int sign = -1; sign <= 1; sign += 2) {
-				int dx = x + sign * (r - 2);
-				g.rect(dx - 1, y - 1, 2, 2, 0xFF503525);
-				g.rect(dx - 1, y - 1, 1, 1, 0xFFFFE9AA);
-			}
-		}
-		if (hover) {
-			corners(g, x, y, r + 3, ACCENT);
+		int edge = dim ? 0xFF444647 : QuestScreen.done(q) ? CHECK : !QuestScreen.open(q) ? LOCKED
+			: q.fraction(QuestClient.view.progress()) > 0 ? ACCENT : NOT_STARTED;
+		frame(g, shape, x, y, r + 1, BAR, BAR);
+		frame(g, shape, x, y, r, edge, edge);
+		frame(g, shape, x, y, r - Math.max(1, r / 7), hover ? 0xFF858788 : 0xFF555859, FACE);
+	}
+
+	static void overlay(OrbitalGeometry g, Quest q, int x, int y, int r, boolean dim, boolean hover) {
+		int shade = dim ? 0xBE101213 : hover ? 0x36FFFFFF : QuestScreen.open(q) ? 0 : 0x66000000;
+		if (shade != 0) {
+			frame(g, q.frame() == Frame.AUTO ? Frame.CIRCLE : q.frame(), x, y, r, shade, shade);
 		}
 	}
 
@@ -215,10 +214,30 @@ final class QuestArt {
 		}
 	}
 
+	// A point-up regular hexagon has circumradius r and apothem sqrt(3) * r / 2.
+	private static float halfWidth(Frame shape, float r) {
+		return shape == Frame.HEXAGON ? r * (float) (Math.sqrt(3) / 2) : r;
+	}
+
+	static boolean contains(Frame shape, int r, double dx, double dy) {
+		double w = halfWidth(shape, r);
+		double x = Math.abs(dx);
+		return x <= w && Math.abs(dy) <= (shape == Frame.HEXAGON ? r - x * r / (2 * w) : r);
+	}
+
+	static void selection(OrbitalGeometry g, Frame shape, int x, int y, int r, int ink) {
+		if (shape == Frame.HEXAGON) {
+			polygon(g, shape, x, y, r, ink, ink);
+		} else {
+			g.rounded(x - r, y - r, r * 2, r * 2, 5, 1.3F, ink, 0x60999999, 0x28999999);
+		}
+	}
+
 	private static void polygon(OrbitalGeometry g, Frame shape, int x, int y, float r, int top, int bottom) {
-		float f = shape == Frame.HEXAGON ? r * .56F : 0;
-		g.ribbon(x - r, x, y - f, y - r, y + f, y + r, top, bottom);
-		g.ribbon(x, x + r, y - r, y - f, y + r, y + f, top, bottom);
+		float w = halfWidth(shape, r);
+		float f = shape == Frame.HEXAGON ? r * .5F : 0;
+		g.ribbon(x - w, x, y - f, y - r, y + f, y + r, top, bottom);
+		g.ribbon(x, x + w, y - r, y - f, y + r, y + f, top, bottom);
 	}
 
 	static void tick(OrbitalGeometry g, int x, int y) {
@@ -230,7 +249,7 @@ final class QuestArt {
 	}
 
 	static void alert(OrbitalGeometry g, int x, int y) {
-		g.plate(x - 5, y - 5, 10, 10, 5, 0xFFFFAD72, 0xFFE85169);
+		g.plate(x - 5, y - 5, 10, 10, 5, 0xFFF8BD1C, 0xFF8A5A08);
 		g.rect(x - 1, y - 3, 2, 4, WHITE);
 		g.rect(x - 1, y + 2, 2, 1, WHITE);
 	}
