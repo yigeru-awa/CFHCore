@@ -127,10 +127,14 @@ def commandControlsRegression = tasks.register('commandControlsRegression', Java
 }
 def questRegression = tasks.register('questRegression', JavaExec) {
 	group = 'verification'
-	description = 'Checks quest dependencies, team progress and reward ownership without launching Minecraft.'
+	description = 'Round-trip the campaign using the actual Slate reader.'
 	dependsOn tasks.named(optimizationTest.classesTaskName)
 	classpath = optimizationTest.output + optimizationTest.compileClasspath
-	mainClass = 'com.onehumanawa.cfhcore.content.quest.QuestRegression'
+	mainClass = 'com.onehumanawa.cfhcore.content.slate.quests.server.SlateRegression'
+	args layout.buildDirectory.dir('tmp/questRegression').get().asFile
+	if (project.hasProperty('slateInstance')) {
+		args project.property('slateInstance')
+	}
 	javaLauncher = javaToolchains.launcherFor(java.toolchain)
 }
 def miningRegression = tasks.register('miningRegression', JavaExec) {

@@ -12,6 +12,12 @@ config = "slate.mixins.json"
 [[mixins]]
 config = "slate.neoforge.mixins.json"
 [[mixins]]
+config = "slate_quests.mixins.json"
+[[mixins]]
+config = "slate_quests.client.mixins.json"
+[[mixins]]
+config = "slate_quests.server.mixins.json"
+[[mixins]]
 config = "slate_teams.mixins.json"
 [[mixins]]
 config = "slate_teams.client.mixins.json"

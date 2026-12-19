@@ -17,7 +17,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 
-import com.onehumanawa.cfhcore.content.quest.client.QuestClient;
+import com.onehumanawa.cfhcore.content.slate.quests.client.QuestsClient;
 
 /** Escape menu and its secondary action page. Native buttons still own disconnect, reports, LAN and external links. */
 public final class DSPEscapeMenu {
@@ -67,11 +67,9 @@ public final class DSPEscapeMenu {
 			secondary.clear();
 			return;
 		}
-		if (QuestClient.available()) {
-			Button book = Button.builder(Component.translatable("cfhcore.quests.title"), b -> QuestClient.open()).build();
-			register.accept(book);
-			secondary.addFirst(book);
-		}
+		Button book = Button.builder(Component.translatable("cfhcore.quests.title"), b -> QuestsClient.open(null, null)).build();
+		register.accept(book);
+		secondary.addFirst(book);
 		DSPCanvasScaler canvas = DSPCanvasScaler.of(width, height, displayHeight);
 		buttonWidth = Math.min(width - 20, Math.max(128, canvas.px(280)));
 		pitch = Math.clamp(canvas.px(50), 14, Math.max(14, (height - 57) / (secondary.size() + 1)));

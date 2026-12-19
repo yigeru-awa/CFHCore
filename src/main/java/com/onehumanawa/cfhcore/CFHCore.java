@@ -14,8 +14,8 @@ import com.onehumanawa.cfhcore.client.CFHClient;
 import com.onehumanawa.cfhcore.content.ultimine.Ultimine;
 import com.onehumanawa.cfhcore.content.worldgen.WorldgenModule;
 import com.onehumanawa.cfhcore.content.slate.core.neoforge.SlateNeoForge;
+import com.onehumanawa.cfhcore.content.slate.quests.neoforge.SlateQuestsNeoForge;
 import com.onehumanawa.cfhcore.content.slate.teams.neoforge.SlateTeamsNeoForge;
-import com.onehumanawa.cfhcore.net.QuestNetwork;
 import com.onehumanawa.cfhcore.net.UltimineNetwork;
 
 @Mod(CFHCore.MOD_ID)
@@ -29,7 +29,7 @@ public class CFHCore {
 		CFHAllContentRegistries.register(modEventBus);
 		new SlateNeoForge(modEventBus, container);
 		new SlateTeamsNeoForge(modEventBus, container);
-		QuestNetwork.register(modEventBus);
+		new SlateQuestsNeoForge(modEventBus, container);
 		UltimineNetwork.register(modEventBus);
 		Ultimine.register(container);
 		if (FMLEnvironment.dist == Dist.CLIENT) {
